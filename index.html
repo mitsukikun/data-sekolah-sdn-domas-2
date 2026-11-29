@@ -305,9 +305,11 @@
         border-bottom:1px solid rgba(255,255,255,.09);
       }
       .drawer-head .dh-icon{
-        width:42px; height:42px; flex:none; border-radius:10px;
-        background:linear-gradient(120deg, var(--brand), var(--brand2));
-        display:flex; align-items:center; justify-content:center; color:#fff;
+        width:42px; height:42px; flex:none; border-radius:50%;
+        background:rgba(255,255,255,.92); padding:3px; box-sizing:border-box;
+      }
+      .drawer-head .dh-icon img{
+        width:100%; height:100%; object-fit:contain; display:block; border-radius:50%;
       }
       .drawer-head .dh-title{ flex:1 1 auto; min-width:0; }
       .drawer-head .dh-title b{ display:block; font-size:.95rem; letter-spacing:.4px; color:#fff; }
@@ -683,7 +685,7 @@
 
       <nav class="tabs" id="sideMenu" aria-label="Menu utama">
         <div class="drawer-head">
-          <span class="dh-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <span class="dh-icon"><img src="assets/logo-sdn-domas-2.jpg" alt="Logo SDN Domas 2"></span>
           <div class="dh-title"><b>DATA SEKOLAH</b><span>SDN Domas 2</span></div>
           <button class="drawer-close" id="btnCloseDrawer" type="button" aria-label="Tutup menu">&times;</button>
         </div>
@@ -1242,14 +1244,15 @@
       }
 
       /* ---------- ATURAN AKSES PER KELAS ----------
-         Admin: semua menu, semua kelas, Data Guru, Data Tendik, Upload.
+         Admin & kepsek: semua menu, semua kelas, Data Guru, Data Tendik, Upload.
+         (Kepsek disamakan dengan admin atas perintah operator 29 Nov 2026.)
          Wali kelas: hanya kelasnya sendiri (dashboard + siswa kelas itu).
-         Guru mapel & kepsek: data per kelas, satu kelas per tampilan
+         Guru mapel: data per kelas, satu kelas per tampilan
          (bisa berpindah kelas 1–6, tidak ada tampilan gabungan).
-         Akun non-admin tidak mendapat menu Data Guru, Data Tendik,
+         Akun non-admin/non-kepsek tidak mendapat menu Data Guru, Data Tendik,
          dan Upload. Edit hanya untuk: profil diri sendiri (guru) dan
          data siswa kelasnya — di luar itu tidak ada tombol edit. */
-      function isAdmin(){ return !!currentUser && currentUser.role === "admin"; }
+      function isAdmin(){ return !!currentUser && (currentUser.role === "admin" || currentUser.role === "kepsek"); }
       function isKepsek(){ return !!currentUser && currentUser.role === "kepsek"; }
       function myKelas(){
         if (!currentUser) return 0;
@@ -1279,7 +1282,7 @@
         if (isAdmin()) return true;
         if (isWali()) return Number(x.kelas) === myKelas();
         if (isMapel()) return Number(x.kelas) === scopeKelasAktif();
-        return false; /* kepsek: lihat saja */
+        return false;
       }
       function findOwnRecord(){
         if (!currentUser || isAdmin()) return null;
@@ -1946,7 +1949,7 @@
           });
       }
       $("btnSaveUpload").addEventListener("click", function(){
-        if (!pendingUpload || currentUser.role !== "admin") return;
+        if (!pendingUpload || !isAdmin()) return;
         var pu = pendingUpload;
         $("btnSaveUpload").disabled = true;
         $("saveStatus").innerHTML = '<span class="spinner" style="border-color:rgba(2,132,199,.3);border-top-color:var(--brand)"></span> Menyimpan ke server…';
@@ -2102,8 +2105,8 @@
 
       /* ---------- TAMBAH & HAPUS SISWA (khusus wali kelas) ----------
          Hanya akun wali kelas, hanya untuk kelasnya sendiri. Mapel tidak
-         punya kelas sendiri dan kepsek hanya membaca, jadi keduanya
-         tidak pernah melihat kontrol ini; admin tetap seperti semula.
+         punya kelas sendiri, jadi tidak pernah melihat kontrol ini; admin
+         dan kepsek tetap seperti semula (mengelola lewat Upload Data).
          Simpan selalu mengirim SELURUH daftar kelas guru itu yang sudah
          diperbarui lewat persistSiswaKelas — tidak pernah kelas lain. */
       function openTambahSiswa(){
