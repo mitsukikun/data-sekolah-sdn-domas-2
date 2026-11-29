@@ -85,9 +85,9 @@
       /* Lampu awal dari desain pertama halaman ini: lampu GANTUNG yang
          digambar — kabel dari atas, kap kerucut putih, bohlam di bawah
          kap, tali penarik berbola emas di kanan. Bukan lampu meja dan
-         bukan foto lampu. Tanpa halo/cahaya yang menyebar dan tanpa
-         watermark warna: perbedaan mati–nyala hanya dari warna lampu
-         itu sendiri (redup saat mati, putih hangat saat menyala). */
+         bukan foto lampu. Perbedaan mati–nyala dari warna lampu itu
+         sendiri (redup saat mati, menyala berwarna saat hidup) plus
+         cahaya terlokalisasi di sekitar lampu — lihat CAHAYA LAMPU. */
       .lamp-svg{ width:100%; height:auto; display:block; }
       .lamp-svg .cord{ stroke:#5f7180; transition:stroke .6s ease; }
       .lamp-svg .shade{ fill:#8799a5; transition:fill .6s ease; }
@@ -106,8 +106,9 @@
       /* Siklus warna lampu: tiap kali dinyalakan dari mati, warna berganti
          ke warna berikutnya — kuning hangat (c0, di atas) → biru lembut
          (c1) → hijau lembut (c2) → merah muda (c3) → kembali ke c0.
-         Warna hanya pada lampu itu sendiri (kap, bohlam, pita, bola tali);
-         cahaya tetap terkungkung di lampu, tidak menyebar ke halaman. */
+         Warna berlaku pada lampu itu sendiri (kap, bohlam, pita, bola
+         tali) DAN pada cahaya yang dipancarkannya (aturan CAHAYA LAMPU
+         di bawah memakai variabel warna yang sama). */
       #loginScene.on.c1 .lamp-svg .shade{ fill:#eef6ff; }
       #loginScene.on.c1 .lamp-svg .band{ fill:#bcd9ff; }
       #loginScene.on.c1 .lamp-svg .bulb{ fill:#7db8ff; }
@@ -123,6 +124,47 @@
       #loginScene.on.c3 .lamp-svg .bulb{ fill:#ff8fb5; }
       #loginScene.on.c3 .lamp-svg .chain{ stroke:#e4c3cf; }
       #loginScene.on.c3 .lamp-svg .ball{ fill:#f06a9c; }
+
+      /* CAHAYA LAMPU — warnanya SELALU sama dengan warna lampu aktif.
+         --glow membawa RGB warna bohlam yang sedang menyala:
+         c0 kuning hangat 255,184,31 (= #ffb81f, warna .bulb c0) ·
+         c1 biru lembut 125,184,255 (= #7db8ff, warna .bulb c1) ·
+         c2 hijau lembut 111,213,152 (= #6fd598, warna .bulb c2) ·
+         c3 merah muda 255,143,181 (= #ff8fb5, warna .bulb c3).
+         Halo, berkas cahaya di bawah kap, dan pendaran bohlam semuanya
+         memakai --glow yang sama, jadi cahaya ikut berganti warna
+         bersama lampunya — seperti lampu sungguhan. Cahaya hanya di
+         sekitar lampu (halo lembut + berkas sempit di bawah kap lampu
+         gantung), tidak membanjiri halaman dan bukan watermark warna. */
+      #loginScene{ --glow:255,184,31; }
+      #loginScene.on.c1{ --glow:125,184,255; }
+      #loginScene.on.c2{ --glow:111,213,152; }
+      #loginScene.on.c3{ --glow:255,143,181; }
+      .lamp-halo{
+        position:absolute; left:50%; top:78px; z-index:0; pointer-events:none;
+        width:320px; height:320px; border-radius:50%;
+        transform:translate(-50%,-50%) scale(.85);
+        background:radial-gradient(circle, rgba(var(--glow),.50) 0%, rgba(var(--glow),.22) 38%, rgba(var(--glow),0) 68%);
+        opacity:0; transition:opacity .8s ease, transform .8s ease, background .6s ease;
+      }
+      .lamp-cone{
+        position:absolute; left:50%; top:70px; z-index:0; pointer-events:none;
+        width:290px; height:210px; transform:translateX(-50%);
+        background:linear-gradient(to bottom, rgba(var(--glow),.30), rgba(var(--glow),.10) 55%, rgba(var(--glow),0) 88%);
+        clip-path:polygon(39% 0, 61% 0, 100% 100%, 0 100%);
+        -webkit-clip-path:polygon(39% 0, 61% 0, 100% 100%, 0 100%);
+        opacity:0; transition:opacity .8s ease, background .6s ease;
+      }
+      #loginScene.on .lamp-halo{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+      #loginScene.on .lamp-cone{ opacity:1; }
+      #loginScene.on .lamp-svg .bulb{
+        filter:drop-shadow(0 0 9px rgba(var(--glow),.95)) drop-shadow(0 0 24px rgba(var(--glow),.55));
+      }
+      .lamp-btn{ z-index:2; }
+      @media (max-width:640px){
+        .lamp-halo{ top:66px; width:270px; height:270px; }
+        .lamp-cone{ top:60px; width:250px; height:180px; }
+      }
 
       .lamp-hint{
         margin:10px 0 0; z-index:5; text-align:center;
@@ -301,6 +343,18 @@
       .btn.ghost{ background:var(--surface); color:var(--brand); border:1px solid var(--brand2); box-shadow:none; }
       .btn.gold{ background:linear-gradient(120deg, var(--gold2), var(--gold)); color:#3a2703; box-shadow:0 6px 14px rgba(245,158,11,.3); }
       .btn:disabled{ opacity:.55; transform:none; }
+      .btn.danger{ background:linear-gradient(120deg, #ef4444, var(--danger)); color:#fff; box-shadow:0 6px 14px rgba(220,38,38,.28); }
+      .btn-del{
+        border:1px solid #fca5a5; background:#fef2f2; color:var(--danger);
+        border-radius:999px; padding:6px 13px; font-weight:700; font-size:.82rem; min-height:36px; white-space:nowrap;
+      }
+      .btn-del:hover{ background:#fee2e2; }
+      @media (prefers-color-scheme: dark){ .btn-del{ background:#450a0a; border-color:#7f1d1d; } .btn-del:hover{ background:#7f1d1d; } }
+      .siswa-card .sc-del{
+        flex:none; align-self:center; border:1px solid #fca5a5; background:#fef2f2; color:var(--danger);
+        border-radius:999px; padding:6px 12px; font-weight:700; font-size:.8rem;
+      }
+      @media (prefers-color-scheme: dark){ .siswa-card .sc-del{ background:#450a0a; border-color:#7f1d1d; } }
       .class-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
       .chip-btn{
         border:1px solid var(--line); background:var(--surface); color:var(--muted);
@@ -390,12 +444,15 @@
       .app-footer .dev-btn{ margin-left:auto; background:linear-gradient(120deg, var(--brand-deep), var(--brand)); border-color:transparent; }
 
       /* Modal detail siswa */
-      #modal, #editModal{
+      #modal, #editModal, #confirmModal{
         position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center;
         background:rgba(3,12,20,.55); backdrop-filter:blur(3px);
       }
       #editModal{ z-index:70; }
-      #modal[hidden], #editModal[hidden]{ display:none; }
+      #confirmModal{ z-index:80; }
+      #modal[hidden], #editModal[hidden], #confirmModal[hidden]{ display:none; }
+      #modalActions{ display:flex; gap:10px; flex-wrap:wrap; }
+      #modalActions[hidden]{ display:none; }
       .edit-field{ margin-bottom:12px; }
       .edit-field label{ display:block; font-size:.78rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
       .edit-field input, .edit-field select{
@@ -487,6 +544,8 @@
       </div>
 
       <div class="lamp-wrap">
+        <div class="lamp-halo" aria-hidden="true"></div>
+        <div class="lamp-cone" aria-hidden="true"></div>
         <button class="lamp-btn" id="lampBtn" type="button" aria-pressed="false" aria-label="Ketuk lampu untuk menyalakan atau mematikan">
           <svg class="lamp-svg" viewBox="0 0 200 250" role="img" aria-label="Lampu gantung dengan tali penarik">
             <line class="cord" x1="100" y1="0" x2="100" y2="58" stroke-width="5" />
@@ -620,13 +679,14 @@
           <div class="class-chips" id="classChips"></div>
           <div class="toolbar">
             <input type="search" id="searchSiswa" placeholder="Cari nama atau NISN siswa…" aria-label="Cari siswa" />
+            <button class="btn gold" id="btnTambahSiswa" type="button" hidden>+ Tambah Siswa</button>
             <button class="btn ghost" id="btnCsvSiswa" type="button">Unduh CSV</button>
             <button class="btn" id="btnXlsxSiswa" type="button">Unduh Excel</button>
           </div>
           <p class="page-sub" id="siswaCount"></p>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>No</th><th>Nama Siswa</th><th>NISN</th><th>JK</th><th>Tempat, Tanggal Lahir</th><th>Kelas</th><th>Nama Ibu</th></tr></thead>
+              <thead><tr id="siswaTheadRow"><th>No</th><th>Nama Siswa</th><th>NISN</th><th>JK</th><th>Tempat, Tanggal Lahir</th><th>Kelas</th><th>Nama Ibu</th></tr></thead>
               <tbody id="siswaTbody"></tbody>
             </table>
           </div>
@@ -711,6 +771,7 @@
         <dl id="modalBody"></dl>
         <div id="modalActions" style="margin-top:16px" hidden>
           <button class="btn gold" id="modalEditBtn" type="button">✏️ Edit Data Siswa</button>
+          <button class="btn danger" id="modalDeleteBtn" type="button" hidden>Hapus Siswa</button>
         </div>
       </div>
     </div>
@@ -729,6 +790,20 @@
             <button class="btn ghost" id="btnEditCancel" type="button">Batal</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS SISWA (khusus wali kelas, kelasnya sendiri) -->
+    <div id="confirmModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
+      <div class="modal-card">
+        <h3>Hapus Siswa</h3>
+        <p id="confirmText" style="margin:10px 0 0; font-size:1rem">Hapus siswa ini?</p>
+        <p style="margin:8px 0 0; color:var(--muted); font-size:.9rem">Data yang sudah dihapus tidak bisa dikembalikan dari halaman ini.</p>
+        <p id="confirmStatus" style="margin:12px 0 0; color:var(--muted); font-size:.9rem"></p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px">
+          <button class="btn danger" id="btnConfirmYes" type="button">Ya, Hapus</button>
+          <button class="btn ghost" id="btnConfirmNo" type="button">Batal</button>
+        </div>
       </div>
     </div>
 
@@ -1160,20 +1235,39 @@
           ? "Menampilkan " + rows.length + " dari " + DATA.siswa.length + " siswa" + (activeKelas ? " · Kelas " + activeKelas : "") + "."
           : "Menampilkan " + rows.length + " dari " + totalScope + " siswa · Kelas " + kAktif + ".";
         $("siswaEmpty").hidden = rows.length > 0;
+        /* Tambah & Hapus HANYA untuk wali kelas pada kelasnya sendiri.
+           Mapel, kepsek, dan admin tidak mendapat tombol ini di sini
+           (admin mengelola data lewat Upload Data seperti sebelumnya). */
+        var wali = isWali();
+        $("btnTambahSiswa").hidden = !wali;
+        $("siswaTheadRow").innerHTML = "<th>No</th><th>Nama Siswa</th><th>NISN</th><th>JK</th><th>Tempat, Tanggal Lahir</th><th>Kelas</th><th>Nama Ibu</th>" + (wali ? "<th>Aksi</th>" : "");
         $("siswaTbody").innerHTML = rows.map(function(x, i){
-          return '<tr data-idx="' + DATA.siswa.indexOf(x) + '"><td>' + (i + 1) + '</td><td><b>' + esc(x.nama) + '</b></td><td>' +
+          var idx = DATA.siswa.indexOf(x);
+          return '<tr data-idx="' + idx + '"><td>' + (i + 1) + '</td><td><b>' + esc(x.nama) + '</b></td><td>' +
             esc(padNum(x.nisn, 10) || "-") + '</td><td><span class="jk-badge jk-' + esc(x.jk || "L") + '">' + esc(x.jk || "-") + '</span></td><td>' +
-            esc(x.tempatLahir || "-") + ", " + fmtTanggal(x.tanggalLahir) + '</td><td>Kelas ' + esc(x.kelas) + '</td><td>' + esc(x.namaIbu || "-") + '</td></tr>';
+            esc(x.tempatLahir || "-") + ", " + fmtTanggal(x.tanggalLahir) + '</td><td>Kelas ' + esc(x.kelas) + '</td><td>' + esc(x.namaIbu || "-") + '</td>' +
+            (wali ? '<td><button type="button" class="btn-del" data-del="' + idx + '" aria-label="Hapus ' + esc(x.nama) + '">Hapus</button></td>' : "") + '</tr>';
         }).join("");
         $("siswaCards").innerHTML = rows.map(function(x){
-          return '<button type="button" class="siswa-card" data-idx="' + DATA.siswa.indexOf(x) + '">' +
+          var idx = DATA.siswa.indexOf(x);
+          return '<div class="siswa-card" role="button" tabindex="0" data-idx="' + idx + '" aria-label="Detail siswa ' + esc(x.nama) + '">' +
             '<span class="jk-badge jk-' + esc(x.jk || "L") + '">' + esc(x.jk || "-") + '</span>' +
             '<span class="sc-main"><span class="sc-name">' + esc(x.nama) + '</span>' +
             '<span class="sc-meta">NISN ' + esc(padNum(x.nisn, 10) || "-") + ' · Kelas ' + esc(x.kelas) + '<br />' +
-            esc(x.tempatLahir || "-") + ", " + fmtTanggal(x.tanggalLahir) + '</span></span></button>';
+            esc(x.tempatLahir || "-") + ", " + fmtTanggal(x.tanggalLahir) + '</span></span>' +
+            (wali ? '<button type="button" class="sc-del" data-del="' + idx + '" aria-label="Hapus ' + esc(x.nama) + '">Hapus</button>' : "") + '</div>';
         }).join("");
         document.querySelectorAll("#siswaTbody tr, #siswaCards .siswa-card").forEach(function(el){
           el.addEventListener("click", function(){ openSiswaDetail(Number(el.getAttribute("data-idx"))); });
+          el.addEventListener("keydown", function(e){
+            if ((e.key === "Enter" || e.key === " ") && e.target === el) { e.preventDefault(); openSiswaDetail(Number(el.getAttribute("data-idx"))); }
+          });
+        });
+        document.querySelectorAll("[data-del]").forEach(function(el){
+          el.addEventListener("click", function(e){
+            e.stopPropagation();
+            askDeleteSiswa(Number(el.getAttribute("data-del")));
+          });
         });
       }
       $("searchSiswa").addEventListener("input", function(e){ siswaQuery = e.target.value.trim(); renderSiswaListOnly(); });
@@ -1196,10 +1290,15 @@
         $("modalBody").innerHTML = fields.filter(function(f){ return f[1] !== null && f[1] !== undefined && String(f[1]).trim() !== ""; })
           .map(function(f){ return "<div><dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd></div>"; }).join("");
         /* Edit hanya muncul untuk yang berhak: admin, wali kelas ini,
-           atau guru mapel pada kelas yang sedang ditampilkan. */
+           atau guru mapel pada kelas yang sedang ditampilkan.
+           Hapus HANYA untuk wali kelas pada siswa kelasnya sendiri. */
         var canEdit = canEditSiswa(x);
-        $("modalActions").hidden = !canEdit;
+        var canDelete = isWali() && Number(x.kelas) === myKelas();
+        $("modalActions").hidden = !(canEdit || canDelete);
+        $("modalEditBtn").hidden = !canEdit;
+        $("modalDeleteBtn").hidden = !canDelete;
         if (canEdit) $("modalEditBtn").onclick = function(){ $("modal").hidden = true; openSiswaEditor(idx); };
+        if (canDelete) $("modalDeleteBtn").onclick = function(){ $("modal").hidden = true; askDeleteSiswa(idx); };
         $("modal").hidden = false;
       }
       $("modalClose").addEventListener("click", function(){ $("modal").hidden = true; });
@@ -1429,6 +1528,40 @@
             throw new Error("Simpan belum terverifikasi di server (jumlah data belum cocok).");
           });
       }
+      /* Simpan siswa untuk akun WALI KELAS (backend v12): client HANYA
+         mengirim seluruh baris kelas guru itu sendiri — tidak pernah
+         baris kelas lain — dan server mengganti seluruh baris kelas
+         tersebut, sehingga tambah & hapus bisa bekerja. Setelah kirim,
+         data dimuat ulang dari server dan diverifikasi: jumlah siswa
+         kelas itu di server harus sama dengan yang dikirim dan setiap
+         kunci siswa yang dikirim harus terbaca kembali. Mengembalikan
+         SELURUH baris siswa dari server untuk dirender ulang. */
+      function siswaKey(r){ return r.nisn ? "n" + padNum(r.nisn, 10) : "x" + normName(r.nama) + "|" + (r.kelas || ""); }
+      function persistSiswaKelas(kelasRows, kelasNum){
+        var body = new URLSearchParams();
+        body.set("action", "datasekolah_save");
+        body.set("session", session);
+        body.set("jenis", "siswa");
+        body.set("rows", JSON.stringify(kelasRows));
+        return fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+          .catch(function(){ /* respons no-cors tidak bisa dibaca; verifikasi lewat muat ulang data */ })
+          .then(function(){ return new Promise(function(r){ setTimeout(r, 3500); }); })
+          .then(function(){ return api({ action: "datasekolah", jenis: "siswa", session: session }); })
+          .then(function(check){
+            if (!check || !check.ok) throw new Error("Data siswa gagal dimuat ulang dari server setelah simpan.");
+            var all = check.rows || [];
+            var mine = all.filter(function(r){ return Number(r.kelas) === Number(kelasNum); });
+            if (mine.length !== kelasRows.length) {
+              throw new Error("Simpan belum terverifikasi di server (jumlah siswa Kelas " + kelasNum + " di server " + mine.length + ", seharusnya " + kelasRows.length + ").");
+            }
+            var serverKeys = {};
+            mine.forEach(function(r){ serverKeys[siswaKey(r)] = true; });
+            for (var i = 0; i < kelasRows.length; i++) {
+              if (!serverKeys[siswaKey(kelasRows[i])]) throw new Error("Simpan belum terverifikasi di server (siswa " + (kelasRows[i].nama || "") + " belum terbaca kembali).");
+            }
+            return all;
+          });
+      }
       $("btnSaveUpload").addEventListener("click", function(){
         if (!pendingUpload || currentUser.role !== "admin") return;
         var pu = pendingUpload;
@@ -1477,6 +1610,7 @@
         $("editSub").textContent = cfg.sub || "";
         $("editFields").innerHTML = cfg.fields.map(editFieldHtml).join("");
         $("editStatus").textContent = "";
+        $("btnEditSave").textContent = cfg.saveLabel || "Simpan Perubahan";
         $("btnEditSave").disabled = false;
         $("editModal").hidden = false;
       }
@@ -1499,11 +1633,34 @@
         if (!updated.nama) { $("editStatus").textContent = "⚠️ Nama tidak boleh kosong."; return; }
         if (ctx.jenis === "siswa") { updated.kelas = Number(updated.kelas) || ctx.record.kelas; updated.nisn = padNum(updated.nisn, 10); }
         if (ctx.jenis !== "siswa") { updated.nuptk = padNum(updated.nuptk, 16); }
-        var newRows = DATA[ctx.jenis].slice();
-        newRows[ctx.index] = updated;
         $("btnEditSave").disabled = true;
         $("editStatus").innerHTML = '<span class="spinner" style="border-color:rgba(2,132,199,.3);border-top-color:var(--brand)"></span> Menyimpan ke server &amp; memverifikasi…';
-        persistJenis(ctx.jenis, newRows)
+        /* Jalur simpan:
+           - Wali kelas (tambah/edit siswa): HANYA baris kelasnya sendiri
+             yang dikirim lewat persistSiswaKelas (backend v12 mengganti
+             seluruh baris kelas itu) — baris kelas lain tidak pernah ikut.
+           - Selain itu (admin, profil guru): persistJenis seperti semula. */
+        var savePromise;
+        if (ctx.jenis === "siswa" && isWali()) {
+          var kWali = myKelas();
+          var kelasRows;
+          if (ctx.mode === "add") {
+            kelasRows = DATA.siswa.filter(function(r){ return Number(r.kelas) === kWali; }).concat([updated]);
+          } else {
+            kelasRows = DATA.siswa.map(function(r, i){ return i === ctx.index ? updated : r; })
+              .filter(function(r){ return Number(r.kelas) === kWali; });
+          }
+          savePromise = persistSiswaKelas(kelasRows, kWali);
+        } else if (ctx.mode === "add") {
+          $("editStatus").textContent = "⚠️ Tambah siswa hanya tersedia untuk akun wali kelas.";
+          $("btnEditSave").disabled = false;
+          return;
+        } else {
+          var newRows = DATA[ctx.jenis].slice();
+          newRows[ctx.index] = updated;
+          savePromise = persistJenis(ctx.jenis, newRows);
+        }
+        savePromise
           .then(function(rows){
             var kunci = ctx.kunci(updated);
             var found = rows.filter(function(r){ return ctx.kunci(r) === kunci; })[0];
@@ -1515,7 +1672,9 @@
             closeEditor();
             renderDashboard(); renderSiswa(); renderPeople();
             if (ctx.jenis !== "siswa") $("userName").textContent = titleCase(currentUser.nama = updated.nama);
-            toast("✅ Perubahan tersimpan & terverifikasi di server.");
+            toast(ctx.mode === "add"
+              ? "✅ " + updated.nama + " berhasil ditambahkan ke Kelas " + myKelas() + " & terverifikasi di server."
+              : "✅ Perubahan tersimpan & terverifikasi di server.");
           })
           .catch(function(e){
             $("editStatus").textContent = "⚠️ " + e.message + " Perubahan belum diterapkan — periksa koneksi lalu coba lagi. Bila server menolak simpan dari akun guru, sampaikan ke admin untuk dibantu simpan.";
@@ -1557,6 +1716,84 @@
           kunci: function(r){ return r.nisn ? "n" + padNum(r.nisn, 10) : "x" + normName(r.nama) + "|" + (r.kelas || ""); }
         });
       }
+
+      /* ---------- TAMBAH & HAPUS SISWA (khusus wali kelas) ----------
+         Hanya akun wali kelas, hanya untuk kelasnya sendiri. Mapel tidak
+         punya kelas sendiri dan kepsek hanya membaca, jadi keduanya
+         tidak pernah melihat kontrol ini; admin tetap seperti semula.
+         Simpan selalu mengirim SELURUH daftar kelas guru itu yang sudah
+         diperbarui lewat persistSiswaKelas — tidak pernah kelas lain. */
+      function openTambahSiswa(){
+        if (!isWali()) return;
+        var k = myKelas();
+        var kosong = {
+          nama: "", nisn: "", nis: "", jk: "L", tempatLahir: "", tanggalLahir: "",
+          agama: "", kelas: k, namaAyah: "", pekerjaanAyah: "",
+          namaIbu: "", pekerjaanIbu: "", desa: "", kecamatan: "", kabupaten: ""
+        };
+        var fields = [
+          { key: "nama", label: "Nama Siswa", value: "" },
+          { key: "nisn", label: "NISN", value: "" },
+          { key: "nis", label: "NIS / NIPD", value: "" },
+          { key: "jk", label: "Jenis Kelamin", type: "select", value: "L", options: [["L", "Laki-laki"], ["P", "Perempuan"]] },
+          { key: "tempatLahir", label: "Tempat Lahir", value: "" },
+          { key: "tanggalLahir", label: "Tanggal Lahir", type: "date", value: "" },
+          { key: "agama", label: "Agama", value: "" },
+          { key: "kelas", label: "Kelas (kelas Anda — tidak dapat diubah)", type: "text", value: String(k), readonly: true },
+          { key: "namaAyah", label: "Nama Ayah", value: "" },
+          { key: "pekerjaanAyah", label: "Pekerjaan Ayah", value: "" },
+          { key: "namaIbu", label: "Nama Ibu", value: "" },
+          { key: "pekerjaanIbu", label: "Pekerjaan Ibu", value: "" },
+          { key: "desa", label: "Alamat / Desa-Kelurahan", value: "" },
+          { key: "kecamatan", label: "Kecamatan", value: "" },
+          { key: "kabupaten", label: "Kabupaten", value: "" }
+        ];
+        openEditor({
+          jenis: "siswa", index: -1, record: kosong, fields: fields, mode: "add",
+          title: "Tambah Siswa Baru",
+          sub: "Siswa baru masuk ke Kelas " + k + " (kelas Anda) · tersimpan ke server & terverifikasi",
+          saveLabel: "Tambah Siswa",
+          kunci: function(r){ return r.nisn ? "n" + padNum(r.nisn, 10) : "x" + normName(r.nama) + "|" + (r.kelas || ""); }
+        });
+      }
+      $("btnTambahSiswa").addEventListener("click", openTambahSiswa);
+
+      var pendingDeleteIdx = null;
+      function askDeleteSiswa(idx){
+        if (!isWali()) return;
+        var x = DATA.siswa[idx];
+        if (!x || Number(x.kelas) !== myKelas()) return;
+        pendingDeleteIdx = idx;
+        $("confirmText").textContent = "Hapus " + (x.nama || "siswa ini") + " dari Kelas " + x.kelas + "?";
+        $("confirmStatus").textContent = "";
+        $("btnConfirmYes").disabled = false;
+        $("confirmModal").hidden = false;
+      }
+      function closeConfirm(){ $("confirmModal").hidden = true; pendingDeleteIdx = null; }
+      $("btnConfirmNo").addEventListener("click", closeConfirm);
+      $("confirmModal").addEventListener("click", function(e){ if (e.target === $("confirmModal")) closeConfirm(); });
+      document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeConfirm(); });
+      $("btnConfirmYes").addEventListener("click", function(){
+        if (pendingDeleteIdx === null || !isWali()) return;
+        var x = DATA.siswa[pendingDeleteIdx];
+        if (!x || Number(x.kelas) !== myKelas()) { closeConfirm(); return; }
+        var k = myKelas();
+        var kelasRows = DATA.siswa.filter(function(r){ return Number(r.kelas) === k && r !== x; });
+        $("btnConfirmYes").disabled = true;
+        $("confirmStatus").innerHTML = '<span class="spinner" style="border-color:rgba(2,132,199,.3);border-top-color:var(--brand)"></span> Menghapus &amp; memverifikasi ke server…';
+        persistSiswaKelas(kelasRows, k)
+          .then(function(all){
+            DATA.siswa = all.slice().sort(function(a, b){ return (a.kelas - b.kelas) || String(a.nama).localeCompare(String(b.nama)); });
+            closeConfirm();
+            $("modal").hidden = true;
+            renderDashboard(); renderSiswa();
+            toast("✅ " + x.nama + " berhasil dihapus dari Kelas " + k + " & terverifikasi di server.");
+          })
+          .catch(function(e){
+            $("confirmStatus").textContent = "⚠️ " + e.message + " Siswa belum terhapus — periksa koneksi lalu coba lagi.";
+            $("btnConfirmYes").disabled = false;
+          });
+      });
 
       function openPersonEditor(){
         var own = findOwnRecord();
