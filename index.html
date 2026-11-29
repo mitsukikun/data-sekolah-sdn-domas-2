@@ -533,6 +533,13 @@
         *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
         html{ scroll-behavior:auto; }
       }
+      @media print{
+        .app-header, .tabs, .toolbar, .app-footer, .btn-logout{ display:none !important; }
+        body{ background:#fff; }
+        .page{ display:block !important; }
+        .page:not(#page-daftar1){ display:none !important; }
+        main{ padding:0; }
+      }
     </style>
   </head>
   <body>
@@ -622,6 +629,7 @@
         <button class="tab-btn" data-page="siswa" type="button">Data Siswa</button>
         <button class="tab-btn" data-page="guru" id="tabGuru" type="button">Data Guru</button>
         <button class="tab-btn" data-page="tendik" id="tabTendik" type="button">Data Tendik</button>
+        <button class="tab-btn" data-page="daftar1" id="tabDaftar1" type="button" hidden>Daftar 1</button>
         <button class="tab-btn" data-page="upload" id="tabUpload" type="button" hidden>Upload Data</button>
       </nav>
 
@@ -722,6 +730,85 @@
             <button class="btn" id="btnXlsxTendik" type="button">Unduh Excel</button>
           </div>
           <div class="people-grid" id="tendikGrid"></div>
+        </section>
+
+        <!-- DAFTAR 1 (admin) -->
+        <section class="page" id="page-daftar1">
+          <h2>Daftar 1</h2>
+          <p class="page-sub">Laporan bulanan ke Dinas Pendidikan Kecamatan Pontang. Bagian A dihitung langsung dari data siswa di website; bagian B dan C mengikuti laporan November 2026 dan diperbarui tiap bulan bersama pengiriman ke Dinas.</p>
+          <div class="toolbar">
+            <span class="page-sub" style="margin:0"><b>Laporan Bulan November 2026</b></span>
+            <a class="btn gold" href="assets/daftar1/26_20606102_SDN%20DOMAS%202_DAFTAR%201_NOVEMBER%202026.xlsx" download>Unduh Excel</a>
+            <a class="btn" href="assets/daftar1/26_20606102_SDN%20DOMAS%202_DAFTAR%201_NOVEMBER%202026.pdf" download>Unduh PDF</a>
+            <button class="btn ghost" id="btnCetakD1" type="button">Cetak</button>
+          </div>
+          <p class="page-sub" id="d1Note">Mutasi masuk/keluar, keluarga mampu/sedang/tidak mampu, dan absensi November masih menunggu data — akan diisikan begitu datanya diterima.</p>
+
+          <div class="panel">
+            <h3>A. Keadaan Anak Didik</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Uraian</th><th colspan="2">I</th><th colspan="2">II</th><th colspan="2">III</th><th colspan="2">IV</th><th colspan="2">V</th><th colspan="2">VI</th><th colspan="2">Jumlah</th></tr>
+                <tr><th></th><th>L</th><th>P</th><th>L</th><th>P</th><th>L</th><th>P</th><th>L</th><th>P</th><th>L</th><th>P</th><th>L</th><th>P</th><th>L</th><th>P</th></tr></thead>
+                <tbody id="d1TabelA"></tbody>
+              </table>
+            </div>
+            <p class="page-sub" id="d1HariEfektif"></p>
+          </div>
+
+          <div class="panel">
+            <h3>B. Keadaan Inventaris Sekolah</h3>
+            <ul class="info-list">
+              <li><span class="k">a. Tanah</span><span>Milik Pemerintah, luas 3030 m². Bukti: Akte/Sertifikat/hibah/wakaf NO: 802/hibah/82.</span></li>
+              <li><span class="k">b. Bangunan</span><span>2 unit bangunan / 8 ruang kelas (baik semua). Ruang Perpustakaan 1 (baik). Rh. Dinas Kepala, Rh. Dinas Guru, Rh. Dinas Penjaga, Ruang Guru, Rg. Serbaguna, Ruang UKS: 0.</span></li>
+              <li><span class="k">c. Menumpang</span><span>Tidak menumpang.</span></li>
+              <li><span class="k">d. Air bersih / WC</span><span>Sumur / Pompa / PAM / Aliran Sungai / Lainnya*)</span></li>
+            </ul>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Nama Perkakas</th><th>Baik</th><th>Sedang</th><th>Rusak</th><th>Jumlah</th><th>Kurang</th><th>Lebih</th></tr></thead>
+                <tbody>
+                  <tr><td>Meja 1 anak didik</td><td>117</td><td>–</td><td>–</td><td>117</td><td>45</td><td>–</td></tr>
+                  <tr><td>Meja 2 anak didik</td><td>–</td><td>–</td><td>20</td><td>20</td><td>45</td><td>–</td></tr>
+                  <tr><td>Kursi anak didik</td><td>80</td><td>11</td><td>32</td><td>122</td><td>46</td><td>–</td></tr>
+                  <tr><td>Meja Guru</td><td>2</td><td>8</td><td>1</td><td>11</td><td>2</td><td>–</td></tr>
+                  <tr><td>Kursi Guru</td><td>2</td><td>2</td><td>7</td><td>11</td><td>8</td><td>–</td></tr>
+                  <tr><td>Bangku Murid</td><td>–</td><td>–</td><td>15</td><td>15</td><td>–</td><td>–</td></tr>
+                  <tr><td>Lemari</td><td>2</td><td>5</td><td>31</td><td>38</td><td>4</td><td>–</td></tr>
+                  <tr><td>Rak buku</td><td>4</td><td>–</td><td>2</td><td>6</td><td>2</td><td>–</td></tr>
+                  <tr><td>Papan tulis</td><td>2</td><td>3</td><td>1</td><td>6</td><td>1</td><td>–</td></tr>
+                  <tr><td>Kursi tamu / Set</td><td>–</td><td>–</td><td>1</td><td>1</td><td>1</td><td>–</td></tr>
+                  <tr><td>Meja TU + OPS</td><td>–</td><td>–</td><td>2</td><td>2</td><td>1</td><td>–</td></tr>
+                  <tr><td>Kursi TU + OPS</td><td>–</td><td>–</td><td>2</td><td>2</td><td>1</td><td>–</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Rekap Guru / Penjaga</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>PNS / PPPK</th><th>Lk</th><th>Pr</th><th>Jumlah</th><th style="width:24px"></th><th>Honorer</th><th>Lk</th><th>Pr</th><th>Jumlah</th></tr></thead>
+                <tbody id="d1Rekap"></tbody>
+              </table>
+            </div>
+            <p class="page-sub">Absensi anak didik dan guru bulan November masih menunggu data.</p>
+          </div>
+
+          <div class="panel">
+            <h3>C. Keadaan Guru-Guru</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>No</th><th>Nama Guru-Guru</th><th>NIP / NUPTK</th><th>L/P</th><th>Agama</th><th>K/BK</th><th>Ijazah Awal</th><th>Ijazah Sekarang</th><th>Jabatan</th><th>TMT CPNS</th><th>TMT PNS/PPPK</th><th>TMT di SD ini</th><th>Mengajar di Kelas</th><th>MK di SD ini</th><th>MK Seluruh</th><th>Gol (TMT)</th><th>MK Gol</th><th>Absensi</th><th>Ket.</th></tr></thead>
+                <tbody id="d1TabelGuru"></tbody>
+              </table>
+            </div>
+            <ul class="info-list" style="margin-top:14px">
+              <li><span class="k">Mengetahui, Koordinator Pengawas SD Kec. Pontang</span><span>ASMUNI, S.Pd — NIP 19670609199103104</span></li>
+              <li><span class="k">Pontang, 30 November 2026 — Kepala SDN Domas 2</span><span>BAHTIAR RIFA'I, S.Pd — NIP 198202272008011002</span></li>
+            </ul>
+          </div>
         </section>
 
         <!-- UPLOAD (admin) -->
@@ -1144,6 +1231,7 @@
         $("tabUpload").hidden = !isAdmin();
         $("tabGuru").hidden = !isAdmin();
         $("tabTendik").hidden = !isAdmin();
+        $("tabDaftar1").hidden = !isAdmin();
         /* Kelas awal sesuai lingkup akun */
         if (isAdmin()) activeKelas = 0;
         else if (isWali()) activeKelas = myKelas();
@@ -1152,7 +1240,7 @@
         $("btnProfil").hidden = !(findOwnRecord() && !isAdmin());
         scene.style.display = "none";
         $("app").hidden = false;
-        renderDashboard(); renderSiswa(); renderPeople();
+        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1();
         window.scrollTo(0, 0);
         toast("Selamat datang, " + titleCase(currentUser.nama || "") + " 👋");
       }
@@ -1442,6 +1530,121 @@
       $("btnXlsxGuru").addEventListener("click", function(){ downloadTable("Data-Guru-SDN-Domas-2", PTK_HEAD, ptkRows(DATA.guru), true); });
       $("btnCsvTendik").addEventListener("click", function(){ downloadTable("Data-Tendik-SDN-Domas-2", PTK_HEAD, ptkRows(DATA.tendik), false); });
       $("btnXlsxTendik").addEventListener("click", function(){ downloadTable("Data-Tendik-SDN-Domas-2", PTK_HEAD, ptkRows(DATA.tendik), true); });
+
+      /* ---------- DAFTAR 1 (admin) ----------
+         Bagian A dihitung langsung dari DATA.siswa (live).
+         Bagian B (inventaris) statis di HTML. Bagian C memakai
+         snapshot guru November 2026 di bawah — dari Dapodik
+         28 Nov 2026 + file Juni 2026; diperbarui tiap bulan
+         bersama pengiriman laporan ke Dinas. */
+      var D1_TAHUN = 2026, D1_BULAN = 11; /* November 2026 */
+      var DAFTAR1_GURU = [
+        { nama:"BAHTIAR RIFA'I,S.Pd", ttl:"Serang, 27-02-1982", nip:"198202272008011002", nuptk:"6559760661200012", jk:"L", agama:"ISLAM", kawin:"K", ijAwal:"D2 - 02", ijSkrg:"S1 - 2014", jabatan:"Kepala Sekolah", tmtCpns:"2008-03-01", tmtPns:"2011-02-01", tmtSd:"2024-04-01", mengajar:"-", mkSd:[2,7], mkAll:[18,8], gol:"III/d", golTmt:"01/04/2024", mkGol:[2,7], ket:"PNS" },
+        { nama:"H. SYAFE'I, S.Pd.I", ttl:"Serang,20-11-1970", nip:"197011202000031003", nuptk:"9452748651200023", jk:"L", agama:"ISLAM", kawin:"K", ijAwal:"DII - 95", ijSkrg:"S1-2011", jabatan:"Gr. PAI", tmtCpns:"2000-03-01", tmtPns:"2001-10-01", tmtSd:"2000-01-07", mengajar:"I/ VI", mkSd:[26,10], mkAll:[26,8], gol:"III/d", golTmt:"01/04/2019", mkGol:[7,7], ket:"PNS" },
+        { nama:"DARYA S., S.Pd", ttl:"Cirebon, 10-04-1967", nip:"196704102007011025", nuptk:"9742745647200052", jk:"L", agama:"ISLAM", kawin:"K", ijAwal:"S1 -2005", ijSkrg:"S1 -2005", jabatan:"Gr.Kls 5", tmtCpns:"2007-01-01", tmtPns:"2009-01-01", tmtSd:"2021-01-01", mengajar:"V", mkSd:[5,10], mkAll:[19,10], gol:"IV/a", golTmt:"01/04/2020", mkGol:[6,7], ket:"PNS" },
+        { nama:"BAMBANG.P,S.Pd", ttl:"Serang,16-06-1980", nip:"198006162008011010", nuptk:"0948758660200042", jk:"L", agama:"ISLAM", kawin:"K", ijAwal:"D2 - 02", ijSkrg:"S1.2007", jabatan:"Gr.Kls 6", tmtCpns:"2008-01-01", tmtPns:"2011-02-01", tmtSd:"2011-08-01", mengajar:"VI", mkSd:[15,3], mkAll:[18,10], gol:"III/d", golTmt:"01/10/2022", mkGol:[4,1], ket:"PNS" },
+        { nama:"NURJANAH,S.Pd", ttl:"Serang, 13-07-1989", nip:"198907132019032002", nuptk:"9045767668130123", jk:"P", agama:"ISLAM", kawin:"K", ijAwal:"S1 -200", ijSkrg:"", jabatan:"Gr.Kls 1", tmtCpns:"2019-03-01", tmtPns:"2020-03-01", tmtSd:"2023-01-01", mengajar:"I", mkSd:[3,10], mkAll:[7,8], gol:"III/b", golTmt:"01/03/2019", mkGol:[7,8], ket:"PNS" },
+        { nama:"NELIYA R.N, S.Pd", ttl:"Serang,30-03-1984", nip:"198403302022212010", nuptk:"4662762663300032", jk:"P", agama:"ISLAM", kawin:"BK", ijAwal:"D2 - 02", ijSkrg:"S1-2012", jabatan:"Gr.Kls 2", tmtCpns:"", tmtPns:"2022-02-01", tmtSd:"2003-07-01", mengajar:"II", mkSd:[23,4], mkAll:[23,4], gol:"IX", golTmt:"", mkGol:[null,null], ket:"PPPK" },
+        { nama:"HAJIJAH, S.Pd.I", ttl:"Serang,09-09-1983", nip:"198309092025212070", nuptk:"0241761662300103", jk:"P", agama:"ISLAM", kawin:"K", ijAwal:"", ijSkrg:"S1-2011", jabatan:"Gr. Kls 3", tmtCpns:"", tmtPns:"2025-11-01", tmtSd:"2009-10-01", mengajar:"III", mkSd:[17,1], mkAll:[17,1], gol:"", golTmt:"", mkGol:[null,null], ket:"PPPK Paruh Waktu" },
+        { nama:"ANIS FAUZI", ttl:"Serang, 14-03-1998", nip:"199803142025211060", nuptk:"8646776677130092", jk:"L", agama:"ISLAM", kawin:"BK", ijAwal:"", ijSkrg:"MA-17", jabatan:"TAS/OPS", tmtCpns:"", tmtPns:"2025-11-01", tmtSd:"31/01/2023", mengajar:"-", mkSd:[3,10], mkAll:[3,10], gol:"", golTmt:"", mkGol:[null,null], ket:"PPPK Paruh Waktu" },
+        { nama:"SUSI SUSANTI", ttl:"Serang,18-12-2001", nip:"", nuptk:"8550779680230063", jk:"P", agama:"ISLAM", kawin:"BK", ijAwal:"", ijSkrg:"SMA-19", jabatan:"Gr. PJOK", tmtCpns:"", tmtPns:"", tmtSd:"01/08/2023", mengajar:"I-VI", mkSd:[3,3], mkAll:[3,3], gol:"", golTmt:"", mkGol:[null,null], ket:"Tenaga Honor Sekolah" },
+        { nama:"MONICA PERMATASARI", ttl:"Serang, 03-06-1998", nip:"", nuptk:"6935776677230252", jk:"P", agama:"ISLAM", kawin:"BK", ijAwal:"S1-2023", ijSkrg:"", jabatan:"Gr.Kls 4", tmtCpns:"", tmtPns:"", tmtSd:"2024-11-01", mengajar:"IV", mkSd:[2,0], mkAll:[2,0], gol:"", golTmt:"", mkGol:[null,null], ket:"Guru Honor Sekolah" },
+        { nama:"JUENDI", ttl:"Serang,02-04-1975", nip:"197504022025211074", nuptk:"", jk:"L", agama:"ISLAM", kawin:"K", ijAwal:"", ijSkrg:"SMA-98", jabatan:"PS", tmtCpns:"", tmtPns:"2025-11-01", tmtSd:"15/12/2014", mengajar:"-", mkSd:[11,11], mkAll:[11,11], gol:"", golTmt:"", mkGol:[null,null], ket:"PPPK Paruh Waktu" }
+      ];
+      function d1Umur(iso){
+        var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return null;
+        var y = +m[1], mo = +m[2], d = +m[3];
+        var age = D1_TAHUN - y - ((D1_BULAN < mo || (D1_BULAN === mo && 30 < d)) ? 1 : 0);
+        return age;
+      }
+      function d1HariEfektif(){
+        var last = new Date(Date.UTC(D1_TAHUN, D1_BULAN, 0)).getUTCDate();
+        var n = 0;
+        for (var d = 1; d <= last; d++) if (new Date(Date.UTC(D1_TAHUN, D1_BULAN - 1, d)).getUTCDay() !== 0) n++;
+        return n;
+      }
+      function d1Mk(pair){ return (pair[0] == null ? "-" : pair[0] + " th " + pair[1] + " bl"); }
+      function renderDaftar1(){
+        var tb = $("d1TabelA"); if (!tb) return;
+        var rows = DATA.siswa || [];
+        var per = {}; for (var k = 1; k <= 6; k++) per[k] = { L: 0, P: 0 };
+        var usia = {}; ["<=6","7","8","9","10","11","12",">=13"].forEach(function(b){ usia[b] = {}; for (var k = 1; k <= 6; k++) usia[b][k] = { L: 0, P: 0 }; });
+        rows.forEach(function(x){
+          var k = Number(x.kelas); if (!k || k < 1 || k > 6) return;
+          var jk = String(x.jk || "").toUpperCase().indexOf("P") === 0 ? "P" : "L";
+          per[k][jk]++;
+          var a = d1Umur(isoTanggal(x.tanggalLahir));
+          if (a == null) return;
+          var b = a <= 6 ? "<=6" : (a >= 13 ? ">=13" : String(a));
+          usia[b][k][jk]++;
+        });
+        function cells(map){
+          var h = "";
+          for (var k = 1; k <= 6; k++) h += "<td>" + map[k].L + "</td><td>" + map[k].P + "</td>";
+          var tl = 0, tp = 0; for (var k = 1; k <= 6; k++){ tl += map[k].L; tp += map[k].P; }
+          return h + "<td><b>" + tl + "</b></td><td><b>" + tp + "</b></td>";
+        }
+        function dashRow(label){
+          var h = "<tr><td>" + label + "</td>";
+          for (var k = 1; k <= 6; k++) h += "<td>–</td><td>–</td>";
+          return h + "<td>–</td><td>–</td></tr>";
+        }
+        var tot = { L: 0, P: 0 }; for (var k = 1; k <= 6; k++){ tot.L += per[k].L; tot.P += per[k].P; }
+        var h = "";
+        h += "<tr><td>Akhir bulan lalu</td>" + cells(per) + "</tr>";
+        h += dashRow("Masuk bulan ini");
+        h += dashRow("Keluar bulan ini");
+        h += "<tr><td>Akhir bulan ini</td>" + cells(per) + "</tr>";
+        h += "<tr><td><b>JUMLAH SEMUA</b></td>";
+        for (var k = 1; k <= 6; k++) h += "<td colspan=\"2\"><b>" + (per[k].L + per[k].P) + "</b></td>";
+        h += "<td colspan=\"2\"><b>" + (tot.L + tot.P) + "</b></td></tr>";
+        ["<=6","7","8","9","10","11","12",">=13"].forEach(function(b){
+          h += "<tr><td>Usia " + (b === "<=6" ? "≤ 6" : b === ">=13" ? "≥ 13" : b) + " thn</td>" + cells(usia[b]) + "</tr>";
+        });
+        h += "<tr><td><b>JUMLAH</b></td>";
+        for (var k = 1; k <= 6; k++) h += "<td colspan=\"2\"><b>" + (per[k].L + per[k].P) + "</b></td>";
+        h += "<td colspan=\"2\"><b>" + (tot.L + tot.P) + "</b></td></tr>";
+        h += dashRow("Kel. Mampu");
+        h += dashRow("Kel. Sedang");
+        h += dashRow("Kel. Tdk Mampu");
+        h += "<tr><td><b>Jumlah</b></td>";
+        for (var k = 1; k <= 6; k++) h += "<td colspan=\"2\"><b>" + (per[k].L + per[k].P) + "</b></td>";
+        h += "<td colspan=\"2\"><b>" + (tot.L + tot.P) + "</b></td></tr>";
+        h += "<tr><td>Drop out bl. ini</td><td colspan=\"14\">0</td></tr>";
+        tb.innerHTML = h || "<tr><td colspan=\"15\">Data siswa belum termuat.</td></tr>";
+        $("d1HariEfektif").textContent = "Hari efektif belajar bulan ini: " + d1HariEfektif() + " Hari (Senin–Sabtu, November 2026).";
+        /* Rekap guru dari snapshot */
+        function cnt(list, test){ var l = 0, p = 0; list.forEach(function(g){ if (test(g)){ if (g.jk === "P") p++; else l++; } }); return [l, p, l + p]; }
+        var pns = DAFTAR1_GURU.filter(function(g){ return g.ket === "PNS"; });
+        var hon = DAFTAR1_GURU.filter(function(g){ return g.ket !== "PNS"; });
+        function isKls(g){ return /Kls/.test(g.jabatan); }
+        function isPjok(g){ return /PJOK|Penjas/.test(g.jabatan); }
+        var rk = [
+          ["Kep. SD", cnt(pns, function(g){ return /Kepala/.test(g.jabatan); }), "Gr. Kelas", cnt(hon, isKls)],
+          ["Gr. Kelas", cnt(pns, isKls), "Gr. Penjas", cnt(hon, isPjok)],
+          ["Gr. Penjaskes", cnt(pns, function(g){ return /Penjaskes/.test(g.jabatan); }), "Perpus", cnt(hon, function(g){ return /Perpus|Perpustakaan/.test(g.jabatan); })],
+          ["Gr. Agama", cnt(pns, function(g){ return /PAI/.test(g.jabatan); }), "Operator", cnt(hon, function(g){ return /OPS/.test(g.jabatan); })],
+          ["Jumlah Guru", cnt(pns, function(){ return true; }), "Jumlah", cnt(hon, function(){ return true; })],
+          ["Penjaga SD", cnt(pns, function(g){ return g.jabatan === "PS"; }), "Penjaga", cnt(hon, function(g){ return g.jabatan === "PS"; })]
+        ];
+        $("d1Rekap").innerHTML = rk.map(function(r){
+          return "<tr><td>" + r[0] + "</td><td>" + r[1][0] + "</td><td>" + r[1][1] + "</td><td>" + r[1][2] + "</td><td></td><td>" + r[2] + "</td><td>" + r[3][0] + "</td><td>" + r[3][1] + "</td><td>" + r[3][2] + "</td></tr>";
+        }).join("");
+        /* Tabel guru */
+        $("d1TabelGuru").innerHTML = DAFTAR1_GURU.map(function(g, i){
+          return "<tr><td>" + (i + 1) + "</td><td><b>" + esc(g.nama) + "</b><br /><small>" + esc(g.ttl) + "</small></td>" +
+            "<td>" + esc(g.nip || "-") + "<br /><small>" + esc(g.nuptk || "-") + "</small></td>" +
+            "<td>" + g.jk + "</td><td>" + g.agama + "</td><td>" + g.kawin + "</td>" +
+            "<td>" + esc(g.ijAwal || "-") + "</td><td>" + esc(g.ijSkrg || "-") + "</td>" +
+            "<td>" + esc(g.jabatan) + "</td><td>" + (g.tmtCpns || "-") + "</td><td>" + (g.tmtPns || "-") + "</td>" +
+            "<td>" + g.tmtSd + "</td><td>" + esc(g.mengajar) + "</td>" +
+            "<td>" + d1Mk(g.mkSd) + "</td><td>" + d1Mk(g.mkAll) + "</td>" +
+            "<td>" + (g.gol ? g.gol + (g.golTmt ? " (" + g.golTmt + ")" : "") : "-") + "</td>" +
+            "<td>" + d1Mk(g.mkGol) + "</td><td>0 / 0 / 0 / 0</td><td>" + esc(g.ket) + "</td></tr>";
+        }).join("");
+      }
+      $("btnCetakD1").addEventListener("click", function(){ window.print(); });
 
       /* ---------- UPLOAD (admin) ---------- */
       var dz = $("dropzone"), fi = $("fileInput");
