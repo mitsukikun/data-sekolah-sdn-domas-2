@@ -1023,6 +1023,7 @@
       function isoTanggal(v){
         if (!v) return "";
         if (v instanceof Date && !isNaN(v.getTime())) {
+          try { return new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Jakarta" }).format(v); } catch(e){}
           return v.getFullYear() + "-" + String(v.getMonth()+1).padStart(2,"0") + "-" + String(v.getDate()).padStart(2,"0");
         }
         if (typeof v === "number" && window.XLSX && XLSX.SSF) {
@@ -1030,7 +1031,14 @@
           if (d) return d.y + "-" + String(d.m).padStart(2,"0") + "-" + String(d.d).padStart(2,"0");
         }
         var s = String(v).trim();
-        var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1]+"-"+m[2]+"-"+m[3];
+        var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (m) return m[1]+"-"+m[2]+"-"+m[3];
+        /* String datetime ("2020-06-17T17:00:00.000Z" = 18 Juni WIB): ambil tanggal
+           Jakarta-nya, JANGAN potongan UTC — potongan UTC menggeser tanggal mundur
+           sehari dan merusak data tiap kali formulir disimpan (temuan 29 Nov 2026). */
+        var t = Date.parse(s);
+        if (!isNaN(t)) {
+          try { return new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Jakarta" }).format(new Date(t)); } catch(e){}
+        }
         m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/); if (m) return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
         return s;
       }
@@ -1643,7 +1651,7 @@
         { nama:"JUENDI", ttl:"Serang,02-04-1975", nip:"197504022025211074", nuptk:"", jk:"L", agama:"ISLAM", kawin:"K", ijAwal:"", ijSkrg:"SMA-98", jabatan:"PS", tmtCpns:"", tmtPns:"2025-11-01", tmtSd:"15/12/2014", mengajar:"-", mkSd:[11,11], mkAll:[11,11], gol:"", golTmt:"", mkGol:[null,null], ket:"PPPK Paruh Waktu" }
       ];
       function d1Umur(iso){
-        var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        var m = String(isoTanggal(iso) || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (!m) return null;
         var y = +m[1], mo = +m[2], d = +m[3];
         var age = D1_TAHUN - y - ((D1_BULAN < mo || (D1_BULAN === mo && 30 < d)) ? 1 : 0);
