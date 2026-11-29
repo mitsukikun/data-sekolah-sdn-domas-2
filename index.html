@@ -1026,6 +1026,44 @@
         });
       });
 
+      /* ---------- NORMALISASI PTK (Tendik) ----------
+         Backend mengembalikan baris Tendik dengan header Dapodik Title Case
+         ("Nama", "NIP", "NUPTK", "Tempat Lahir", ...) sedangkan kartu di
+         halaman memakai kunci camelCase (nama, nip, nuptk, ...) seperti
+         Guru — tanpa normalisasi, nama Tendik tampil kosong ("?").
+         normPtk dipakai saat MEMBACA (tampil), denormPtk saat MENYIMPAN
+         (backend hanya menerima header Title Case untuk Tendik — sudah
+         terbukti: kirim camelCase membuat tab terbaca 0 baris).
+         Nilai tidak diubah, hanya nama kuncinya. */
+      function normPtk(p){
+        if (!p || typeof p !== "object") return p;
+        function pick(){ for (var i = 0; i < arguments.length; i++){ var v = p[arguments[i]]; if (v !== undefined && v !== null && String(v) !== "") return v; } return ""; }
+        return {
+          nama: pick("nama", "Nama"),
+          nip: pick("nip", "NIP"),
+          nuptk: pick("nuptk", "NUPTK"),
+          jk: pick("jk", "JK"),
+          tempatLahir: pick("tempatLahir", "Tempat Lahir"),
+          tanggalLahir: pick("tanggalLahir", "Tanggal Lahir"),
+          status: pick("status", "Status Kepegawaian"),
+          jenis: pick("jenis", "Jenis PTK"),
+          pangkat: pick("pangkat", "Pangkat"),
+          tugas: pick("tugas", "Tugas Tambahan", "Tugas"),
+          agama: pick("agama", "Agama"),
+          alamat: pick("alamat", "Alamat")
+        };
+      }
+      function denormPtk(p){
+        if (!p || typeof p !== "object") return p;
+        return {
+          "Nama": p.nama || "", "NIP": p.nip || "", "NUPTK": p.nuptk || "",
+          "JK": p.jk || "", "Tempat Lahir": p.tempatLahir || "",
+          "Tanggal Lahir": p.tanggalLahir || "",
+          "Status Kepegawaian": p.status || "", "Jenis PTK": p.jenis || "",
+          "Agama": p.agama || "", "Alamat": p.alamat || ""
+        };
+      }
+
       function loadAllData(){
         return Promise.all([
           api({ action: "datasekolah", jenis: "siswa", session: session }),
@@ -1037,7 +1075,7 @@
             return (a.kelas - b.kelas) || String(a.nama).localeCompare(String(b.nama));
           });
           DATA.guru = r[1] && r[1].rows ? r[1].rows : [];
-          DATA.tendik = r[2] && r[2].rows ? r[2].rows : [];
+          DATA.tendik = r[2] && r[2].rows ? r[2].rows.map(normPtk) : [];
         });
       }
 
@@ -1543,17 +1581,18 @@
       /* Simpan satu jenis data ke server lalu verifikasi dengan muat ulang:
          berhasil hanya bila jumlah data di server cocok dengan yang dikirim. */
       function persistJenis(jenis, rows){
+        var sendRows = jenis === "tendik" ? rows.map(denormPtk) : rows;
         var body = new URLSearchParams();
         body.set("action", "datasekolah_save");
         body.set("session", session);
         body.set("jenis", jenis);
-        body.set("rows", JSON.stringify(rows));
+        body.set("rows", JSON.stringify(sendRows));
         return fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
           .catch(function(){ /* respons no-cors tidak bisa dibaca; verifikasi lewat muat ulang data */ })
           .then(function(){ return new Promise(function(r){ setTimeout(r, 3500); }); })
           .then(function(){ return api({ action: "datasekolah", jenis: jenis, session: session }); })
           .then(function(check){
-            if (check && check.ok && check.count === rows.length) return check.rows || rows;
+            if (check && check.ok && check.count === rows.length) return jenis === "tendik" ? (check.rows || []).map(normPtk) : (check.rows || rows);
             throw new Error("Simpan belum terverifikasi di server (jumlah data belum cocok).");
           });
       }
