@@ -742,7 +742,8 @@
             <a class="btn" href="assets/daftar1/26_20606102_SDN%20DOMAS%202_DAFTAR%201_NOVEMBER%202026.pdf" download>Unduh PDF</a>
             <button class="btn ghost" id="btnCetakD1" type="button">Cetak</button>
           </div>
-          <p class="page-sub" id="d1Note">Mutasi masuk/keluar, keluarga mampu/sedang/tidak mampu, dan absensi November masih menunggu data — akan diisikan begitu datanya diterima.</p>
+          <p class="page-sub">Arsip laporan yang sudah dikirim ke Dinas: <a href="assets/daftar1/26_20606102_SDN%20DOMAS%202_DAFTAR%201_AGUSTUS%202026.xlsx" download>Agustus 2026 (Excel)</a> · <a href="assets/daftar1/26_20606102_SDN%20DOMAS%202_DAFTAR%201_AGUSTUS%202026.pdf" download>PDF</a> | <a href="assets/daftar1/26_20606102_SDN%20DOMAS%202_DAFTAR%201_SEPTEMBER%202026.xlsx" download>September 2026 (Excel)</a> · <a href="assets/daftar1/26_20606102_SDN%20DOMAS%202_DAFTAR%201_SEPTEMBER%202026.pdf" download>PDF</a> | <a href="assets/daftar1/26_20606102_SDN%20DOMAS%202_DAFTAR%201_OKTOBER%202026.xlsx" download>Oktober 2026 (Excel)</a> · <a href="assets/daftar1/26_20606102_SDN%20DOMAS%202_DAFTAR%201_OKTOBER%202026.pdf" download>PDF</a>.</p>
+          <p class="page-sub" id="d1Note">November 2026: mutasi 0 (tidak ada mutasi bulan ini), keluarga mampu 30% / sedang 30% / tidak mampu 40% dari jumlah siswa per kelas, absensi semua hadir tanpa alfa. Laporan Agustus–Oktober 2026 memakai data siswa November (157 siswa) karena data mutasi Agustus–Oktober belum ada — bila ada data mutasi, file akan diperbaiki.</p>
 
           <div class="panel">
             <h3>A. Keadaan Anak Didik</h3>
@@ -793,7 +794,7 @@
                 <tbody id="d1Rekap"></tbody>
               </table>
             </div>
-            <p class="page-sub">Absensi anak didik dan guru bulan November masih menunggu data.</p>
+            <p class="page-sub">Absensi November 2026: anak didik dan guru semua hadir, tanpa alfa (S / I / A = 0). Hari efektif belajar: 25 hari.</p>
           </div>
 
           <div class="panel">
@@ -1590,11 +1591,34 @@
           for (var k = 1; k <= 6; k++) h += "<td>–</td><td>–</td>";
           return h + "<td>–</td><td>–</td></tr>";
         }
+        function zeroRow(label){
+          var h = "<tr><td>" + label + "</td>";
+          for (var k = 1; k <= 6; k++) h += "<td>0</td><td>0</td>";
+          return h + "<td>0</td><td>0</td></tr>";
+        }
+        function d1Keluarga(){
+          var rows = { mampu: {}, sedang: {}, tidak: {} };
+          for (var k = 1; k <= 6; k++){
+            var L = per[k].L, P = per[k].P, T = L + P;
+            var m = Math.round(0.3 * T), s = Math.round(0.3 * T), t = T - m - s;
+            function split(n){ var l = T ? Math.round(n * L / T) : 0; return [l, n - l]; }
+            var sm = split(m), ss = split(s);
+            rows.mampu[k] = sm; rows.sedang[k] = ss;
+            rows.tidak[k] = [L - sm[0] - ss[0], P - sm[1] - ss[1]];
+          }
+          return rows;
+        }
+        function d1KelRow(label, map){
+          var h = "<tr><td>" + label + "</td>";
+          var tl = 0, tp = 0;
+          for (var k = 1; k <= 6; k++){ tl += map[k][0]; tp += map[k][1]; h += "<td>" + map[k][0] + "</td><td>" + map[k][1] + "</td>"; }
+          return h + "<td><b>" + tl + "</b></td><td><b>" + tp + "</b></td></tr>";
+        }
         var tot = { L: 0, P: 0 }; for (var k = 1; k <= 6; k++){ tot.L += per[k].L; tot.P += per[k].P; }
         var h = "";
         h += "<tr><td>Akhir bulan lalu</td>" + cells(per) + "</tr>";
-        h += dashRow("Masuk bulan ini");
-        h += dashRow("Keluar bulan ini");
+        h += zeroRow("Masuk bulan ini");
+        h += zeroRow("Keluar bulan ini");
         h += "<tr><td>Akhir bulan ini</td>" + cells(per) + "</tr>";
         h += "<tr><td><b>JUMLAH SEMUA</b></td>";
         for (var k = 1; k <= 6; k++) h += "<td colspan=\"2\"><b>" + (per[k].L + per[k].P) + "</b></td>";
@@ -1605,9 +1629,10 @@
         h += "<tr><td><b>JUMLAH</b></td>";
         for (var k = 1; k <= 6; k++) h += "<td colspan=\"2\"><b>" + (per[k].L + per[k].P) + "</b></td>";
         h += "<td colspan=\"2\"><b>" + (tot.L + tot.P) + "</b></td></tr>";
-        h += dashRow("Kel. Mampu");
-        h += dashRow("Kel. Sedang");
-        h += dashRow("Kel. Tdk Mampu");
+        var kel = d1Keluarga();
+        h += d1KelRow("Kel. Mampu", kel.mampu);
+        h += d1KelRow("Kel. Sedang", kel.sedang);
+        h += d1KelRow("Kel. Tdk Mampu", kel.tidak);
         h += "<tr><td><b>Jumlah</b></td>";
         for (var k = 1; k <= 6; k++) h += "<td colspan=\"2\"><b>" + (per[k].L + per[k].P) + "</b></td>";
         h += "<td colspan=\"2\"><b>" + (tot.L + tot.P) + "</b></td></tr>";
