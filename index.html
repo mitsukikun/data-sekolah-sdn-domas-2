@@ -103,6 +103,26 @@
       #loginScene.on .lamp-svg .bulb{ fill:#ffb81f; }
       #loginScene.on .lamp-svg .chain{ stroke:#d9c690; }
       #loginScene.on .lamp-svg .ball{ fill:#f5b921; }
+      /* Siklus warna lampu: tiap kali dinyalakan dari mati, warna berganti
+         ke warna berikutnya — kuning hangat (c0, di atas) → biru lembut
+         (c1) → hijau lembut (c2) → merah muda (c3) → kembali ke c0.
+         Warna hanya pada lampu itu sendiri (kap, bohlam, pita, bola tali);
+         cahaya tetap terkungkung di lampu, tidak menyebar ke halaman. */
+      #loginScene.on.c1 .lamp-svg .shade{ fill:#eef6ff; }
+      #loginScene.on.c1 .lamp-svg .band{ fill:#bcd9ff; }
+      #loginScene.on.c1 .lamp-svg .bulb{ fill:#7db8ff; }
+      #loginScene.on.c1 .lamp-svg .chain{ stroke:#b9cfe4; }
+      #loginScene.on.c1 .lamp-svg .ball{ fill:#5aa2f0; }
+      #loginScene.on.c2 .lamp-svg .shade{ fill:#f0fbf3; }
+      #loginScene.on.c2 .lamp-svg .band{ fill:#bdeecb; }
+      #loginScene.on.c2 .lamp-svg .bulb{ fill:#6fd598; }
+      #loginScene.on.c2 .lamp-svg .chain{ stroke:#bcd9c2; }
+      #loginScene.on.c2 .lamp-svg .ball{ fill:#43b873; }
+      #loginScene.on.c3 .lamp-svg .shade{ fill:#fff0f5; }
+      #loginScene.on.c3 .lamp-svg .band{ fill:#ffc7da; }
+      #loginScene.on.c3 .lamp-svg .bulb{ fill:#ff8fb5; }
+      #loginScene.on.c3 .lamp-svg .chain{ stroke:#e4c3cf; }
+      #loginScene.on.c3 .lamp-svg .ball{ fill:#f06a9c; }
 
       .lamp-hint{
         margin:10px 0 0; z-index:5; text-align:center;
@@ -851,8 +871,19 @@
       /* ---------- LAMPU: ketuk untuk nyala/mati (tanpa cahaya menyebar) ---------- */
       var scene = $("loginScene"), lampBtn = $("lampBtn");
       var lampOn = false;
+      /* Urutan warna lampu tiap dinyalakan dari mati: kuning hangat (c0) →
+         biru lembut (c1) → hijau lembut (c2) → merah muda (c3) → balik c0.
+         lampColorIdx menunjuk warna yang akan dipakai pada nyala berikutnya;
+         mematikan lampu tidak mengubah urutan. */
+      var LAMP_COLORS = ["c0", "c1", "c2", "c3"];
+      var lampColorIdx = 0;
       function lampTap(){
         lampOn = !lampOn;
+        if (lampOn){
+          for (var i = 0; i < LAMP_COLORS.length; i++) scene.classList.remove(LAMP_COLORS[i]);
+          scene.classList.add(LAMP_COLORS[lampColorIdx]);
+          lampColorIdx = (lampColorIdx + 1) % LAMP_COLORS.length;
+        }
         scene.classList.toggle("on", lampOn);
         lampBtn.setAttribute("aria-pressed", lampOn ? "true" : "false");
         lampBtn.setAttribute("aria-label", lampOn ? "Lampu menyala — ketuk untuk mematikan" : "Lampu mati — ketuk untuk menyalakan");
