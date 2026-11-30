@@ -934,6 +934,14 @@
               </div>
             </div>
           </div>
+          <div class="panel" id="panelFormatAbsensiSiswa">
+            <h3>Format Absensi Siswa</h3>
+            <p class="page-sub">Unduh format daftar hadir siswa bulanan (Excel). Nama siswa sudah terisi sesuai kelas — tinggal isi H (Hadir), S (Sakit), I (Izin), atau A (Alpa) pada tiap tanggal. Bulan mengikuti pilihan bulan di atas.</p>
+            <div class="toolbar">
+              <label class="page-sub" style="margin:0">Kelas <select id="selKelasFormatSiswa"></select></label>
+              <button class="btn gold" id="btnUnduhFormatSiswa" type="button">⬇ Unduh Format Absensi Siswa</button>
+            </div>
+          </div>
         </section>
 
         <!-- UPLOAD (admin) -->
@@ -1468,6 +1476,8 @@
         $("absensiTitle").textContent = isAdmin() ? "Rekap Absensi" : "Absensi";
         $("absensiSaya").hidden = isAdmin();
         $("absensiRekap").hidden = !isAdmin();
+        /* Format absensi siswa: semua akun guru (+ admin/kepsek); tendik tidak */
+        $("panelFormatAbsensiSiswa").hidden = isTendik();
         /* Kelas awal sesuai lingkup akun */
         if (isAdmin()) activeKelas = 0;
         else if (isWali()) activeKelas = myKelas();
@@ -1940,6 +1950,7 @@
       }
       function renderAbsensi(){
         if (!session) return;
+        isiPilihKelasFormat();
         var inp = $("absensiBulan"); if (inp && !inp.value) inp.value = absensiBulanIni();
         $("absensiHariIni").textContent = fmtTanggal(absensiHariIni());
         api({ action: "absensi", session: session, bulan: absensiBulan() }).then(function(res){
@@ -2028,7 +2039,120 @@
           toast("✅ Rekap absensi diunduh (CSV).");
         }
       }
+      /* ---------- FORMAT ABSENSI SISWA (semua akun guru) ---------- */
+      var WALI_KELAS = { 1: "Nurjanah, S.Pd", 2: "Neliya Rositi Ningsih, S.Pd", 3: "Hajijah, S.Pd.I", 4: "Monica Permatasari, S.Pd", 5: "Darya S, S.Pd", 6: "Bambang Pujoraharjo, S.Pd" };
+      function colLetter(n){
+        var s = "";
+        while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+        return s;
+      }
+      function isiPilihKelasFormat(){
+        var sel = $("selKelasFormatSiswa"); if (!sel) return;
+        var keep = sel.value ? Number(sel.value) : 0;
+        var def = isWali() ? myKelas() : (scopeKelasAktif() || 1);
+        var pilih = keep || def;
+        if (isWali()) {
+          sel.innerHTML = "<option value=\"" + myKelas() + "\">Kelas " + myKelas() + " (kelas Anda)</option>";
+          sel.value = String(myKelas());
+          sel.disabled = true;
+        } else {
+          sel.disabled = false;
+          sel.innerHTML = [1, 2, 3, 4, 5, 6].map(function(k){
+            return "<option value=\"" + k + "\"" + (k === pilih ? " selected" : "") + ">Kelas " + k + "</option>";
+          }).join("");
+        }
+      }
+      function kelasFormatSiswa(){
+        if (isWali()) return myKelas();
+        var sel = $("selKelasFormatSiswa");
+        return (sel && sel.value) ? Number(sel.value) : (scopeKelasAktif() || 1);
+      }
+      function unduhFormatAbsensiSiswa(){
+        var k = kelasFormatSiswa();
+        var siswa = (DATA.siswa || []).filter(function(x){ return Number(x.kelas) === k; })
+          .sort(function(a, b){ return String(a.nama || "").localeCompare(String(b.nama || "")); });
+        if (!siswa.length) { toast("Tidak ada siswa di Kelas " + k + ".", true); return; }
+        var bln = absensiBulan().split("-");
+        var thn = Number(bln[0]), bl = Number(bln[1]);
+        var jmlHari = new Date(thn, bl, 0).getDate();
+        var namaBulan = fmtTanggal(absensiBulan() + "-01").replace(/^\d+ /, "");
+        var wali = WALI_KELAS[k] || "";
+        var lastCol = 4 + jmlHari + 4; /* No, Nama, NISN, L/P, hari 1..N, H, S, I, A */
+        var colH = colLetter(5 + jmlHari), colS = colLetter(6 + jmlHari), colI = colLetter(7 + jmlHari), colA = colLetter(8 + jmlHari);
+        var colDay1 = colLetter(5), colDayN = colLetter(4 + jmlHari);
+        var head = ["No", "Nama Siswa", "NISN", "L/P"];
+        for (var d = 1; d <= jmlHari; d++) head.push(d);
+        head.push("H", "S", "I", "A");
+        var rows = [];
+        rows.push(["DAFTAR HADIR SISWA"]);
+        rows.push(["UPT SD NEGERI DOMAS 2"]);
+        rows.push(["Kelas " + k + " — Bulan " + namaBulan]);
+        rows.push(["Wali Kelas: " + wali]);
+        rows.push(["Keterangan: H = Hadir · S = Sakit · I = Izin · A = Alpa"]);
+        rows.push(head);
+        siswa.forEach(function(x, i){
+          var r = 7 + i; /* baris 1-based di sheet */
+          var row = [i + 1, x.nama || "", padNum(x.nisn, 10) || "-", x.jk || ""];
+          for (var dd = 1; dd <= jmlHari; dd++) row.push("");
+          row.push("=COUNTIF(" + colDay1 + r + ":" + colDayN + r + ",\"H\")");
+          row.push("=COUNTIF(" + colDay1 + r + ":" + colDayN + r + ",\"S\")");
+          row.push("=COUNTIF(" + colDay1 + r + ":" + colDayN + r + ",\"I\")");
+          row.push("=COUNTIF(" + colDay1 + r + ":" + colDayN + r + ",\"A\")");
+          rows.push(row);
+        });
+        var rJml = 7 + siswa.length;
+        var rowJml = ["JUMLAH", "", "", ""];
+        for (var dj = 1; dj <= jmlHari; dj++) rowJml.push("");
+        rowJml.push("=SUM(" + colH + "7:" + colH + (rJml - 1) + ")");
+        rowJml.push("=SUM(" + colS + "7:" + colS + (rJml - 1) + ")");
+        rowJml.push("=SUM(" + colI + "7:" + colI + (rJml - 1) + ")");
+        rowJml.push("=SUM(" + colA + "7:" + colA + (rJml - 1) + ")");
+        rows.push(rowJml);
+        rows.push([]);
+        var rTtd = rJml + 2;
+        rows.push(["Mengetahui,", "", "", "", "", "", "Pontang, " + fmtTanggal(thn + "-" + String(bl).padStart(2, "0") + "-" + String(jmlHari).padStart(2, "0"))]);
+        rows.push(["Kepala SDN Domas 2", "", "", "", "", "", "Wali Kelas,"]);
+        rows.push([]);
+        rows.push([]);
+        rows.push(["BAHTIAR RIFA'I, S.Pd", "", "", "", "", "", wali]);
+        rows.push(["NIP. 198202272008011002"]);
+        var namaFile = "Format_Absensi_Siswa_Kelas_" + k + "_" + absensiBulan() + ".xlsx";
+        if (window.XLSX && XLSX.utils) {
+          var ws = XLSX.utils.aoa_to_sheet(rows);
+          ws["!merges"] = [
+            { s: { r: 0, c: 0 }, e: { r: 0, c: lastCol - 1 } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: lastCol - 1 } },
+            { s: { r: 2, c: 0 }, e: { r: 2, c: lastCol - 1 } },
+            { s: { r: 3, c: 0 }, e: { r: 3, c: lastCol - 1 } },
+            { s: { r: 4, c: 0 }, e: { r: 4, c: lastCol - 1 } },
+            { s: { r: rJml - 1, c: 0 }, e: { r: rJml - 1, c: 3 } },
+            { s: { r: rTtd - 1, c: 0 }, e: { r: rTtd - 1, c: 5 } },
+            { s: { r: rTtd - 1, c: 6 }, e: { r: rTtd - 1, c: lastCol - 1 } },
+            { s: { r: rTtd, c: 0 }, e: { r: rTtd, c: 5 } },
+            { s: { r: rTtd, c: 6 }, e: { r: rTtd, c: lastCol - 1 } },
+            { s: { r: rTtd + 3, c: 0 }, e: { r: rTtd + 3, c: 5 } },
+            { s: { r: rTtd + 3, c: 6 }, e: { r: rTtd + 3, c: lastCol - 1 } },
+            { s: { r: rTtd + 4, c: 0 }, e: { r: rTtd + 4, c: 5 } }
+          ];
+          var cols = [{ wch: 5 }, { wch: 30 }, { wch: 13 }, { wch: 6 }];
+          for (var cw = 0; cw < jmlHari; cw++) cols.push({ wch: 4.5 });
+          cols.push({ wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 6 });
+          ws["!cols"] = cols;
+          var wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, "Absensi Siswa");
+          XLSX.writeFile(wb, namaFile);
+          toast("✅ Format absensi siswa Kelas " + k + " diunduh.");
+        } else {
+          var csv = rows.map(function(row){ return row.map(function(v){ return "\"" + String(v == null ? "" : v).replace(/"/g, "\"\"") + "\""; }).join(";"); }).join("\r\n");
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+          a.download = namaFile.replace(/\.xlsx$/, ".csv");
+          document.body.appendChild(a); a.click(); a.remove();
+          toast("✅ Format absensi siswa Kelas " + k + " diunduh (CSV).");
+        }
+      }
       $("btnUnduhAbsensi").addEventListener("click", function(){ unduhAbsensi(); });
+      $("btnUnduhFormatSiswa").addEventListener("click", function(){ unduhFormatAbsensiSiswa(); });
       $("btnAbsenDatang").addEventListener("click", function(){ simpanAbsensi("datang"); });
       $("btnAbsenPulang").addEventListener("click", function(){ simpanAbsensi("pulang"); });
       $("btnMuatAbsensi").addEventListener("click", function(){ renderAbsensi(); });
