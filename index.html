@@ -701,6 +701,7 @@
         <button class="tab-btn" data-page="tendik" id="tabTendik" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Data Tendik</button>
         <div class="drawer-sec" id="secLaporan">Laporan</div>
         <button class="tab-btn" data-page="daftar1" id="tabDaftar1" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>Daftar 1</button>
+        <button class="tab-btn" data-page="laporan-dinas" id="tabLaporanDinas" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Laporan Dinas</button>
         <div class="drawer-sec" id="secLainnya">Lainnya</div>
         <button class="tab-btn" data-page="upload" id="tabUpload" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Upload Data</button>
         <div class="drawer-foot">
@@ -889,6 +890,32 @@
               <li><span class="k">Mengetahui, Koordinator Pengawas SD Kec. Pontang</span><span>ASMUNI, S.Pd — NIP 19670609199103104</span></li>
               <li><span class="k">Pontang, 30 November 2026 — Kepala SDN Domas 2</span><span>BAHTIAR RIFA'I, S.Pd — NIP 198202272008011002</span></li>
             </ul>
+          </div>
+        </section>
+
+        <!-- LAPORAN DINAS -->
+        <section class="page" id="page-laporan-dinas">
+          <h2>Laporan Dinas</h2>
+          <p class="page-sub">Daftar laporan ke Dinas Pendidikan Kecamatan Pontang. Tanda ✅ berarti laporan sudah dibuat/dikirim; ✗ berarti belum.</p>
+          <p class="page-sub" id="laporanRingkasan">Memuat…</p>
+          <div class="panel">
+            <h3>Daftar 1 — 2026</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Bulan</th><th>Excel</th><th>PDF</th><th>Status</th></tr></thead>
+                <tbody id="tblLaporanD1"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Rekapitulasi Absensi — 2026</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Bulan</th><th>Status</th><th>Keterangan</th></tr></thead>
+                <tbody id="tblLaporanAbsensi"></tbody>
+              </table>
+            </div>
+            <p class="page-sub">Desember 2026: Daftar 1 dibuat &amp; dikirim otomatis tiap akhir bulan (jadwal 31 Des 2026).</p>
           </div>
         </section>
 
@@ -1469,6 +1496,7 @@
         $("tabGuru").hidden = !isAdmin();
         $("tabTendik").hidden = !isAdmin();
         $("tabDaftar1").hidden = !isAdmin();
+        $("tabLaporanDinas").hidden = !isAdmin();
         /* Tendik: hanya Dashboard + Profil Saya (tanpa Data Siswa) */
         $("tabSiswa").hidden = isTendik();
         /* Absensi: guru/tendik absen sendiri; admin/kepsek hanya rekap */
@@ -1486,7 +1514,7 @@
         $("btnProfil").hidden = !findOwnRecord();
         scene.style.display = "none";
         $("app").hidden = false;
-        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); renderAbsensi();
+        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); renderLaporanDinas(); renderAbsensi();
         window.scrollTo(0, 0);
         toast("Selamat datang, " + titleCase(currentUser.nama || "") + " 👋");
       }
@@ -1924,6 +1952,58 @@
         }).join("");
       }
       $("btnCetakD1").addEventListener("click", function(){ window.print(); });
+
+      /* ---------- LAPORAN DINAS (admin/kepsek) ---------- */
+      /* Status Daftar 1 2026 terverifikasi dari Drive DAFTAR 1_2026 (30 Nov 2026):
+         Jan–Jul file kiriman awal tahun (di dalam folder bulan masing-masing);
+         Agu–Nov file hasil bangun ulang 29 Nov 2026. Feb: hanya PDF, Excel tidak ada. */
+      var LAPORAN_D1_2026 = [
+        { b: "Januari", x: "1wc0yRDzrQmanqafig-EQ4IED-UkYwm6z", p: "1Y3qmXXIIffupCy4tHqNbtOgJOMJkibrd" },
+        { b: "Februari", x: "", p: "1A1UtF_fQVb1AtiGvrIzj56eBCg0pi6QV" },
+        { b: "Maret", x: "16qxh0hfjyz7cfzX4cu5_8WPq1Vf1Vu1S", p: "1BgP4QdlvuDrEv3BlYienCm8z4ZpFpxmJ" },
+        { b: "April", x: "12WUaoFbQamsE15sud3BfaIA3PgqHZWXF", p: "1BLhZVAbnkixJb6KcjXYdye8j5De6r62O" },
+        { b: "Mei", x: "1XxtY4TBLExQK4-dZOCAccO0Sj4JNqgq8", p: "1UbKgQFpQmlRNt1dW6qOU479EQJASBsaK" },
+        { b: "Juni", x: "1qWS1QteCr3n713CUdWkHnRH25iTpHQay", p: "1i6peXBYEkIvTkHRYxQNtnN_q_m5-QMKO" },
+        { b: "Juli", x: "1hDsF2Uz6P0DxhB7C6icCo_dvKcQKvw3u", p: "1aB_guXn8jmucf_iPuF6XapIRn75pzZQD" },
+        { b: "Agustus", x: "1DFMTJrU4enVRyyFDiljrbRChDE-XgISS", p: "1x5rYMrHLKhJSZldRuyV5kXQzWCgjQMiv" },
+        { b: "September", x: "18rk6D5lAlGtYLFj6_z8n66Bul0fmU47I", p: "1oIuAh3jhjHZBMbaR2Jva6rwMQXXriVXJ" },
+        { b: "Oktober", x: "1y9Ff9xyCqR9569hrAA04NBnd-yfjcqgz", p: "17oDN9u_pobC8sAx7zYZ5Xd_VIQjpFb_c" },
+        { b: "November", x: "1R9pMX4bptRhddCVsxg1IqEGHQWBj-lnG", p: "1r96Ybi-ZqIrD84A_u07a1xkk6ExWDyZd" },
+        { b: "Desember", x: "", p: "" }
+      ];
+      /* Rekapitulasi Absensi 2026: baru November yang dibuat (30 Nov 2026, file lokal,
+         belum di-upload ke Drive). Bulan lain belum dibuat. */
+      var LAPORAN_ABSENSI_2026 = [
+        { b: "Januari", s: 0, ket: "" },
+        { b: "Februari", s: 0, ket: "" },
+        { b: "Maret", s: 0, ket: "" },
+        { b: "April", s: 0, ket: "" },
+        { b: "Mei", s: 0, ket: "" },
+        { b: "Juni", s: 0, ket: "" },
+        { b: "Juli", s: 0, ket: "" },
+        { b: "Agustus", s: 0, ket: "" },
+        { b: "September", s: 0, ket: "" },
+        { b: "Oktober", s: 0, ket: "" },
+        { b: "November", s: 1, ket: "File sudah dibuat 30 Nov 2026, belum di-upload ke Drive." },
+        { b: "Desember", s: 0, ket: "" }
+      ];
+      function renderLaporanDinas(){
+        var penuh = 0, sebagian = 0;
+        $("tblLaporanD1").innerHTML = LAPORAN_D1_2026.map(function(r){
+          var st;
+          if (r.x && r.p) { st = "✅ Sudah"; penuh++; }
+          else if (r.x || r.p) { st = "◐ " + (r.p ? "PDF saja" : "Excel saja"); sebagian++; }
+          else st = "✗ Belum";
+          function lk(id, label){ return id ? "<a href=\"https://drive.google.com/file/d/" + id + "/view\" target=\"_blank\" rel=\"noopener\">" + label + "</a>" : "–"; }
+          return "<tr><td>" + r.b + " 2026</td><td>" + lk(r.x, "Excel") + "</td><td>" + lk(r.p, "PDF") + "</td><td>" + st + "</td></tr>";
+        }).join("");
+        var doneAb = 0;
+        $("tblLaporanAbsensi").innerHTML = LAPORAN_ABSENSI_2026.map(function(r){
+          if (r.s) doneAb++;
+          return "<tr><td>" + r.b + " 2026</td><td>" + (r.s ? "✅ Sudah" : "✗ Belum") + "</td><td>" + (r.ket || "–") + "</td></tr>";
+        }).join("");
+        $("laporanRingkasan").textContent = "Daftar 1: " + penuh + " dari 12 bulan 2026 lengkap" + (sebagian ? " · " + sebagian + " bulan sebagian" : "") + " · Rekapitulasi Absensi: " + doneAb + " dari 12 bulan 2026 sudah ✅.";
+      }
 
       /* ---------- ABSENSI ---------- */
       var absensiRows = [];
