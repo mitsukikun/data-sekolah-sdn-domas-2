@@ -916,43 +916,6 @@
           <h2>Dashboard</h2>
           <p class="page-sub" id="dashSub">Ringkasan data SD Negeri Domas 2 tahun ajaran 2026/2027.</p>
           <div class="class-chips" id="dashChips" hidden></div>
-          <div class="stat-grid">
-            <div class="stat-card"><div class="stat-num" data-count id="stSiswa">0</div><div class="stat-label" id="lblTotalSiswa">Total Siswa</div></div>
-            <div class="stat-card"><div class="stat-num" data-count id="stLaki">0</div><div class="stat-label">Siswa Laki-laki</div></div>
-            <div class="stat-card"><div class="stat-num" data-count id="stPerempuan">0</div><div class="stat-label">Siswa Perempuan</div></div>
-            <div class="stat-card gold" id="cardGuru"><div class="stat-num" data-count id="stGuru">0</div><div class="stat-label">Guru</div></div>
-            <div class="stat-card gold" id="cardTendik"><div class="stat-num" data-count id="stTendik">0</div><div class="stat-label">Tendik</div></div>
-            <div class="stat-card gold" id="cardKelas"><div class="stat-num" data-count id="stKelas">6</div><div class="stat-label">Rombel (Kelas 1–6)</div></div>
-          </div>
-
-          <div class="panel">
-            <h3 id="chartTitle">Jumlah Siswa per Kelas</h3>
-            <div class="chart" id="chartKelas"></div>
-          </div>
-
-          <div class="panel">
-            <h3>Komposisi Siswa</h3>
-            <div class="donut-wrap">
-              <svg id="donutJK" width="150" height="150" viewBox="0 0 42 42" role="img" aria-label="Grafik komposisi laki-laki dan perempuan">
-                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#fce7f3" stroke-width="6"></circle>
-                <circle id="donutL" cx="21" cy="21" r="15.915" fill="none" stroke="#0284c7" stroke-width="6"
-                        stroke-dasharray="0 100" transform="rotate(-90 21 21)"></circle>
-                <text x="21" y="19.6" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor" id="donutTotal">0</text>
-                <text x="21" y="25.6" text-anchor="middle" font-size="2.9" fill="currentColor" opacity=".65">siswa</text>
-              </svg>
-              <div class="legend">
-                <div><span class="dot" style="background:#0284c7"></span> Laki-laki: <b id="legL">0</b></div>
-                <div><span class="dot" style="background:#ec4899"></span> Perempuan: <b id="legP">0</b></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel" id="panelEkonomi">
-            <h3 id="ekoTitle">Grafik Ekonomi Keluarga Siswa</h3>
-            <div id="ekoChart"></div>
-            <p class="page-sub" id="ekoNote" style="margin:10px 0 0"></p>
-          </div>
-
           <div class="panel" id="panelIdentitas">
             <h3>Identitas Sekolah</h3>
             <ul class="info-list">
@@ -963,6 +926,28 @@
               <li><span class="k">Email</span><span>sdnegeridomas2@gmail.com</span></li>
               <li><span class="k">Kepala Sekolah</span><span>Bahtiar Rifa'i, S.Pd.</span></li>
             </ul>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-num" data-count id="stSiswa">0</div><div class="stat-label" id="lblTotalSiswa">Total Siswa</div></div>
+            <div class="stat-card"><div class="stat-num" data-count id="stLaki">0</div><div class="stat-label">Siswa Laki-laki</div></div>
+            <div class="stat-card"><div class="stat-num" data-count id="stPerempuan">0</div><div class="stat-label">Siswa Perempuan</div></div>
+            <div class="stat-card gold" id="cardGuru"><div class="stat-num" data-count id="stGuru">0</div><div class="stat-label">Guru</div></div>
+            <div class="stat-card gold" id="cardTendik"><div class="stat-num" data-count id="stTendik">0</div><div class="stat-label">Tendik</div></div>
+            <div class="stat-card gold" id="cardKelas"><div class="stat-num" data-count id="stKelas">6</div><div class="stat-label">Rombel (Kelas 1–6)</div></div>
+          </div>
+
+          <div class="panel">
+            <h3 id="chartTitle">Jumlah &amp; Komposisi Siswa per Kelas</h3>
+            <table>
+              <thead><tr><th>Kelas</th><th>Laki-laki</th><th>Perempuan</th><th>Jumlah</th></tr></thead>
+              <tbody id="kelasTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="panel" id="panelEkonomi">
+            <h3 id="ekoTitle">Grafik Ekonomi Keluarga Siswa</h3>
+            <div id="ekoChart"></div>
+            <p class="page-sub" id="ekoNote" style="margin:10px 0 0"></p>
           </div>
 
           <div class="panel" id="panelUploadInfo" hidden>
@@ -2002,7 +1987,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("panelIdentitas").style.display = admin ? "" : "none";
         var kAktif = scopeKelasAktif();
         $("lblTotalSiswa").textContent = admin ? "Total Siswa" : "Total Siswa Kelas " + kAktif;
-        $("chartTitle").textContent = admin ? "Jumlah Siswa per Kelas" : "Jumlah Siswa Kelas " + kAktif;
+        $("chartTitle").textContent = admin ? "Jumlah & Komposisi Siswa per Kelas" : "Jumlah & Komposisi Siswa Kelas " + kAktif;
         $("dashSub").textContent = admin
           ? "Ringkasan data SD Negeri Domas 2 tahun ajaran 2026/2027."
           : (isWali()
@@ -2019,11 +2004,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             b.addEventListener("click", function(){ activeKelas = Number(b.getAttribute("data-kelas")); renderDashboard(); renderSiswa(); });
           });
         }
-        $("legL").textContent = L; $("legP").textContent = P;
-        $("donutTotal").textContent = s.length;
-        var pct = s.length ? (L / s.length * 100) : 0;
-        $("donutL").setAttribute("stroke-dasharray", pct.toFixed(1) + " " + (100 - pct).toFixed(1));
-        renderBarChart($("chartKelas"), perKelasCounts(s), true, admin ? 0 : kAktif);
+        /* Jumlah per kelas + komposisi JK digabung dalam satu tabel
+           (menggantikan grafik batang per kelas dan donat komposisi). */
+        var kelasList = admin ? [1, 2, 3, 4, 5, 6] : [kAktif];
+        var rowsHtml = kelasList.map(function(k){
+          var lk = s.filter(function(x){ return Number(x.kelas) === k && x.jk === "L"; }).length;
+          var pr = s.filter(function(x){ return Number(x.kelas) === k && x.jk === "P"; }).length;
+          return "<tr><td><b>Kelas " + k + "</b></td><td>" + lk + "</td><td>" + pr + "</td><td><b>" + (lk + pr) + "</b></td></tr>";
+        }).join("");
+        rowsHtml += "<tr><td><b>Total</b></td><td><b>" + L + "</b></td><td><b>" + P + "</b></td><td><b>" + s.length + "</b></td></tr>";
+        $("kelasTbody").innerHTML = rowsHtml;
         renderEkonomi();
         renderHistory();
       }
