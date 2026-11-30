@@ -922,6 +922,9 @@
           <div id="absensiRekap" hidden>
             <div class="panel">
               <h3>Rekap Absensi Seluruh Pegawai</h3>
+              <div class="toolbar">
+                <button class="btn gold" id="btnUnduhAbsensi" type="button">⬇ Unduh Excel</button>
+              </div>
               <p class="page-sub" id="absensiRingkasan">Memuat…</p>
               <div class="table-wrap">
                 <table>
@@ -1998,6 +2001,34 @@
           })
           .catch(function(e){ toast(e && e.message ? e.message : "Gagal menyimpan absensi.", true); });
       }
+      function unduhAbsensi(){
+        if (!absensiRows.length) { toast("Belum ada absensi bulan ini."); return; }
+        var rows = absensiRows.slice().sort(function(a, b){
+          var c = (b.tanggal || "").localeCompare(a.tanggal || "");
+          return c || String(a.nama || "").localeCompare(String(b.nama || ""));
+        });
+        var data = [["Nama", "Tanggal", "Datang", "Pulang", "Keterangan"]];
+        rows.forEach(function(r){
+          data.push([titleCase(r.nama || r.username || ""), fmtTanggal(r.tanggal), r.datang || "-", r.pulang || "-", absensiKet(r.datang, r.pulang)]);
+        });
+        var namaFile = "Rekap_Absensi_SDN_Domas_2_" + absensiBulan() + ".xlsx";
+        if (window.XLSX && XLSX.utils) {
+          var ws = XLSX.utils.aoa_to_sheet(data);
+          ws["!cols"] = [{ wch: 28 }, { wch: 20 }, { wch: 10 }, { wch: 10 }, { wch: 22 }];
+          var wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, "Rekap Absensi");
+          XLSX.writeFile(wb, namaFile);
+          toast("✅ Rekap absensi diunduh.");
+        } else {
+          var csv = data.map(function(row){ return row.map(function(v){ return "\"" + String(v).replace(/"/g, "\"\"") + "\""; }).join(";"); }).join("\r\n");
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+          a.download = namaFile.replace(/\.xlsx$/, ".csv");
+          document.body.appendChild(a); a.click(); a.remove();
+          toast("✅ Rekap absensi diunduh (CSV).");
+        }
+      }
+      $("btnUnduhAbsensi").addEventListener("click", function(){ unduhAbsensi(); });
       $("btnAbsenDatang").addEventListener("click", function(){ simpanAbsensi("datang"); });
       $("btnAbsenPulang").addEventListener("click", function(){ simpanAbsensi("pulang"); });
       $("btnMuatAbsensi").addEventListener("click", function(){ renderAbsensi(); });
