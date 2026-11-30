@@ -1972,8 +1972,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       function renderDashboard(){
         var admin = isAdmin();
         /* Statistik mengikuti lingkup akun: admin = seluruh sekolah,
-           non-admin = kelas yang sedang ditampilkan saja. */
-        var s = admin ? DATA.siswa : scopeSiswa();
+           non-admin = kelas yang sedang ditampilkan saja.
+           Tendik tidak punya kelas — dashboard memakai seluruh siswa. */
+        var s = (admin || isTendik()) ? DATA.siswa : scopeSiswa();
         var L = s.filter(function(x){ return x.jk === "L"; }).length;
         var P = s.filter(function(x){ return x.jk === "P"; }).length;
         countUp($("stSiswa"), s.length);
@@ -1984,11 +1985,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("cardGuru").style.display = admin ? "" : "none";
         $("cardTendik").style.display = admin ? "" : "none";
         $("cardKelas").style.display = admin ? "" : "none";
-        $("panelIdentitas").style.display = admin ? "" : "none";
         var kAktif = scopeKelasAktif();
-        $("lblTotalSiswa").textContent = admin ? "Total Siswa" : "Total Siswa Kelas " + kAktif;
-        $("chartTitle").textContent = admin ? "Jumlah & Komposisi Siswa per Kelas" : "Jumlah & Komposisi Siswa Kelas " + kAktif;
-        $("dashSub").textContent = admin
+        $("lblTotalSiswa").textContent = (admin || isTendik()) ? "Total Siswa" : "Total Siswa Kelas " + kAktif;
+        $("chartTitle").textContent = (admin || isTendik()) ? "Jumlah & Komposisi Siswa per Kelas" : "Jumlah & Komposisi Siswa Kelas " + kAktif;
+        $("dashSub").textContent = (admin || isTendik())
           ? "Ringkasan data SD Negeri Domas 2 tahun ajaran 2026/2027."
           : (isWali()
               ? "Ringkasan data Kelas " + kAktif + " — kelas Anda — tahun ajaran 2026/2027."
@@ -2006,7 +2006,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         }
         /* Jumlah per kelas + komposisi JK digabung dalam satu tabel
            (menggantikan grafik batang per kelas dan donat komposisi). */
-        var kelasList = admin ? [1, 2, 3, 4, 5, 6] : [kAktif];
+        var kelasList = (admin || isTendik()) ? [1, 2, 3, 4, 5, 6] : [kAktif];
         var rowsHtml = kelasList.map(function(k){
           var lk = s.filter(function(x){ return Number(x.kelas) === k && x.jk === "L"; }).length;
           var pr = s.filter(function(x){ return Number(x.kelas) === k && x.jk === "P"; }).length;
