@@ -1499,10 +1499,10 @@
         $("tabLaporanDinas").hidden = !isAdmin();
         /* Tendik: hanya Dashboard + Profil Saya (tanpa Data Siswa) */
         $("tabSiswa").hidden = isTendik();
-        /* Absensi: guru/tendik absen sendiri; admin/kepsek hanya rekap */
-        $("tabAbsensiLabel").textContent = isAdmin() ? "Rekap Absensi" : "Absensi";
-        $("absensiTitle").textContent = isAdmin() ? "Rekap Absensi" : "Absensi";
-        $("absensiSaya").hidden = isAdmin();
+        /* Absensi: semua akun absen sendiri; admin/kepsek juga lihat rekap */
+        $("tabAbsensiLabel").textContent = "Absensi";
+        $("absensiTitle").textContent = "Absensi";
+        $("absensiSaya").hidden = false;
         $("absensiRekap").hidden = !isAdmin();
         /* Format absensi siswa: semua akun guru (+ admin/kepsek); tendik tidak */
         $("panelFormatAbsensiSiswa").hidden = isTendik();
@@ -1956,10 +1956,11 @@
       /* ---------- LAPORAN DINAS (admin/kepsek) ---------- */
       /* Status Daftar 1 2026 terverifikasi dari Drive DAFTAR 1_2026 (30 Nov 2026):
          Jan–Jul file kiriman awal tahun (di dalam folder bulan masing-masing);
-         Agu–Nov file hasil bangun ulang 29 Nov 2026. Feb: hanya PDF, Excel tidak ada. */
+         Agu–Nov file hasil bangun ulang 29 Nov 2026. Feb: Excel dibangun ulang
+         30 Nov 2026 dari PDF Februari (174 siswa, 93 L / 81 P). */
       var LAPORAN_D1_2026 = [
         { b: "Januari", x: "1wc0yRDzrQmanqafig-EQ4IED-UkYwm6z", p: "1Y3qmXXIIffupCy4tHqNbtOgJOMJkibrd" },
-        { b: "Februari", x: "", p: "1A1UtF_fQVb1AtiGvrIzj56eBCg0pi6QV" },
+        { b: "Februari", x: "1YvdT1D1Gh1zCZRkxhw2AuGJKj08TA_RS", p: "1A1UtF_fQVb1AtiGvrIzj56eBCg0pi6QV" },
         { b: "Maret", x: "16qxh0hfjyz7cfzX4cu5_8WPq1Vf1Vu1S", p: "1BgP4QdlvuDrEv3BlYienCm8z4ZpFpxmJ" },
         { b: "April", x: "12WUaoFbQamsE15sud3BfaIA3PgqHZWXF", p: "1BLhZVAbnkixJb6KcjXYdye8j5De6r62O" },
         { b: "Mei", x: "1XxtY4TBLExQK4-dZOCAccO0Sj4JNqgq8", p: "1UbKgQFpQmlRNt1dW6qOU479EQJASBsaK" },
@@ -2023,9 +2024,20 @@
         if (!pulang) k += " · Belum pulang";
         return k;
       }
+      function absensiMilikSaya(r){
+        if (!currentUser) return false;
+        var un = String(currentUser.username || "").toLowerCase().replace(/[\s._-]+/g, "");
+        var nm = normName(currentUser.nama || "");
+        var ru = String(r.username || "").toLowerCase().replace(/[\s._-]+/g, "");
+        var rn = normName(r.nama || "");
+        return (ru && ru === un) || (rn && nm && rn === nm);
+      }
       function absensiBarisHariIni(){
         var t = absensiHariIni();
-        for (var i = 0; i < absensiRows.length; i++) if (absensiRows[i].tanggal === t) return absensiRows[i];
+        for (var i = 0; i < absensiRows.length; i++) {
+          var r = absensiRows[i];
+          if (r.tanggal === t && absensiMilikSaya(r)) return r;
+        }
         return null;
       }
       function renderAbsensi(){
@@ -2036,7 +2048,8 @@
         api({ action: "absensi", session: session, bulan: absensiBulan() }).then(function(res){
           if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Gagal memuat absensi.");
           absensiRows = res.rows || [];
-          if (isAdmin()) renderAbsensiRekap(); else renderAbsensiSaya();
+          renderAbsensiSaya();
+          if (isAdmin()) renderAbsensiRekap();
         }).catch(function(e){
           var m = e && e.message ? e.message : "Gagal memuat absensi.";
           if ($("tblAbsensiSaya")) $("tblAbsensiSaya").innerHTML = "<tr><td colspan=\"4\">" + m + "</td></tr>";
@@ -2045,7 +2058,7 @@
         });
       }
       function renderAbsensiSaya(){
-        var rows = absensiRows.slice().sort(function(a, b){ return (b.tanggal || "").localeCompare(a.tanggal || ""); });
+        var rows = absensiRows.filter(absensiMilikSaya).sort(function(a, b){ return (b.tanggal || "").localeCompare(a.tanggal || ""); });
         var today = absensiBarisHariIni();
         var st = $("absensiStatusSaya");
         if (!today || !today.datang) st.textContent = "Belum absen datang hari ini.";
@@ -2085,6 +2098,7 @@
             if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Gagal menyimpan absensi.");
             absensiRows = res.rows || [];
             renderAbsensiSaya();
+            if (isAdmin()) renderAbsensiRekap();
             var sesudah = absensiBarisHariIni();
             var jam = sesudah && (tipe === "datang" ? sesudah.datang : sesudah.pulang);
             if (jam) toast("✅ Absen " + tipe + " tercatat pukul " + jam + ".");
