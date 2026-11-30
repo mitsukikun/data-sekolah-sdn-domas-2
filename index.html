@@ -340,6 +340,27 @@
       .tab-btn svg{ flex:none; width:20px; height:20px; }
       .tab-btn:hover{ background:rgba(255,255,255,.08); color:#fff; }
       .tab-btn.active{ background:linear-gradient(120deg, var(--brand), var(--brand2)); color:#fff; box-shadow:0 6px 16px rgba(2,132,199,.35); }
+      /* Lampion penanda menu (efek "LANTERN" dari video): lampion gantung
+         meluncur mengikuti menu aktif / yang di-hover, lengkap dengan tali
+         dari atas drawer, cahaya hangat, dan ayunan lembut. */
+      #menuLanternString{
+        position:absolute; left:13px; top:0; width:1px; z-index:4; pointer-events:none;
+        background:linear-gradient(rgba(255,255,255,0), rgba(251,191,36,.55));
+        transition:height .5s cubic-bezier(.34,1.3,.5,1);
+      }
+      #menuLantern{
+        position:absolute; left:1px; top:0; width:26px; height:50px; z-index:5; pointer-events:none;
+        transition:top .5s cubic-bezier(.34,1.3,.5,1);
+      }
+      #menuLantern::before{
+        content:""; position:absolute; inset:-26px -30px; border-radius:50%;
+        background:radial-gradient(circle, rgba(251,191,36,.45) 0%, rgba(251,191,36,.12) 45%, transparent 70%);
+      }
+      #menuLantern .lantern-swing{
+        transform-origin:50% 0; animation:lanternSwing 3s ease-in-out infinite;
+        filter:drop-shadow(0 0 10px rgba(251,191,36,.85));
+      }
+      @keyframes lanternSwing{ 0%,100%{ transform:rotate(4deg); } 50%{ transform:rotate(-4deg); } }
       .drawer-foot{
         margin-top:auto; padding:16px 16px 0; border-top:1px solid rgba(255,255,255,.09);
       }
@@ -722,6 +743,8 @@
       </header>
 
       <nav class="tabs" id="sideMenu" aria-label="Menu utama">
+        <div id="menuLanternString" aria-hidden="true"></div>
+        <div id="menuLantern" aria-hidden="true"><div class="lantern-swing"><svg viewBox="0 0 26 50" width="26" height="50"><defs><linearGradient id="lgBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b45309"/><stop offset=".5" stop-color="#fcd34d"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><rect x="10" y="1" width="6" height="4" rx="1" fill="#fbbf24"/><path d="M4 10 Q13 4 22 10 L22 34 Q13 40 4 34 Z" fill="url(#lgBody)" stroke="#92400e" stroke-width=".8"/><path d="M9 6 Q7 22 9 38 M13 5 L13 39 M17 6 Q19 22 17 38" fill="none" stroke="#92400e" stroke-width=".7" opacity=".55"/><rect x="9" y="38" width="8" height="3" rx="1" fill="#f59e0b"/><path d="M13 41 L13 48" stroke="#fbbf24" stroke-width="1.4"/><circle cx="13" cy="49" r="1.2" fill="#fbbf24"/></svg></div></div>
         <div class="drawer-head">
           <span class="dh-icon"><img src="assets/logo-sdn-domas-2.jpg" alt="Logo SDN Domas 2"></span>
           <div class="dh-title"><b>DATA SEKOLAH</b><span>SDN Domas 2</span></div>
@@ -1679,7 +1702,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           closeDrawer();
         });
       });
-      function openDrawer(){ $("sideMenu").classList.add("open"); $("drawerOverlay").classList.add("show"); }
+      function openDrawer(){ $("sideMenu").classList.add("open"); $("drawerOverlay").classList.add("show"); updateLantern(true); }
       function closeDrawer(){ $("sideMenu").classList.remove("open"); $("drawerOverlay").classList.remove("show"); }
       $("btnBurger").addEventListener("click", openDrawer);
       $("btnCloseDrawer").addEventListener("click", closeDrawer);
@@ -1693,7 +1716,31 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         document.querySelectorAll(".page").forEach(function(pg){ pg.classList.remove("active"); });
         $("page-" + name).classList.add("active");
         closeDrawer();
+        updateLantern();
       }
+
+      /* ---------- LAMPION MENU (efek "LANTERN" dari video) ---------- */
+      var lanternEl = $("menuLantern"), lanternStr = $("menuLanternString");
+      function moveLanternTo(btn, instant){
+        if (!lanternEl || !lanternStr || !btn) return;
+        var top = btn.offsetTop + btn.offsetHeight / 2 - 25;
+        if (instant){ lanternEl.style.transition = "none"; lanternStr.style.transition = "none"; }
+        lanternEl.style.top = top + "px";
+        lanternStr.style.height = top + "px";
+        if (instant){
+          void lanternEl.offsetHeight;
+          lanternEl.style.transition = ""; lanternStr.style.transition = "";
+        }
+      }
+      function updateLantern(instant){
+        moveLanternTo(document.querySelector(".tab-btn.active"), instant);
+      }
+      tabBtns.forEach(function(b){
+        b.addEventListener("mouseenter", function(){ moveLanternTo(b); });
+      });
+      $("sideMenu").addEventListener("mouseleave", function(){ updateLantern(); });
+      window.addEventListener("resize", function(){ updateLantern(true); });
+      updateLantern(true);
 
       /* ---------- DASHBOARD ---------- */
       function countUp(el, target){
