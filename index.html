@@ -302,7 +302,9 @@
         position:fixed; top:0; left:0; bottom:0; z-index:50;
         width:min(300px, 84vw); margin:0; padding:0 0 16px;
         display:flex; flex-direction:column; gap:2px; overflow-y:auto;
-        background:#0d2137; color:#dbe7f3;
+        /* Tema gelap hangat: latar hampir hitam kebiruan agar cahaya
+           lampion amber menyatu dengan menu, bukan menempel di atasnya. */
+        background:linear-gradient(180deg, #060d18 0%, #0a1727 55%, #0a1424 100%); color:#dbe7f3;
         transform:translateX(-105%); transition:transform .28s ease;
         box-shadow:8px 0 30px rgba(0,0,0,.35);
       }
@@ -328,7 +330,7 @@
       .drawer-close:hover{ background:rgba(255,255,255,.12); }
       .drawer-sec{
         padding:16px 16px 6px; font-size:.72rem; font-weight:800; letter-spacing:1.2px;
-        color:#5b8bc0; text-transform:uppercase;
+        color:#c9a35c; text-transform:uppercase;
       }
       .drawer-sec[hidden]{ display:none; }
       .tab-btn{
@@ -340,26 +342,28 @@
       .tab-btn[hidden]{ display:none; }
       .tab-btn svg{ flex:none; width:20px; height:20px; }
       .tab-btn:hover{ background:rgba(255,255,255,.08); color:#fff; }
-      .tab-btn.active{ background:linear-gradient(120deg, var(--brand), var(--brand2)); color:#fff; box-shadow:0 6px 16px rgba(2,132,199,.35); }
+      /* Menu aktif "diterangi" lampion: hangat amber, bukan biru — cahayanya menyatu dengan menu. */
+      .tab-btn.active{ background:linear-gradient(120deg, rgba(245,158,11,.34), rgba(251,191,36,.16)); color:#fde68a; box-shadow:inset 0 0 0 1px rgba(251,191,36,.42), 0 0 22px rgba(251,191,36,.18); }
       /* Lampion penanda menu (efek "LANTERN" dari video): lampion gantung
          meluncur mengikuti menu aktif / yang di-hover, lengkap dengan tali
          dari atas drawer, cahaya hangat, dan ayunan lembut. */
       #menuLanternString{
         position:absolute; left:13px; top:0; width:1px; z-index:4; pointer-events:none;
-        background:linear-gradient(rgba(255,255,255,0), rgba(251,191,36,.55));
+        background:linear-gradient(rgba(251,191,36,0), rgba(251,191,36,.7));
         transition:height .5s cubic-bezier(.34,1.3,.5,1);
       }
       #menuLantern{
         position:absolute; left:1px; top:0; width:26px; height:50px; z-index:5; pointer-events:none;
         transition:top .5s cubic-bezier(.34,1.3,.5,1);
       }
+      /* Cahaya lampion menetes ke menu: halo lebar yang hangat, memudar ke gelap. */
       #menuLantern::before{
-        content:""; position:absolute; inset:-26px -30px; border-radius:50%;
-        background:radial-gradient(circle, rgba(251,191,36,.45) 0%, rgba(251,191,36,.12) 45%, transparent 70%);
+        content:""; position:absolute; inset:-42px -48px; border-radius:50%;
+        background:radial-gradient(circle, rgba(251,191,36,.55) 0%, rgba(251,191,36,.18) 45%, rgba(251,191,36,.05) 60%, transparent 72%);
       }
       #menuLantern .lantern-swing{
         transform-origin:50% 0; animation:lanternSwing 3s ease-in-out infinite;
-        filter:drop-shadow(0 0 10px rgba(251,191,36,.85));
+        filter:drop-shadow(0 0 14px rgba(251,191,36,.95));
       }
       @keyframes lanternSwing{ 0%,100%{ transform:rotate(4deg); } 50%{ transform:rotate(-4deg); } }
       .drawer-foot{
