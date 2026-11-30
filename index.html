@@ -1589,11 +1589,10 @@
         }
         requestAnimationFrame(step);
       }
-      /* Acuan keluarga per kelas dari Daftar 1 November 2026 yang sudah
-         dikirim bos (mampu 30% / sedang 30% / tidak mampu 40% dari 157
-         siswa). Dipakai sebagai target acuan grafik; angka hidup berasal
-         dari data ekonomi per siswa yang diisi guru (Edit Data Siswa). */
-      var KELUARGA_D1_2026 = { 1:{mampu:6,sedang:6,tdk:7}, 2:{mampu:8,sedang:8,tdk:12}, 3:{mampu:6,sedang:6,tdk:9}, 4:{mampu:8,sedang:8,tdk:11}, 5:{mampu:10,sedang:10,tdk:14}, 6:{mampu:8,sedang:8,tdk:12} };
+      /* Data ekonomi siswa HANYA dari Dapodik (penghasilan orang tua), bukan
+         Daftar 1 (perintah bos 30 Nov 11:29): < Rp1.000.000 = Tidak Mampu;
+         Rp1.000.000-1.999.999 = Sedang; >= Rp2.000.000 = Mampu.
+         Nilai tersimpan per siswa di server (kolom Ekonomi + Pendapatan Ortu). */
       function katEkonomi(v){
         v = String(v == null ? "" : v).toLowerCase().trim();
         if (v === "mampu" || v === "kaya") return "mampu";
@@ -1623,7 +1622,6 @@
         var c = { mampu:0, sedang:0, tdk:0, belum:0 };
         s.forEach(function(x){ c[katEkonomi(x.ekonomi)]++; });
         var total = s.length || 1;
-        var acuan = admin ? { mampu:46, sedang:46, tdk:65 } : (KELUARGA_D1_2026[kAktif] || { mampu:0, sedang:0, tdk:0 });
         var rows = [
           { k:"mampu", lab:"Kaya (Mampu)", col:"#16a34a", n:c.mampu },
           { k:"sedang", lab:"Sedang", col:"#d97706", n:c.sedang },
@@ -1633,12 +1631,9 @@
         $("ekoTitle").textContent = admin ? "Grafik Ekonomi Keluarga Siswa — Semua Kelas" : "Grafik Ekonomi Keluarga — Kelas " + kAktif;
         $("ekoChart").innerHTML = rows.map(function(r){
           var pct = Math.round(r.n / total * 100);
-          var acu = r.k === "belum" ? "" : "<small>acuan Daftar 1: " + acuan[r.k] + "</small>";
-          return '<div class="eko-row"><div class="eko-lab">' + r.lab + '</div><div class="eko-track"><div class="eko-fill" style="width:' + pct + '%;background:' + r.col + '"></div></div><div class="eko-val">' + r.n + ' siswa · ' + pct + '%' + acu + '</div></div>';
+          return '<div class="eko-row"><div class="eko-lab">' + r.lab + '</div><div class="eko-track"><div class="eko-fill" style="width:' + pct + '%;background:' + r.col + '"></div></div><div class="eko-val">' + r.n + ' siswa · ' + pct + '%</div></div>';
         }).join("");
-        $("ekoNote").textContent = admin
-          ? "Data hidup dari isian guru per siswa (status ekonomi + pendapatan orang tua). Acuan Daftar 1 November 2026: Kaya 46 · Sedang 46 · Miskin 65 dari 157 siswa."
-          : "Data hidup dari isian guru per siswa. Acuan Daftar 1 November 2026, Kelas " + kAktif + ": Kaya " + acuan.mampu + " · Sedang " + acuan.sedang + " · Miskin " + acuan.tdk + " dari " + s.length + " siswa. Lengkapi lewat Edit Data Siswa.";
+        $("ekoNote").textContent = "Data dari Dapodik (penghasilan orang tua). Perbaiki per siswa lewat Edit Data Siswa.";
       }
       function renderDashboard(){
         var admin = isAdmin();
