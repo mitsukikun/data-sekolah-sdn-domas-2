@@ -394,6 +394,13 @@
       .legend{ font-size:.92rem; }
       .legend div{ display:flex; align-items:center; gap:8px; margin:6px 0; }
       .legend .dot{ width:13px; height:13px; border-radius:4px; flex:none; }
+      .eko-row{ display:flex; align-items:center; gap:10px; margin:10px 0; font-size:.9rem; }
+      .eko-lab{ width:148px; flex:none; font-weight:700; }
+      .eko-track{ flex:1; height:18px; background:var(--line); border-radius:9px; overflow:hidden; }
+      .eko-fill{ height:100%; border-radius:9px; }
+      .eko-val{ width:104px; flex:none; text-align:right; font-weight:700; white-space:nowrap; }
+      .eko-val small{ display:block; font-weight:400; color:var(--muted); font-size:.78rem; }
+      @media (max-width:520px){ .eko-lab{ width:112px; font-size:.82rem; } .eko-val{ width:86px; font-size:.82rem; } }
       .info-list{ margin:0; padding:0; list-style:none; font-size:.94rem; }
       .info-list li{ display:flex; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); }
       .info-list li:last-child{ border-bottom:0; }
@@ -698,6 +705,7 @@
         <div class="drawer-sec">Utama</div>
         <button class="tab-btn active" data-page="dashboard" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</button>
         <button class="tab-btn" data-page="absensi" id="tabAbsensi" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="tabAbsensiLabel">Absensi</span></button>
+        <button class="tab-btn" id="tabERapor" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>e-Rapor&nbsp;<span aria-hidden="true">↗</span></button>
         <div class="drawer-sec">Data</div>
         <button class="tab-btn" data-page="siswa" id="tabSiswa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Data Siswa</button>
         <button class="tab-btn" data-page="guru" id="tabGuru" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>Data Guru</button>
@@ -752,6 +760,12 @@
                 <div><span class="dot" style="background:#ec4899"></span> Perempuan: <b id="legP">0</b></div>
               </div>
             </div>
+          </div>
+
+          <div class="panel" id="panelEkonomi">
+            <h3 id="ekoTitle">Grafik Ekonomi Keluarga Siswa</h3>
+            <div id="ekoChart"></div>
+            <p class="page-sub" id="ekoNote" style="margin:10px 0 0"></p>
           </div>
 
           <div class="panel" id="panelIdentitas">
@@ -1502,6 +1516,8 @@
         $("tabLaporanDinas").hidden = !isAdmin();
         /* Tendik: hanya Dashboard + Profil Saya (tanpa Data Siswa) */
         $("tabSiswa").hidden = isTendik();
+        /* e-Rapor: semua akun kecuali tendik (tendik tidak punya akun e-Rapor) */
+        $("tabERapor").hidden = isTendik();
         /* Absensi: semua akun absen sendiri; admin/kepsek juga lihat rekap */
         $("tabAbsensiLabel").textContent = "Absensi";
         $("absensiTitle").textContent = "Absensi";
@@ -1550,6 +1566,8 @@
       $("btnBurger").addEventListener("click", openDrawer);
       $("btnCloseDrawer").addEventListener("click", closeDrawer);
       $("drawerOverlay").addEventListener("click", closeDrawer);
+      /* e-Rapor: buka website e-Rapor di tab baru */
+      $("tabERapor").addEventListener("click", function(){ closeDrawer(); window.open("https://mitsukikun.github.io/e-rapor-sd-2026-2027/", "_blank", "noopener"); });
       $("btnDrawerLogout").addEventListener("click", function(){ closeDrawer(); $("btnLogout").click(); });
       document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDrawer(); });
       function goPage(name){
@@ -1570,6 +1588,57 @@
           if (p < 1) requestAnimationFrame(step); else el.textContent = target;
         }
         requestAnimationFrame(step);
+      }
+      /* Acuan keluarga per kelas dari Daftar 1 November 2026 yang sudah
+         dikirim bos (mampu 30% / sedang 30% / tidak mampu 40% dari 157
+         siswa). Dipakai sebagai target acuan grafik; angka hidup berasal
+         dari data ekonomi per siswa yang diisi guru (Edit Data Siswa). */
+      var KELUARGA_D1_2026 = { 1:{mampu:6,sedang:6,tdk:7}, 2:{mampu:8,sedang:8,tdk:12}, 3:{mampu:6,sedang:6,tdk:9}, 4:{mampu:8,sedang:8,tdk:11}, 5:{mampu:10,sedang:10,tdk:14}, 6:{mampu:8,sedang:8,tdk:12} };
+      function katEkonomi(v){
+        v = String(v == null ? "" : v).toLowerCase().trim();
+        if (v === "mampu" || v === "kaya") return "mampu";
+        if (v === "sedang") return "sedang";
+        if (v === "tidak mampu" || v === "miskin" || v === "tdk mampu" || v === "tdk") return "tdk";
+        return "belum";
+      }
+      function labelEkonomi(v){
+        var k = katEkonomi(v);
+        if (k === "mampu") return "Kaya (Mampu)";
+        if (k === "sedang") return "Sedang";
+        if (k === "tdk") return "Miskin (Tidak Mampu)";
+        return "Belum diisi";
+      }
+      function fmtRp(n){
+        n = Number(n);
+        if (!isFinite(n) || n <= 0) return "";
+        return "Rp " + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      }
+      function renderEkonomi(){
+        /* Grafik hanya untuk akun guru/admin/kepsek; tendik tidak melihat data siswa */
+        $("panelEkonomi").hidden = isTendik();
+        if (isTendik()) return;
+        var admin = isAdmin();
+        var s = admin ? DATA.siswa : scopeSiswa();
+        var kAktif = scopeKelasAktif();
+        var c = { mampu:0, sedang:0, tdk:0, belum:0 };
+        s.forEach(function(x){ c[katEkonomi(x.ekonomi)]++; });
+        var total = s.length || 1;
+        var acuan = admin ? { mampu:46, sedang:46, tdk:65 } : (KELUARGA_D1_2026[kAktif] || { mampu:0, sedang:0, tdk:0 });
+        var rows = [
+          { k:"mampu", lab:"Kaya (Mampu)", col:"#16a34a", n:c.mampu },
+          { k:"sedang", lab:"Sedang", col:"#d97706", n:c.sedang },
+          { k:"tdk", lab:"Miskin (Tidak Mampu)", col:"#dc2626", n:c.tdk },
+          { k:"belum", lab:"Belum diisi", col:"#94a3b8", n:c.belum }
+        ];
+        $("ekoTitle").textContent = admin ? "Grafik Ekonomi Keluarga Siswa — Semua Kelas" : "Grafik Ekonomi Keluarga — Kelas " + kAktif;
+        $("ekoChart").innerHTML = rows.map(function(r){
+          var pct = Math.round(r.n / total * 100);
+          var acu = r.k === "belum" ? "" : "<small>acuan Daftar 1: " + acuan[r.k] + "</small>";
+          return '<div class="eko-row"><div class="eko-lab">' + r.lab + '</div><div class="eko-track"><div class="eko-fill" style="width:' + pct + '%;background:' + r.col + '"></div></div><div class="eko-val">' + r.n + ' siswa · ' + pct + '%' + acu + '</div></div>';
+        }).join("");
+        $("ekoNote").textContent = admin
+          ? "Data hidup dari isian guru per siswa (status ekonomi + pendapatan orang tua). Acuan Daftar 1 November 2026: Kaya 46 · Sedang 46 · Miskin 65 dari 157 siswa."
+          : "Data hidup dari isian guru per siswa. Acuan Daftar 1 November 2026, Kelas " + kAktif + ": Kaya " + acuan.mampu + " · Sedang " + acuan.sedang + " · Miskin " + acuan.tdk + " dari " + s.length + " siswa. Lengkapi lewat Edit Data Siswa.";
       }
       function renderDashboard(){
         var admin = isAdmin();
@@ -1611,6 +1680,7 @@
         var pct = s.length ? (L / s.length * 100) : 0;
         $("donutL").setAttribute("stroke-dasharray", pct.toFixed(1) + " " + (100 - pct).toFixed(1));
         renderBarChart($("chartKelas"), perKelasCounts(s), true, admin ? 0 : kAktif);
+        renderEkonomi();
         renderHistory();
       }
       function perKelasCounts(rows){
@@ -1681,12 +1751,12 @@
            (admin mengelola data lewat Upload Data seperti sebelumnya). */
         var wali = isWali();
         $("btnTambahSiswa").hidden = !wali;
-        $("siswaTheadRow").innerHTML = "<th>No</th><th>Nama Siswa</th><th>NISN</th><th>JK</th><th>Tempat, Tanggal Lahir</th><th>Kelas</th><th>Nama Ibu</th>" + (wali ? "<th>Aksi</th>" : "");
+        $("siswaTheadRow").innerHTML = "<th>No</th><th>Nama Siswa</th><th>NISN</th><th>JK</th><th>Tempat, Tanggal Lahir</th><th>Kelas</th><th>Nama Ibu</th><th>Ekonomi</th>" + (wali ? "<th>Aksi</th>" : "");
         $("siswaTbody").innerHTML = rows.map(function(x, i){
           var idx = DATA.siswa.indexOf(x);
           return '<tr data-idx="' + idx + '"><td>' + (i + 1) + '</td><td><b>' + esc(x.nama) + '</b></td><td>' +
             esc(padNum(x.nisn, 10) || "-") + '</td><td><span class="jk-badge jk-' + esc(x.jk || "L") + '">' + esc(x.jk || "-") + '</span></td><td>' +
-            esc(x.tempatLahir || "-") + ", " + fmtTanggal(x.tanggalLahir) + '</td><td>Kelas ' + esc(x.kelas) + '</td><td>' + esc(x.namaIbu || "-") + '</td>' +
+            esc(x.tempatLahir || "-") + ", " + fmtTanggal(x.tanggalLahir) + '</td><td>Kelas ' + esc(x.kelas) + '</td><td>' + esc(x.namaIbu || "-") + '</td><td>' + esc(x.ekonomi ? labelEkonomi(x.ekonomi) : "—") + '</td>' +
             (wali ? '<td><button type="button" class="btn-del" data-del="' + idx + '" aria-label="Hapus ' + esc(x.nama) + '">Hapus</button></td>' : "") + '</tr>';
         }).join("");
         $("siswaCards").innerHTML = rows.map(function(x){
@@ -1726,7 +1796,9 @@
           ["Tempat Lahir", x.tempatLahir], ["Tanggal Lahir", fmtTanggal(x.tanggalLahir)], ["Agama", x.agama],
           ["Nama Ayah", x.namaAyah], ["Pekerjaan Ayah", x.pekerjaanAyah],
           ["Nama Ibu", x.namaIbu], ["Pekerjaan Ibu", x.pekerjaanIbu],
-          ["Desa/Kelurahan", x.desa], ["Kecamatan", x.kecamatan], ["Kabupaten", x.kabupaten]
+          ["Desa/Kelurahan", x.desa], ["Kecamatan", x.kecamatan], ["Kabupaten", x.kabupaten],
+          ["Status Ekonomi", x.ekonomi ? labelEkonomi(x.ekonomi) : ""],
+          ["Pendapatan Orang Tua", fmtRp(x.pendapatanOrtu) ? fmtRp(x.pendapatanOrtu) + " / bulan" : ""]
         ];
         $("modalBody").innerHTML = fields.filter(function(f){ return f[1] !== null && f[1] !== undefined && String(f[1]).trim() !== ""; })
           .map(function(f){ return "<div><dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd></div>"; }).join("");
@@ -2586,6 +2658,8 @@
           { key: "pekerjaanAyah", label: "Pekerjaan Ayah", value: x.pekerjaanAyah },
           { key: "namaIbu", label: "Nama Ibu", value: x.namaIbu },
           { key: "pekerjaanIbu", label: "Pekerjaan Ibu", value: x.pekerjaanIbu },
+          { key: "ekonomi", label: "Status Ekonomi Keluarga", type: "select", value: x.ekonomi || "", options: [["", "— Belum diisi —"], ["Mampu", "Kaya (Mampu)"], ["Sedang", "Sedang"], ["Tidak Mampu", "Miskin (Tidak Mampu)"]] },
+          { key: "pendapatanOrtu", label: "Pendapatan Orang Tua (Rp/bulan)", type: "number", value: x.pendapatanOrtu == null ? "" : String(x.pendapatanOrtu) },
           { key: "desa", label: "Desa/Kelurahan", value: x.desa },
           { key: "kecamatan", label: "Kecamatan", value: x.kecamatan },
           { key: "kabupaten", label: "Kabupaten", value: x.kabupaten }
@@ -2610,7 +2684,7 @@
         var kosong = {
           nama: "", nisn: "", nis: "", jk: "L", tempatLahir: "", tanggalLahir: "",
           agama: "", kelas: k, namaAyah: "", pekerjaanAyah: "",
-          namaIbu: "", pekerjaanIbu: "", desa: "", kecamatan: "", kabupaten: ""
+          namaIbu: "", pekerjaanIbu: "", ekonomi: "", pendapatanOrtu: "", desa: "", kecamatan: "", kabupaten: ""
         };
         var fields = [
           { key: "nama", label: "Nama Siswa", value: "" },
@@ -2625,6 +2699,8 @@
           { key: "pekerjaanAyah", label: "Pekerjaan Ayah", value: "" },
           { key: "namaIbu", label: "Nama Ibu", value: "" },
           { key: "pekerjaanIbu", label: "Pekerjaan Ibu", value: "" },
+          { key: "ekonomi", label: "Status Ekonomi Keluarga", type: "select", value: "", options: [["", "— Belum diisi —"], ["Mampu", "Kaya (Mampu)"], ["Sedang", "Sedang"], ["Tidak Mampu", "Miskin (Tidak Mampu)"]] },
+          { key: "pendapatanOrtu", label: "Pendapatan Orang Tua (Rp/bulan)", type: "number", value: "" },
           { key: "desa", label: "Alamat / Desa-Kelurahan", value: "" },
           { key: "kecamatan", label: "Kecamatan", value: "" },
           { key: "kabupaten", label: "Kabupaten", value: "" }
