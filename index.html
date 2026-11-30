@@ -2923,11 +2923,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("app").hidden = true;
         $("qrScreen").hidden = false;
         document.title = "Absensi QR — SDN Domas 2";
-        if (tStaf) muatQrStaf(tStaf); else muatQrSiswa(tSiswa);
+        if (tStaf) muatQrStaf(tStaf, true); else muatQrSiswa(tSiswa, true);
         return true;
       }
       function qrTombol(html){ $("qrTombol").innerHTML = html; }
-      function muatQrStaf(token){
+      /* Otomatis: scan QR = langsung tercatat (satu langkah per buka halaman).
+         Staf: scan pagi -> datang; scan berikutnya (sudah datang, belum pulang) -> pulang.
+         Tombol tetap ada sebagai cadangan bila pencatatan otomatis gagal. */
+      function muatQrStaf(token, bolehOtomatis){
         $("qrJudul").textContent = "Absensi Guru & Tendik";
         $("qrSub").textContent = "SD Negeri Domas 2";
         $("qrNama").textContent = "—";
@@ -2938,6 +2941,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Kode QR tidak dikenal.");
           $("qrNama").textContent = titleCase(res.nama || "");
           $("qrPeran").textContent = peranQrLabel(res.peran);
+          if (bolehOtomatis && !res.sudahDatang) { $("qrStatus").textContent = "Mencatat absen datang…"; kirimQrStaf(token, "datang"); return; }
+          if (bolehOtomatis && res.sudahDatang && !res.sudahPulang) { $("qrStatus").textContent = "Mencatat absen pulang…"; kirimQrStaf(token, "pulang"); return; }
           var st;
           if (!res.sudahDatang) st = "Belum absen datang hari ini.";
           else if (!res.sudahPulang) st = "Datang pukul " + res.jamDatang + " (" + (res.jamDatang > "07:30" ? "Terlambat" : "Tepat waktu") + "). Belum absen pulang.";
@@ -2962,13 +2967,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         api({ action: "qr_absen", token: token, tipe: tipe }).then(function(res){
           if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Gagal mencatat absensi.");
           toast("✅ Absen " + tipe + " tercatat.");
-          muatQrStaf(token);
+          muatQrStaf(token, false);
         }).catch(function(e){
           toast(e && e.message ? e.message : "Gagal mencatat absensi.", true);
-          muatQrStaf(token);
+          muatQrStaf(token, false);
         });
       }
-      function muatQrSiswa(token){
+      function muatQrSiswa(token, bolehOtomatis){
         $("qrJudul").textContent = "Absensi Siswa";
         $("qrSub").textContent = "SD Negeri Domas 2";
         $("qrNama").textContent = "—";
@@ -2979,6 +2984,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Kode QR tidak dikenal.");
           $("qrNama").textContent = titleCase(res.nama || "");
           $("qrPeran").textContent = "Kelas " + res.kelas;
+          if (bolehOtomatis && !res.sudahHadir) { $("qrStatus").textContent = "Mencatat kehadiran…"; kirimQrSiswa(token); return; }
           $("qrStatus").textContent = res.sudahHadir ? "✅ Sudah hadir hari ini pukul " + (res.jam || "") + "." : "Belum hadir hari ini.";
           qrTombol('<button class="btn gold" id="qrBtnHadir" type="button" ' + (res.sudahHadir ? "disabled" : "") + '>✓ Hadir Hari Ini</button>');
           var b = $("qrBtnHadir");
@@ -2995,10 +3001,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         api({ action: "qr_siswa", token: token, hadir: 1 }).then(function(res){
           if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Gagal mencatat kehadiran.");
           toast("✅ Kehadiran tercatat pukul " + (res.jam || "") + ".");
-          muatQrSiswa(token);
+          muatQrSiswa(token, false);
         }).catch(function(e){
           toast(e && e.message ? e.message : "Gagal mencatat kehadiran.", true);
-          muatQrSiswa(token);
+          muatQrSiswa(token, false);
         });
       }
 
