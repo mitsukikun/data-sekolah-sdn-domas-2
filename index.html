@@ -993,16 +993,20 @@
           <div id="absensiRekap" hidden>
             <div class="panel">
               <h3>Rekap Absensi Seluruh Pegawai</h3>
-              <div class="toolbar">
-                <button class="btn gold" id="btnUnduhAbsensi" type="button">⬇ Unduh Excel</button>
-              </div>
               <p class="page-sub" id="absensiRingkasan">Memuat…</p>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>Nama</th><th>Tanggal</th><th>Datang</th><th>Pulang</th><th>Keterangan</th></tr></thead>
-                  <tbody id="tblAbsensiRekap"><tr><td colspan="5">Memuat…</td></tr></tbody>
+                  <thead><tr><th>Nama</th><th>Tanggal</th><th>Datang</th><th>Pulang</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+                  <tbody id="tblAbsensiRekap"><tr><td colspan="6">Memuat…</td></tr></tbody>
                 </table>
               </div>
+              <h3 style="margin-top:18px" id="absGuruChartTitle">Grafik Kehadiran Guru</h3>
+              <div id="absGuruChart"></div>
+              <p class="page-sub" id="absGuruChartNote" style="margin:10px 0 0"></p>
+              <div class="toolbar" style="margin-top:16px">
+                <button class="btn gold" id="btnUnduhAbsensi" type="button">⬇ Unduh Excel</button>
+              </div>
+              <p class="page-sub">Koreksi dulu jam absensi pada tabel di atas bila ada yang salah (tombol Ubah), lalu unduh — file Excel mengikuti data terbaru.</p>
             </div>
           </div>
           <div class="panel" id="panelFormatAbsensiSiswa">
@@ -2237,7 +2241,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         }).catch(function(e){
           var m = e && e.message ? e.message : "Gagal memuat absensi.";
           if ($("tblAbsensiSaya")) $("tblAbsensiSaya").innerHTML = "<tr><td colspan=\"4\">" + m + "</td></tr>";
-          if ($("tblAbsensiRekap")) $("tblAbsensiRekap").innerHTML = "<tr><td colspan=\"5\">" + m + "</td></tr>";
+          if ($("tblAbsensiRekap")) $("tblAbsensiRekap").innerHTML = "<tr><td colspan=\"6\">" + m + "</td></tr>";
           if ($("absensiStatusSaya")) $("absensiStatusSaya").textContent = m;
         });
       }
@@ -2254,18 +2258,80 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           return "<tr><td>" + fmtTanggal(r.tanggal) + "</td><td>" + (r.datang || "–") + "</td><td>" + (r.pulang || "–") + "</td><td>" + absensiKet(r.datang, r.pulang) + "</td></tr>";
         }).join("") : "<tr><td colspan=\"4\">Belum ada absensi bulan ini.</td></tr>";
       }
+      var absensiRekapRows = [];
       function renderAbsensiRekap(){
         var rows = absensiRows.slice().sort(function(a, b){
           var c = (b.tanggal || "").localeCompare(a.tanggal || "");
           return c || String(a.nama || "").localeCompare(String(b.nama || ""));
         });
+        absensiRekapRows = rows;
         var users = {}, tepat = 0, telat = 0;
         rows.forEach(function(r){ users[r.username] = true; if (r.datang) { if (r.datang > "07:30") telat++; else tepat++; } });
         var namaBulan = fmtTanggal(absensiBulan() + "-01").replace(/^\d+ /, "");
         $("absensiRingkasan").textContent = "Bulan " + namaBulan + ": " + Object.keys(users).length + " pegawai tercatat · " + tepat + " tepat waktu · " + telat + " terlambat.";
-        $("tblAbsensiRekap").innerHTML = rows.length ? rows.map(function(r){
-          return "<tr><td>" + titleCase(r.nama || r.username || "") + "</td><td>" + fmtTanggal(r.tanggal) + "</td><td>" + (r.datang || "–") + "</td><td>" + (r.pulang || "–") + "</td><td>" + absensiKet(r.datang, r.pulang) + "</td></tr>";
-        }).join("") : "<tr><td colspan=\"5\">Belum ada absensi bulan ini.</td></tr>";
+        $("tblAbsensiRekap").innerHTML = rows.length ? rows.map(function(r, i){
+          return "<tr><td>" + titleCase(r.nama || r.username || "") + "</td><td>" + fmtTanggal(r.tanggal) + "</td><td>" + (r.datang || "–") + "</td><td>" + (r.pulang || "–") + "</td><td>" + absensiKet(r.datang, r.pulang) + "</td><td><button class=\"btn\" type=\"button\" onclick=\"mulaiUbahAbsensi(" + i + ")\">Ubah</button></td></tr>";
+        }).join("") : "<tr><td colspan=\"6\">Belum ada absensi bulan ini.</td></tr>";
+        renderAbsGuruChart();
+      }
+      /* Grafik kehadiran guru per pegawai (admin/kepsek): % tepat waktu bulan berjalan */
+      function renderAbsGuruChart(){
+        var chart = $("absGuruChart"); if (!chart) return;
+        var namaBulan = fmtTanggal(absensiBulan() + "-01").replace(/^\d+ /, "");
+        $("absGuruChartTitle").textContent = "Grafik Kehadiran Guru — " + namaBulan;
+        var per = {};
+        absensiRows.forEach(function(r){
+          if (!r.datang) return;
+          var k = r.username || r.nama || "?";
+          if (!per[k]) per[k] = { nama: r.nama || r.username || "?", tepat: 0, telat: 0 };
+          if (r.datang > "07:30") per[k].telat++; else per[k].tepat++;
+        });
+        var list = Object.keys(per).map(function(k){ return per[k]; }).sort(function(a, b){ return String(a.nama).localeCompare(String(b.nama)); });
+        if (!list.length) {
+          chart.innerHTML = "";
+          $("absGuruChartNote").textContent = "Belum ada absensi bulan ini.";
+          return;
+        }
+        chart.innerHTML = list.map(function(g){
+          var total = g.tepat + g.telat;
+          var pct = total ? Math.round(g.tepat / total * 100) : 0;
+          return '<div class="eko-row"><div class="eko-lab">' + titleCase(g.nama) + '</div><div class="eko-track"><div class="eko-fill" style="width:' + pct + '%;background:#16a34a"></div></div><div class="eko-val">' + g.tepat + ' tepat · ' + g.telat + ' terlambat · ' + total + ' hari</div></div>';
+        }).join("");
+        $("absGuruChartNote").textContent = "Batang hijau = persentase tepat waktu (datang pukul 07:30 atau lebih awal).";
+      }
+      /* Ubah jam absensi (admin/kepsek): ubah sel Datang/Pulang jadi input jam */
+      function mulaiUbahAbsensi(i){
+        var r = absensiRekapRows[i]; if (!r) return;
+        var rows = document.querySelectorAll("#tblAbsensiRekap tr");
+        var tr = rows[i]; if (!tr) return;
+        var cells = tr.children;
+        cells[2].innerHTML = "<input type=\"time\" id=\"editDatang\" value=\"" + (r.datang || "") + "\" style=\"width:110px\">";
+        cells[3].innerHTML = "<input type=\"time\" id=\"editPulang\" value=\"" + (r.pulang || "") + "\" style=\"width:110px\">";
+        cells[5].innerHTML = "<button class=\"btn gold\" type=\"button\" onclick=\"simpanUbahAbsensi(" + i + ")\">Simpan</button> <button class=\"btn\" type=\"button\" onclick=\"renderAbsensiRekap()\">Batal</button>";
+      }
+      function simpanUbahAbsensi(i){
+        var r = absensiRekapRows[i]; if (!r) return;
+        var datang = ($("editDatang") && $("editDatang").value) || "";
+        var pulang = ($("editPulang") && $("editPulang").value) || "";
+        if (pulang && !datang) { toast("Isi jam datang dulu bila ada jam pulang.", true); return; }
+        var body = new URLSearchParams();
+        body.set("action", "absensi_ubah");
+        body.set("session", session);
+        body.set("tanggal", r.tanggal);
+        body.set("username", r.username);
+        body.set("datang", datang);
+        body.set("pulang", pulang);
+        toast("Menyimpan perubahan absensi…");
+        fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+          .then(function(){ return api({ action: "absensi", session: session, bulan: absensiBulan() }); })
+          .then(function(res){
+            if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Gagal menyimpan perubahan.");
+            absensiRows = res.rows || [];
+            renderAbsensiSaya();
+            if (isAdmin()) renderAbsensiRekap();
+            toast("✅ Absensi " + titleCase(r.nama || r.username || "") + " tanggal " + fmtTanggal(r.tanggal) + " diperbarui.");
+          })
+          .catch(function(e){ toast(e && e.message ? e.message : "Gagal menyimpan perubahan.", true); });
       }
       function simpanAbsensi(tipe){
         var sebelum = absensiBarisHariIni();
