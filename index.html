@@ -498,6 +498,14 @@
       }
       .chart .bar b{ position:absolute; top:-24px; left:50%; transform:translateX(-50%); font-size:.9rem; color:var(--ink); }
       .chart .bar-lab{ font-size:.8rem; color:var(--muted); font-weight:700; text-align:center; }
+      .chart .bar-total{ font-size:1rem; font-weight:800; color:var(--ink); text-align:center; margin-top:-4px; }
+      /* Grafik batang bertumpuk jumlah siswa: biru = laki-laki, pink = perempuan. */
+      .chart .bar-stack{ background:none; display:flex; flex-direction:column; overflow:hidden; }
+      .chart .bar-stack .seg{ width:100%; }
+      .chart .bar-stack .seg-l{ background:#0284c7; }
+      .chart .bar-stack .seg-p{ background:#ec4899; }
+      .chart-legend{ display:flex; gap:18px; justify-content:center; margin-top:10px; font-size:.85rem; color:var(--muted); font-weight:700; }
+      .chart-legend .dot{ display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:6px; vertical-align:-1px; }
       .donut-wrap{ display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
       .legend{ font-size:.92rem; }
       .legend div{ display:flex; align-items:center; gap:8px; margin:6px 0; }
@@ -937,11 +945,9 @@
           </div>
 
           <div class="panel">
-            <h3 id="chartTitle">Jumlah &amp; Komposisi Siswa per Kelas</h3>
-            <table>
-              <thead><tr><th>Kelas</th><th>Laki-laki</th><th>Perempuan</th><th>Jumlah</th></tr></thead>
-              <tbody id="kelasTbody"></tbody>
-            </table>
+            <h3 id="chartTitle">Jumlah siswa</h3>
+            <div class="chart" id="chartKelas"></div>
+            <div class="chart-legend"><span><i class="dot" style="background:#0284c7"></i>Laki-laki</span><span><i class="dot" style="background:#ec4899"></i>Perempuan</span></div>
           </div>
 
           <div class="panel" id="panelEkonomi">
@@ -1987,7 +1993,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("cardKelas").style.display = admin ? "" : "none";
         var kAktif = scopeKelasAktif();
         $("lblTotalSiswa").textContent = (admin || isTendik()) ? "Total Siswa" : "Total Siswa Kelas " + kAktif;
-        $("chartTitle").textContent = (admin || isTendik()) ? "Jumlah & Komposisi Siswa per Kelas" : "Jumlah & Komposisi Siswa Kelas " + kAktif;
+        $("chartTitle").textContent = "Jumlah siswa";
         $("dashSub").textContent = (admin || isTendik())
           ? "Ringkasan data SD Negeri Domas 2 tahun ajaran 2026/2027."
           : (isWali()
@@ -2004,16 +2010,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             b.addEventListener("click", function(){ activeKelas = Number(b.getAttribute("data-kelas")); renderDashboard(); renderSiswa(); });
           });
         }
-        /* Jumlah per kelas + komposisi JK digabung dalam satu tabel
-           (menggantikan grafik batang per kelas dan donat komposisi). */
-        var kelasList = (admin || isTendik()) ? [1, 2, 3, 4, 5, 6] : [kAktif];
-        var rowsHtml = kelasList.map(function(k){
-          var lk = s.filter(function(x){ return Number(x.kelas) === k && x.jk === "L"; }).length;
-          var pr = s.filter(function(x){ return Number(x.kelas) === k && x.jk === "P"; }).length;
-          return "<tr><td><b>Kelas " + k + "</b></td><td>" + lk + "</td><td>" + pr + "</td><td><b>" + (lk + pr) + "</b></td></tr>";
-        }).join("");
-        rowsHtml += "<tr><td><b>Total</b></td><td><b>" + L + "</b></td><td><b>" + P + "</b></td><td><b>" + s.length + "</b></td></tr>";
-        $("kelasTbody").innerHTML = rowsHtml;
+        /* Jumlah siswa per kelas sebagai grafik batang bertumpuk
+           (biru = laki-laki, pink = perempuan) — tanpa tabel, supaya
+           tidak terlalu banyak teks. */
+        var kelasRows = {};
+        [1, 2, 3, 4, 5, 6].forEach(function(k){
+          kelasRows[k] = {
+            l: s.filter(function(x){ return Number(x.kelas) === k && x.jk === "L"; }).length,
+            p: s.filter(function(x){ return Number(x.kelas) === k && x.jk === "P"; }).length
+          };
+        });
+        renderKelasChart($("chartKelas"), kelasRows, true, (admin || isTendik()) ? 0 : kAktif);
         renderEkonomi();
         renderHistory();
       }
@@ -2021,6 +2028,26 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var c = [0, 0, 0, 0, 0, 0, 0];
         rows.forEach(function(x){ var k = Number(x.kelas) || 0; if (k >= 1 && k <= 6) c[k]++; });
         return c;
+      }
+      function renderKelasChart(container, rows, animate, onlyKelas){
+        var list = onlyKelas ? [onlyKelas] : [1, 2, 3, 4, 5, 6];
+        var max = Math.max.apply(null, list.map(function(k){ var r = rows[k] || { l:0, p:0 }; return r.l + r.p; }).concat([1]));
+        var html = "";
+        for (var li = 0; li < list.length; li++) { var k = list[li];
+          var r = rows[k] || { l:0, p:0 };
+          var tot = r.l + r.p;
+          var h = Math.round(tot / max * 100);
+          var lp = tot ? Math.round(r.l / tot * 100) : 0;
+          var pp = tot ? (100 - lp) : 0;
+          html += '<div class="bar-col"><div class="bar bar-stack" style="height:' + (animate ? 0 : h) + '%" data-h="' + h + '">' +
+            '<div class="seg seg-p" style="height:' + pp + '%"></div>' +
+            '<div class="seg seg-l" style="height:' + lp + '%"></div></div>' +
+            '<div class="bar-lab">Kelas ' + k + '</div><div class="bar-total">' + tot + '</div></div>';
+        }
+        container.innerHTML = html;
+        if (animate) requestAnimationFrame(function(){ requestAnimationFrame(function(){
+          container.querySelectorAll(".bar").forEach(function(b){ b.style.height = b.getAttribute("data-h") + "%"; });
+        }); });
       }
       function renderBarChart(container, counts, animate, onlyKelas){
         var list = onlyKelas ? [onlyKelas] : [1, 2, 3, 4, 5, 6];
