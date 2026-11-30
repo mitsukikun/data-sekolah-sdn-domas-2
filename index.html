@@ -499,6 +499,18 @@
       @media (prefers-color-scheme: dark){ .jk-L{ background:#1e3a5f; color:#93c5fd; } .jk-P{ background:#4a1030; color:#f9a8d4; } }
 
       .siswa-cards{ display:none; }
+      /* Kartu laporan (pengganti tabel di layar HP, sama seperti kartu siswa) */
+      .laporan-cards{ display:none; }
+      .laporan-card{
+        background:var(--surface); border:1px solid var(--line); border-radius:14px;
+        padding:12px 14px; margin-bottom:10px; box-shadow:var(--shadow);
+      }
+      .laporan-card .lc-head{ display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+      .laporan-card .lc-month{ font-weight:800; }
+      .laporan-card .lc-status{ font-weight:700; white-space:nowrap; }
+      .laporan-card .lc-links{ margin-top:6px; display:flex; gap:16px; }
+      .laporan-card .lc-links a{ font-weight:700; }
+      .laporan-card .lc-ket{ color:var(--muted); font-size:.85rem; margin-top:4px; }
       .siswa-card{
         background:var(--surface); border:1px solid var(--line); border-radius:14px;
         padding:13px 14px; margin-bottom:10px; box-shadow:var(--shadow); cursor:pointer;
@@ -510,6 +522,7 @@
       @media (max-width:760px){
         .table-wrap{ display:none; }
         .siswa-cards{ display:block; }
+        .laporan-cards{ display:block; }
       }
       .empty-note{ text-align:center; color:var(--muted); padding:28px 10px; }
 
@@ -973,6 +986,7 @@
                 <tbody id="tblLaporanD1"></tbody>
               </table>
             </div>
+            <div class="laporan-cards" id="laporanD1Cards"></div>
           </div>
           <div class="panel">
             <h3>Rekapitulasi Absensi — 2026</h3>
@@ -982,6 +996,7 @@
                 <tbody id="tblLaporanAbsensi"></tbody>
               </table>
             </div>
+            <div class="laporan-cards" id="laporanAbsensiCards"></div>
             <p class="page-sub">Desember 2026: Daftar 1 dibuat &amp; dikirim otomatis tiap akhir bulan (jadwal 31 Des 2026).</p>
           </div>
         </section>
@@ -2237,6 +2252,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("tblLaporanAbsensi").innerHTML = LAPORAN_ABSENSI_2026.map(function(r){
           if (r.s) doneAb++;
           return "<tr><td>" + r.b + " 2026</td><td>" + (r.s ? "✅ Sudah" : "✗ Belum") + "</td><td>" + (r.ket || "–") + "</td></tr>";
+        }).join("");
+        /* Kartu untuk layar HP (tabel disembunyikan di bawah 760px) */
+        $("laporanD1Cards").innerHTML = LAPORAN_D1_2026.map(function(r){
+          var st;
+          if (r.x && r.p) st = "✅ Sudah";
+          else if (r.x || r.p) st = "◐ " + (r.p ? "PDF saja" : "Excel saja");
+          else st = "✗ Belum";
+          function lk(id, label){ return id ? "<a href=\"https://drive.google.com/file/d/" + id + "/view\" target=\"_blank\" rel=\"noopener\">" + label + "</a>" : ""; }
+          var links = [lk(r.x, "Excel"), lk(r.p, "PDF")].filter(Boolean).join("");
+          return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">" + r.b + " 2026</span><span class=\"lc-status\">" + st + "</span></div>" + (links ? "<div class=\"lc-links\">" + links + "</div>" : "") + "</div>";
+        }).join("");
+        $("laporanAbsensiCards").innerHTML = LAPORAN_ABSENSI_2026.map(function(r){
+          return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">" + r.b + " 2026</span><span class=\"lc-status\">" + (r.s ? "✅ Sudah" : "✗ Belum") + "</span></div>" + (r.ket ? "<div class=\"lc-ket\">" + r.ket + "</div>" : "") + "</div>";
         }).join("");
         $("laporanRingkasan").textContent = "Daftar 1: " + penuh + " dari 12 bulan 2026 lengkap" + (sebagian ? " · " + sebagian + " bulan sebagian" : "") + " · Rekapitulasi Absensi: " + doneAb + " dari 12 bulan 2026 sudah ✅.";
       }
