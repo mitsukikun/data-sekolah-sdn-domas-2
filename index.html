@@ -694,6 +694,7 @@
         </div>
         <div class="drawer-sec">Utama</div>
         <button class="tab-btn active" data-page="dashboard" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</button>
+        <button class="tab-btn" data-page="absensi" id="tabAbsensi" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="tabAbsensiLabel">Absensi</span></button>
         <div class="drawer-sec">Data</div>
         <button class="tab-btn" data-page="siswa" id="tabSiswa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Data Siswa</button>
         <button class="tab-btn" data-page="guru" id="tabGuru" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>Data Guru</button>
@@ -888,6 +889,47 @@
               <li><span class="k">Mengetahui, Koordinator Pengawas SD Kec. Pontang</span><span>ASMUNI, S.Pd — NIP 19670609199103104</span></li>
               <li><span class="k">Pontang, 30 November 2026 — Kepala SDN Domas 2</span><span>BAHTIAR RIFA'I, S.Pd — NIP 198202272008011002</span></li>
             </ul>
+          </div>
+        </section>
+
+        <!-- ABSENSI -->
+        <section class="page" id="page-absensi">
+          <h2 id="absensiTitle">Absensi</h2>
+          <p class="page-sub">Catat waktu datang dan pulang. Waktu dicatat otomatis dari server (WIB) dan tidak bisa diubah. Datang setelah pukul 07:30 dicatat Terlambat.</p>
+          <div class="toolbar">
+            <label class="page-sub" style="margin:0">Bulan <input type="month" id="absensiBulan" value="2026-11"></label>
+            <button class="btn ghost" id="btnMuatAbsensi" type="button">Muat Ulang</button>
+          </div>
+          <div id="absensiSaya">
+            <div class="panel">
+              <h3>Absen Hari Ini — <span id="absensiHariIni">—</span></h3>
+              <p class="page-sub" id="absensiStatusSaya">Memuat…</p>
+              <div class="toolbar">
+                <button class="btn gold" id="btnAbsenDatang" type="button">✓ Absen Datang</button>
+                <button class="btn" id="btnAbsenPulang" type="button">Absen Pulang</button>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>Riwayat Absensi Saya</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Tanggal</th><th>Datang</th><th>Pulang</th><th>Keterangan</th></tr></thead>
+                  <tbody id="tblAbsensiSaya"><tr><td colspan="4">Memuat…</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div id="absensiRekap" hidden>
+            <div class="panel">
+              <h3>Rekap Absensi Seluruh Pegawai</h3>
+              <p class="page-sub" id="absensiRingkasan">Memuat…</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Nama</th><th>Tanggal</th><th>Datang</th><th>Pulang</th><th>Keterangan</th></tr></thead>
+                  <tbody id="tblAbsensiRekap"><tr><td colspan="5">Memuat…</td></tr></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1418,6 +1460,11 @@
         $("tabDaftar1").hidden = !isAdmin();
         /* Tendik: hanya Dashboard + Profil Saya (tanpa Data Siswa) */
         $("tabSiswa").hidden = isTendik();
+        /* Absensi: guru/tendik absen sendiri; admin/kepsek hanya rekap */
+        $("tabAbsensiLabel").textContent = isAdmin() ? "Rekap Absensi" : "Absensi";
+        $("absensiTitle").textContent = isAdmin() ? "Rekap Absensi" : "Absensi";
+        $("absensiSaya").hidden = isAdmin();
+        $("absensiRekap").hidden = !isAdmin();
         /* Kelas awal sesuai lingkup akun */
         if (isAdmin()) activeKelas = 0;
         else if (isWali()) activeKelas = myKelas();
@@ -1426,7 +1473,7 @@
         $("btnProfil").hidden = !findOwnRecord();
         scene.style.display = "none";
         $("app").hidden = false;
-        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1();
+        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); renderAbsensi();
         window.scrollTo(0, 0);
         toast("Selamat datang, " + titleCase(currentUser.nama || "") + " 👋");
       }
@@ -1864,6 +1911,98 @@
         }).join("");
       }
       $("btnCetakD1").addEventListener("click", function(){ window.print(); });
+
+      /* ---------- ABSENSI ---------- */
+      var absensiRows = [];
+      function absensiBulanIni(){
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      }
+      function absensiBulan(){
+        var inp = $("absensiBulan");
+        if (inp && !inp.value) inp.value = absensiBulanIni();
+        return (inp && inp.value) || absensiBulanIni();
+      }
+      function absensiHariIni(){ return isoTanggal(new Date()); }
+      function absensiKet(datang, pulang){
+        if (!datang) return "Belum absen";
+        var k = datang > "07:30" ? "Terlambat" : "Hadir";
+        if (!pulang) k += " · Belum pulang";
+        return k;
+      }
+      function absensiBarisHariIni(){
+        var t = absensiHariIni();
+        for (var i = 0; i < absensiRows.length; i++) if (absensiRows[i].tanggal === t) return absensiRows[i];
+        return null;
+      }
+      function renderAbsensi(){
+        if (!session) return;
+        var inp = $("absensiBulan"); if (inp && !inp.value) inp.value = absensiBulanIni();
+        $("absensiHariIni").textContent = fmtTanggal(absensiHariIni());
+        api({ action: "absensi", session: session, bulan: absensiBulan() }).then(function(res){
+          if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Gagal memuat absensi.");
+          absensiRows = res.rows || [];
+          if (isAdmin()) renderAbsensiRekap(); else renderAbsensiSaya();
+        }).catch(function(e){
+          var m = e && e.message ? e.message : "Gagal memuat absensi.";
+          if ($("tblAbsensiSaya")) $("tblAbsensiSaya").innerHTML = "<tr><td colspan=\"4\">" + m + "</td></tr>";
+          if ($("tblAbsensiRekap")) $("tblAbsensiRekap").innerHTML = "<tr><td colspan=\"5\">" + m + "</td></tr>";
+          if ($("absensiStatusSaya")) $("absensiStatusSaya").textContent = m;
+        });
+      }
+      function renderAbsensiSaya(){
+        var rows = absensiRows.slice().sort(function(a, b){ return (b.tanggal || "").localeCompare(a.tanggal || ""); });
+        var today = absensiBarisHariIni();
+        var st = $("absensiStatusSaya");
+        if (!today || !today.datang) st.textContent = "Belum absen datang hari ini.";
+        else if (!today.pulang) st.textContent = "Datang pukul " + today.datang + " (" + (today.datang > "07:30" ? "Terlambat" : "Tepat waktu") + "). Belum absen pulang.";
+        else st.textContent = "Datang pukul " + today.datang + " · Pulang pukul " + today.pulang + ".";
+        $("btnAbsenDatang").disabled = !!(today && today.datang);
+        $("btnAbsenPulang").disabled = !(today && today.datang) || !!(today && today.pulang);
+        $("tblAbsensiSaya").innerHTML = rows.length ? rows.map(function(r){
+          return "<tr><td>" + fmtTanggal(r.tanggal) + "</td><td>" + (r.datang || "–") + "</td><td>" + (r.pulang || "–") + "</td><td>" + absensiKet(r.datang, r.pulang) + "</td></tr>";
+        }).join("") : "<tr><td colspan=\"4\">Belum ada absensi bulan ini.</td></tr>";
+      }
+      function renderAbsensiRekap(){
+        var rows = absensiRows.slice().sort(function(a, b){
+          var c = (b.tanggal || "").localeCompare(a.tanggal || "");
+          return c || String(a.nama || "").localeCompare(String(b.nama || ""));
+        });
+        var users = {}, tepat = 0, telat = 0;
+        rows.forEach(function(r){ users[r.username] = true; if (r.datang) { if (r.datang > "07:30") telat++; else tepat++; } });
+        var namaBulan = fmtTanggal(absensiBulan() + "-01").replace(/^\d+ /, "");
+        $("absensiRingkasan").textContent = "Bulan " + namaBulan + ": " + Object.keys(users).length + " pegawai tercatat · " + tepat + " tepat waktu · " + telat + " terlambat.";
+        $("tblAbsensiRekap").innerHTML = rows.length ? rows.map(function(r){
+          return "<tr><td>" + titleCase(r.nama || r.username || "") + "</td><td>" + fmtTanggal(r.tanggal) + "</td><td>" + (r.datang || "–") + "</td><td>" + (r.pulang || "–") + "</td><td>" + absensiKet(r.datang, r.pulang) + "</td></tr>";
+        }).join("") : "<tr><td colspan=\"5\">Belum ada absensi bulan ini.</td></tr>";
+      }
+      function simpanAbsensi(tipe){
+        var sebelum = absensiBarisHariIni();
+        var sudah = sebelum && (tipe === "datang" ? sebelum.datang : sebelum.pulang);
+        if (sudah) { toast("Sudah absen " + tipe + " pukul " + sudah + "."); return; }
+        var body = new URLSearchParams();
+        body.set("action", "absensi_simpan");
+        body.set("session", session);
+        body.set("tipe", tipe);
+        toast("Mencatat absen " + tipe + "…");
+        fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+          .then(function(){ return api({ action: "absensi", session: session, bulan: absensiBulan() }); })
+          .then(function(res){
+            if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Gagal menyimpan absensi.");
+            absensiRows = res.rows || [];
+            renderAbsensiSaya();
+            var sesudah = absensiBarisHariIni();
+            var jam = sesudah && (tipe === "datang" ? sesudah.datang : sesudah.pulang);
+            if (jam) toast("✅ Absen " + tipe + " tercatat pukul " + jam + ".");
+            else toast("Absen belum tercatat, coba lagi.");
+          })
+          .catch(function(e){ toast(e && e.message ? e.message : "Gagal menyimpan absensi.", true); });
+      }
+      $("btnAbsenDatang").addEventListener("click", function(){ simpanAbsensi("datang"); });
+      $("btnAbsenPulang").addEventListener("click", function(){ simpanAbsensi("pulang"); });
+      $("btnMuatAbsensi").addEventListener("click", function(){ renderAbsensi(); });
+      $("absensiBulan").addEventListener("change", function(){ renderAbsensi(); });
+      $("tabAbsensi").addEventListener("click", function(){ renderAbsensi(); });
 
       /* ---------- UPLOAD (admin) ---------- */
       var dz = $("dropzone"), fi = $("fileInput");
