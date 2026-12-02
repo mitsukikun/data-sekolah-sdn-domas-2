@@ -2728,7 +2728,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
            (mis. E-Ijazah) tetap tampil saat akun berganti dalam satu tab. */
         var db0 = document.querySelector('.tab-btn[data-page="dashboard"]'); if (db0) db0.click();
         qrTokensCache = null; /* token QR dimuat ulang untuk akun yang baru login */
-        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); muatLinkD1().then(function(){ return muatLinkAbsensi(); }).then(function(){ renderLaporanDinas(); }); renderAbsensi(); muatEIjazah(); muatSppd(); muatTema();
+        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); muatLinkD1().then(function(){ return muatLinkAbsensi(); }).then(function(){ renderLaporanDinas(); }); renderAbsensi(); muatEIjazah(); muatSppd(); muatTema(); aiKunciKelas();
         window.scrollTo(0, 0);
         toast("Selamat datang, " + titleCase(currentUser.nama || "") + " 👋");
       }
@@ -4034,6 +4034,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           });
       }
       function aiPindahAlat(nama){
+        aiKunciKelas();
         document.querySelectorAll(".ai-subtab").forEach(function(b){ b.classList.toggle("gold", b.getAttribute("data-ai-tool") === nama); });
         document.querySelectorAll(".ai-tool-panel").forEach(function(p){ p.hidden = (p.id !== "ai-tool-" + nama); });
       }
@@ -5187,6 +5188,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       document.querySelectorAll('[data-acak]').forEach(function(b){
         b.addEventListener("click", function(){ aiAcakTema(b.getAttribute("data-acak")); });
       });
+      /* Kunci kelas AI Guru (2026-12-03, perintah bos): wali kelas hanya kelasnya
+         sendiri — pilihannya tinggal satu dan tidak bisa diubah. Admin/kepsek
+         dan guru mapel (mengajar semua kelas) tidak dikunci. */
+      function aiKunciKelas(){
+        if (!isWali()) return;
+        var k = String(myKelas() || 1);
+        document.querySelectorAll('#page-ai select[id$="_Kelas"]').forEach(function(sel){
+          sel.innerHTML = '<option value="' + k + '">' + k + '</option>';
+          sel.value = k;
+          sel.disabled = true;
+        });
+      }
       function muatTema(){
         function terapkan(t, simpan){
           var nama2 = {};
