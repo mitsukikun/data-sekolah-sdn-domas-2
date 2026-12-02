@@ -2746,7 +2746,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             var sesudah = null;
             (res.rows || []).forEach(function(r){ if (!sesudah && r.tanggal === t && absensiMilikSaya(r)) sesudah = r; });
             var jam = sesudah && (tipe === "datang" ? sesudah.datang : sesudah.pulang);
-            if (jam) { toast("✅ Absen " + tipe + " tercatat pukul " + jam + "."); renderAbsensi(); }
+            if (jam) { toast("✅ Absen " + tipe + " tercatat pukul " + jam + "."); $("absensiBulan").value = absensiBulanIni(); renderAbsensi(); }
             else toast("Absen belum tercatat, coba lagi.");
           })
           .catch(function(e){ toast(e && e.message ? e.message : "Gagal menyimpan absensi.", true); });
@@ -2896,7 +2896,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       $("btnAbsenPulang").addEventListener("click", function(){ simpanAbsensi("pulang"); });
       $("btnMuatAbsensi").addEventListener("click", function(){ renderAbsensi(); });
       $("absensiBulan").addEventListener("change", function(){ renderAbsensi(); });
-      $("tabAbsensi").addEventListener("click", function(){ renderAbsensi(); });
+      $("tabAbsensi").addEventListener("click", function(){ $("absensiBulan").value = absensiBulanIni(); renderAbsensi(); });
 
       /* ---------- UPLOAD (admin) ---------- */
       var dz = $("dropzone"), fi = $("fileInput");
@@ -3626,6 +3626,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         toast("Mencatat " + status + "…");
         api(params).then(function(res){
           if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Gagal menyimpan absensi siswa.");
+          $("absSiswaBulan").value = absensiBulanIni();
           return api(paramsAbsSiswa());
         }).then(function(res){
           if (!res || !res.ok) throw new Error("Absensi belum terbaca kembali, coba muat ulang.");
@@ -3682,7 +3683,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         }
       }
 
-      $("tabAbsensiSiswa").addEventListener("click", function(){ renderAbsensiSiswa(); });
+      $("tabAbsensiSiswa").addEventListener("click", function(){ $("absSiswaBulan").value = absensiBulanIni(); renderAbsensiSiswa(); });
       $("tabQrAbsensi").addEventListener("click", function(){ renderQrAbsensi(); });
       $("btnMuatAbsSiswa").addEventListener("click", function(){ renderAbsensiSiswa(); });
       $("absSiswaBulan").addEventListener("change", function(){ renderAbsensiSiswa(); });
