@@ -699,6 +699,13 @@
         width:100%; padding:10px 12px; border-radius:10px; min-height:44px;
         border:1px solid var(--line); background:var(--surface); color:var(--ink);
       }
+      .tools-kelola-row{ margin:0 0 14px; }
+      .tools-kelola-row:last-child{ margin-bottom:0; }
+      .tools-kelola-row h4{ margin:0 0 8px; font-size:.95rem; }
+      .tools-kelola-row select{
+        flex:1; min-width:160px; padding:10px 12px; border-radius:10px; min-height:44px;
+        border:1px solid var(--line); background:var(--surface); color:var(--ink);
+      }
       .edit-field textarea{
         width:100%; padding:10px 12px; border-radius:10px; min-height:64px;
         border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; resize:vertical;
@@ -1004,6 +1011,37 @@
             </div>
           </div>
           <div class="panel">
+            <h3>Kelola Data</h3>
+            <p class="page-sub" style="margin:0 0 12px">Tambah, ubah, dan hapus data langsung dari sini. Semua perubahan tersimpan ke server &amp; terverifikasi.</p>
+            <div class="tools-kelola-row">
+              <h4>Data Siswa</h4>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+                <button class="btn gold" id="btnToolsTambahSiswa" type="button">+ Tambah Siswa</button>
+                <select id="toolsSiswaSelect" aria-label="Pilih siswa untuk diedit atau dihapus"></select>
+                <button class="btn" id="btnToolsEditSiswa" type="button">Edit</button>
+                <button class="btn danger" id="btnToolsHapusSiswa" type="button">Hapus</button>
+              </div>
+            </div>
+            <div class="tools-kelola-row">
+              <h4>Data Guru</h4>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+                <button class="btn gold" id="btnToolsTambahGuru" type="button">+ Tambah Guru</button>
+                <select id="toolsGuruSelect" aria-label="Pilih guru untuk diedit atau dihapus"></select>
+                <button class="btn" id="btnToolsEditGuru" type="button">Edit</button>
+                <button class="btn danger" id="btnToolsHapusGuru" type="button">Hapus</button>
+              </div>
+            </div>
+            <div class="tools-kelola-row">
+              <h4>Data Tendik</h4>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+                <button class="btn gold" id="btnToolsTambahTendik" type="button">+ Tambah Tendik</button>
+                <select id="toolsTendikSelect" aria-label="Pilih tendik untuk diedit atau dihapus"></select>
+                <button class="btn" id="btnToolsEditTendik" type="button">Edit</button>
+                <button class="btn danger" id="btnToolsHapusTendik" type="button">Hapus</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
             <h3>Cadangan Data</h3>
             <p class="page-sub" style="margin:0 0 12px">Unduh seluruh data website (siswa, guru, tendik, identitas sekolah) sebagai satu file JSON untuk cadangan.</p>
             <button class="btn gold" id="btnToolsBackup" type="button">Unduh Backup JSON</button>
@@ -1049,6 +1087,7 @@
           <h2>Data Guru</h2>
           <p class="page-sub">Guru kelas dan guru mata pelajaran SD Negeri Domas 2.</p>
           <div class="toolbar">
+            <button class="btn gold" id="btnTambahGuru" type="button">+ Tambah Guru</button>
             <button class="btn ghost" id="btnCsvGuru" type="button">Unduh CSV</button>
             <button class="btn" id="btnXlsxGuru" type="button">Unduh Excel</button>
           </div>
@@ -1060,6 +1099,7 @@
           <h2>Data Tendik</h2>
           <p class="page-sub">Kepala sekolah dan tenaga kependidikan SD Negeri Domas 2.</p>
           <div class="toolbar">
+            <button class="btn gold" id="btnTambahTendik" type="button">+ Tambah Tendik</button>
             <button class="btn ghost" id="btnCsvTendik" type="button">Unduh CSV</button>
             <button class="btn" id="btnXlsxTendik" type="button">Unduh Excel</button>
           </div>
@@ -1888,6 +1928,30 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("toolsUser").textContent = titleCase(currentUser.nama || currentUser.username || "—");
         $("toolsRole").textContent = roleLabel(currentUser);
         $("toolsSekolah").textContent = IDENTITAS.nama + " (NPSN " + IDENTITAS.npsn + ")";
+        /* Kelola Data: isi pilihan nama untuk Edit/Hapus. */
+        var sSel = $("toolsSiswaSelect");
+        if (sSel) {
+          var sHtml = "";
+          for (var k = 1; k <= 6; k++) {
+            var kelasRows = DATA.siswa.map(function(r, i){ return { r: r, i: i }; })
+              .filter(function(o){ return Number(o.r.kelas) === k; });
+            if (!kelasRows.length) continue;
+            sHtml += '<optgroup label="Kelas ' + k + '">';
+            kelasRows.forEach(function(o){
+              sHtml += '<option value="' + o.i + '">' + esc(o.r.nama) + (o.r.nisn ? " · " + padNum(o.r.nisn, 10) : "") + "</option>";
+            });
+            sHtml += "</optgroup>";
+          }
+          sSel.innerHTML = sHtml;
+        }
+        var gSel = $("toolsGuruSelect");
+        if (gSel) gSel.innerHTML = DATA.guru.map(function(p, i){
+          return '<option value="' + i + '">' + esc(p.nama || "—") + "</option>";
+        }).join("");
+        var tSel = $("toolsTendikSelect");
+        if (tSel) tSel.innerHTML = DATA.tendik.map(function(p, i){
+          return '<option value="' + i + '">' + esc(p.nama || "—") + "</option>";
+        }).join("");
       }
       document.querySelectorAll("#page-tools [data-goto]").forEach(function(b){
         b.addEventListener("click", function(){ goPage(b.getAttribute("data-goto")); window.scrollTo(0, 0); });
@@ -1900,6 +1964,42 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }), "backup-data-sekolah-" + stamp + ".json");
         $("toolsBackupStatus").textContent = "✅ Backup diunduh: " + DATA.siswa.length + " siswa, " + DATA.guru.length + " guru, " + DATA.tendik.length + " tendik.";
       });
+      /* ---------- KELOLA DATA (Tools: tambah / edit / hapus langsung) ---------- */
+      $("btnToolsTambahSiswa").addEventListener("click", openTambahSiswa);
+      $("btnToolsEditSiswa").addEventListener("click", function(){
+        var v = $("toolsSiswaSelect").value;
+        if (v === "" || v === null) { toast("Pilih dulu siswa yang mau diedit.", true); return; }
+        openSiswaEditor(Number(v));
+      });
+      $("btnToolsHapusSiswa").addEventListener("click", function(){
+        var v = $("toolsSiswaSelect").value;
+        if (v === "" || v === null) { toast("Pilih dulu siswa yang mau dihapus.", true); return; }
+        askDeleteSiswa(Number(v));
+      });
+      $("btnToolsTambahGuru").addEventListener("click", openTambahGuru);
+      $("btnToolsEditGuru").addEventListener("click", function(){
+        var v = $("toolsGuruSelect").value;
+        if (v === "" || v === null) { toast("Pilih dulu guru yang mau diedit.", true); return; }
+        openPersonEditorFor("guru", Number(v));
+      });
+      $("btnToolsHapusGuru").addEventListener("click", function(){
+        var v = $("toolsGuruSelect").value;
+        if (v === "" || v === null) { toast("Pilih dulu guru yang mau dihapus.", true); return; }
+        askDeletePerson("guru", Number(v));
+      });
+      $("btnToolsTambahTendik").addEventListener("click", openTambahTendik);
+      $("btnToolsEditTendik").addEventListener("click", function(){
+        var v = $("toolsTendikSelect").value;
+        if (v === "" || v === null) { toast("Pilih dulu tendik yang mau diedit.", true); return; }
+        openPersonEditorFor("tendik", Number(v));
+      });
+      $("btnToolsHapusTendik").addEventListener("click", function(){
+        var v = $("toolsTendikSelect").value;
+        if (v === "" || v === null) { toast("Pilih dulu tendik yang mau dihapus.", true); return; }
+        askDeletePerson("tendik", Number(v));
+      });
+      $("btnTambahGuru").addEventListener("click", openTambahGuru);
+      $("btnTambahTendik").addEventListener("click", openTambahTendik);
 
       /* ---------- ATURAN AKSES PER KELAS ----------
          Admin & kepsek: semua menu, semua kelas, Data Guru, Data Tendik, Upload.
@@ -1908,8 +2008,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
          Guru mapel: data per kelas, satu kelas per tampilan
          (bisa berpindah kelas 1–6, tidak ada tampilan gabungan).
          Akun non-admin/non-kepsek tidak mendapat menu Data Guru, Data Tendik,
-         dan Upload. Edit hanya untuk: profil diri sendiri (guru) dan
-         data siswa kelasnya — di luar itu tidak ada tombol edit. */
+         dan Upload. Admin/kepsek: tambah, edit, dan hapus data siswa, guru,
+         dan tendik lewat menu Tools (juga dari halaman datanya). Edit lain:
+         profil diri sendiri (guru) dan data siswa kelasnya. */
       function isAdmin(){ return !!currentUser && (currentUser.role === "admin" || currentUser.role === "kepsek"); }
       function isKepsek(){ return !!currentUser && currentUser.role === "kepsek"; }
       function isTendik(){ return !!currentUser && currentUser.role === "tendik"; }
@@ -2226,10 +2327,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           ? "Menampilkan " + rows.length + " dari " + DATA.siswa.length + " siswa" + (activeKelas ? " · Kelas " + activeKelas : "") + "."
           : "Menampilkan " + rows.length + " dari " + totalScope + " siswa · Kelas " + kAktif + ".";
         $("siswaEmpty").hidden = rows.length > 0;
-        /* Tambah & Hapus HANYA untuk wali kelas pada kelasnya sendiri.
-           Mapel, kepsek, dan admin tidak mendapat tombol ini di sini
-           (admin mengelola data lewat Upload Data seperti sebelumnya). */
-        var wali = isWali();
+        /* Tambah & Hapus: wali kelas pada kelasnya sendiri; admin/kepsek
+           untuk semua kelas (dulu admin hanya lewat Upload Data). Mapel
+           tidak mendapat tombol ini. */
+        var wali = isWali() || isAdmin();
         $("btnTambahSiswa").hidden = !wali;
         $("siswaTheadRow").innerHTML = "<th>No</th><th>Nama Siswa</th><th>NISN</th><th>JK</th><th>Tempat, Tanggal Lahir</th><th>Kelas</th><th>Nama Ibu</th><th>Ekonomi</th>" + (wali ? "<th>Aksi</th>" : "");
         $("siswaTbody").innerHTML = rows.map(function(x, i){
@@ -2290,9 +2391,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           .map(function(f){ return "<div><dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd></div>"; }).join("");
         /* Edit hanya muncul untuk yang berhak: admin, wali kelas ini,
            atau guru mapel pada kelas yang sedang ditampilkan.
-           Hapus HANYA untuk wali kelas pada siswa kelasnya sendiri. */
+           Hapus: wali kelas pada siswa kelasnya sendiri, atau admin
+           untuk semua kelas. */
         var canEdit = canEditSiswa(x);
-        var canDelete = isWali() && Number(x.kelas) === myKelas();
+        var canDelete = (isWali() && Number(x.kelas) === myKelas()) || isAdmin();
         /* Foto siswa + tombol ganti foto untuk semua akun guru yang boleh edit. */
         var fS = fotoSiswa(x);
         $("modalPhotoWrap").hidden = false;
@@ -3164,7 +3266,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
            - Wali kelas (tambah/edit siswa): HANYA baris kelasnya sendiri
              yang dikirim lewat persistSiswaKelas (backend v12 mengganti
              seluruh baris kelas itu) — baris kelas lain tidak pernah ikut.
-           - Selain itu (admin, profil guru): persistJenis seperti semula. */
+           - Admin tambah siswa: kelas yang dipilih di formulir, lewat
+             persistSiswaKelas juga (admin edit siswa tetap lewat
+             persistJenis daftar penuh, supaya pindah kelas tidak
+             meninggalkan duplikat di kelas lama).
+           - Admin tambah guru/tendik: persistJenis daftar penuh + baris baru.
+           - Selain itu (admin edit, profil guru): persistJenis seperti semula. */
         var savePromise;
         if (ctx.jenis === "siswa" && isWali()) {
           var kWali = myKelas();
@@ -3176,8 +3283,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
               .filter(function(r){ return Number(r.kelas) === kWali; });
           }
           savePromise = persistSiswaKelas(kelasRows, kWali);
+        } else if (ctx.jenis === "siswa" && isAdmin() && ctx.mode === "add") {
+          var kBaru = Number(updated.kelas) || 1;
+          var kelasBaru = DATA.siswa.filter(function(r){ return Number(r.kelas) === kBaru; }).concat([updated]);
+          savePromise = persistSiswaKelas(kelasBaru, kBaru);
+        } else if (ctx.mode === "add" && (ctx.jenis === "guru" || ctx.jenis === "tendik")) {
+          savePromise = persistJenis(ctx.jenis, DATA[ctx.jenis].concat([updated]));
         } else if (ctx.mode === "add") {
-          $("editStatus").textContent = "⚠️ Tambah siswa hanya tersedia untuk akun wali kelas.";
+          $("editStatus").textContent = "⚠️ Tambah data hanya tersedia untuk akun wali kelas (siswa) atau admin.";
           $("btnEditSave").disabled = false;
           return;
         } else {
@@ -3195,10 +3308,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             DATA[ctx.jenis] = rows;
             if (ctx.jenis === "siswa") DATA.siswa.sort(function(a, b){ return (a.kelas - b.kelas) || String(a.nama).localeCompare(String(b.nama)); });
             closeEditor();
-            renderDashboard(); renderSiswa(); renderPeople();
-            if (ctx.jenis !== "siswa") $("userName").textContent = titleCase(currentUser.nama = updated.nama);
+            renderDashboard(); renderSiswa(); renderPeople(); renderTools();
+            /* Nama di header hanya berubah bila yang diedit adalah profil
+               diri sendiri — jangan sampai nama admin tertimpa nama guru/
+               tendik lain yang sedang ia perbaiki. */
+            if (ctx.jenis !== "siswa" && ctx.mode !== "add") {
+              var ownRec = findOwnRecord();
+              if (ownRec && ownRec.jenis === ctx.jenis && ownRec.index === ctx.index) $("userName").textContent = titleCase(currentUser.nama = updated.nama);
+            }
             toast(ctx.mode === "add"
-              ? "✅ " + updated.nama + " berhasil ditambahkan ke Kelas " + myKelas() + " & terverifikasi di server."
+              ? "✅ " + updated.nama + " berhasil ditambahkan" + (ctx.jenis === "siswa" ? " ke Kelas " + (Number(updated.kelas) || myKelas()) : " ke Data " + (ctx.jenis === "guru" ? "Guru" : "Tendik")) + " & terverifikasi di server."
               : "✅ Perubahan tersimpan & terverifikasi di server.");
           })
           .catch(function(e){
@@ -3244,15 +3363,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         });
       }
 
-      /* ---------- TAMBAH & HAPUS SISWA (khusus wali kelas) ----------
-         Hanya akun wali kelas, hanya untuk kelasnya sendiri. Mapel tidak
-         punya kelas sendiri, jadi tidak pernah melihat kontrol ini; admin
-         dan kepsek tetap seperti semula (mengelola lewat Upload Data).
-         Simpan selalu mengirim SELURUH daftar kelas guru itu yang sudah
-         diperbarui lewat persistSiswaKelas — tidak pernah kelas lain. */
+      /* ---------- TAMBAH & HAPUS SISWA (wali kelas + admin) ----------
+         Wali kelas: hanya untuk kelasnya sendiri. Admin/kepsek: pilih
+         kelas tujuan di formulir. Mapel tidak pernah melihat kontrol ini.
+         Simpan selalu mengirim SELURUH daftar kelas yang bersangkutan
+         lewat persistSiswaKelas — tidak pernah kelas lain. */
       function openTambahSiswa(){
-        if (!isWali()) return;
-        var k = myKelas();
+        if (!isWali() && !isAdmin()) return;
+        var k = isWali() ? myKelas() : 1;
         var kosong = {
           nama: "", nisn: "", nis: "", jk: "L", tempatLahir: "", tanggalLahir: "",
           agama: "", kelas: k, namaAyah: "", pekerjaanAyah: "",
@@ -3266,7 +3384,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           { key: "tempatLahir", label: "Tempat Lahir", value: "" },
           { key: "tanggalLahir", label: "Tanggal Lahir", type: "date", value: "" },
           { key: "agama", label: "Agama", value: "" },
-          { key: "kelas", label: "Kelas (kelas Anda — tidak dapat diubah)", type: "text", value: String(k), readonly: true },
+          isAdmin() && !isWali()
+            ? { key: "kelas", label: "Kelas", type: "select", value: "1", options: [["1", "Kelas 1"], ["2", "Kelas 2"], ["3", "Kelas 3"], ["4", "Kelas 4"], ["5", "Kelas 5"], ["6", "Kelas 6"]] }
+            : { key: "kelas", label: "Kelas (kelas Anda — tidak dapat diubah)", type: "text", value: String(k), readonly: true },
           { key: "namaAyah", label: "Nama Ayah", value: "" },
           { key: "pekerjaanAyah", label: "Pekerjaan Ayah", value: "" },
           { key: "namaIbu", label: "Nama Ibu", value: "" },
@@ -3280,7 +3400,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         openEditor({
           jenis: "siswa", index: -1, record: kosong, fields: fields, mode: "add",
           title: "Tambah Siswa Baru",
-          sub: "Siswa baru masuk ke Kelas " + k + " (kelas Anda) · tersimpan ke server & terverifikasi",
+          sub: isAdmin() && !isWali() ? "Pilih kelas tujuan di formulir · tersimpan ke server & terverifikasi" : "Siswa baru masuk ke Kelas " + k + " (kelas Anda) · tersimpan ke server & terverifikasi",
           saveLabel: "Tambah Siswa",
           kunci: function(r){ return r.nisn ? "n" + padNum(r.nisn, 10) : "x" + normName(r.nama) + "|" + (r.kelas || ""); }
         });
@@ -3288,25 +3408,47 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       $("btnTambahSiswa").addEventListener("click", openTambahSiswa);
 
       var pendingDeleteIdx = null;
+      var pendingDeletePerson = null;
       function askDeleteSiswa(idx){
-        if (!isWali()) return;
+        if (!isWali() && !isAdmin()) return;
         var x = DATA.siswa[idx];
-        if (!x || Number(x.kelas) !== myKelas()) return;
+        if (!x) return;
+        if (isWali() && Number(x.kelas) !== myKelas()) return;
         pendingDeleteIdx = idx;
         $("confirmText").textContent = "Hapus " + (x.nama || "siswa ini") + " dari Kelas " + x.kelas + "?";
         $("confirmStatus").textContent = "";
         $("btnConfirmYes").disabled = false;
         $("confirmModal").hidden = false;
       }
-      function closeConfirm(){ $("confirmModal").hidden = true; pendingDeleteIdx = null; }
+      function closeConfirm(){ $("confirmModal").hidden = true; pendingDeleteIdx = null; pendingDeletePerson = null; }
       $("btnConfirmNo").addEventListener("click", closeConfirm);
       $("confirmModal").addEventListener("click", function(e){ if (e.target === $("confirmModal")) closeConfirm(); });
       document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeConfirm(); });
       $("btnConfirmYes").addEventListener("click", function(){
-        if (pendingDeleteIdx === null || !isWali()) return;
+        if (pendingDeletePerson) {
+          var pd = pendingDeletePerson;
+          var p = DATA[pd.jenis][pd.index];
+          if (!p) { closeConfirm(); return; }
+          var sisa = DATA[pd.jenis].filter(function(r, i){ return i !== pd.index; });
+          $("btnConfirmYes").disabled = true;
+          $("confirmStatus").innerHTML = '<span class="spinner" style="border-color:rgba(2,132,199,.3);border-top-color:var(--brand)"></span> Menghapus &amp; memverifikasi ke server…';
+          persistJenis(pd.jenis, sisa)
+            .then(function(all){
+              DATA[pd.jenis] = all;
+              closeConfirm();
+              renderDashboard(); renderSiswa(); renderPeople(); renderTools();
+              toast("✅ " + p.nama + " berhasil dihapus dari Data " + (pd.jenis === "guru" ? "Guru" : "Tendik") + " & terverifikasi di server.");
+            })
+            .catch(function(e){
+              $("confirmStatus").textContent = "⚠️ " + e.message + " Data belum terhapus — periksa koneksi lalu coba lagi.";
+              $("btnConfirmYes").disabled = false;
+            });
+          return;
+        }
+        if (pendingDeleteIdx === null || (!isWali() && !isAdmin())) return;
         var x = DATA.siswa[pendingDeleteIdx];
-        if (!x || Number(x.kelas) !== myKelas()) { closeConfirm(); return; }
-        var k = myKelas();
+        if (!x || (isWali() && Number(x.kelas) !== myKelas())) { closeConfirm(); return; }
+        var k = isAdmin() ? Number(x.kelas) : myKelas();
         var kelasRows = DATA.siswa.filter(function(r){ return Number(r.kelas) === k && r !== x; });
         $("btnConfirmYes").disabled = true;
         $("confirmStatus").innerHTML = '<span class="spinner" style="border-color:rgba(2,132,199,.3);border-top-color:var(--brand)"></span> Menghapus &amp; memverifikasi ke server…';
@@ -3315,7 +3457,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             DATA.siswa = all.slice().sort(function(a, b){ return (a.kelas - b.kelas) || String(a.nama).localeCompare(String(b.nama)); });
             closeConfirm();
             $("modal").hidden = true;
-            renderDashboard(); renderSiswa();
+            renderDashboard(); renderSiswa(); renderTools();
             toast("✅ " + x.nama + " berhasil dihapus dari Kelas " + k + " & terverifikasi di server.");
           })
           .catch(function(e){
@@ -3324,11 +3466,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           });
       });
 
-      function openPersonEditor(){
-        var own = findOwnRecord();
-        if (!own) { toast("Data profil Anda tidak ditemukan di data guru/tendik.", true); return; }
-        var p = own.record;
-        var fields = [
+      function personEditorFields(p){
+        return [
           { key: "nama", label: "Nama Lengkap (dengan gelar)", value: p.nama },
           { key: "nip", label: "NIP", value: p.nip },
           { key: "nuptk", label: "NUPTK", value: padNum(p.nuptk, 16) },
@@ -3340,13 +3479,67 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           { key: "agama", label: "Agama", value: p.agama },
           { key: "alamat", label: "Alamat", value: p.alamat }
         ];
+      }
+      function personKunci(r){ return r.nuptk ? "n" + padNum(r.nuptk, 16) : "x" + normName(r.nama); }
+      function openPersonEditor(){
+        var own = findOwnRecord();
+        if (!own) { toast("Data profil Anda tidak ditemukan di data guru/tendik.", true); return; }
+        var p = own.record;
         openEditor({
-          jenis: own.jenis, index: own.index, record: p, fields: fields,
+          jenis: own.jenis, index: own.index, record: p, fields: personEditorFields(p),
           title: "Edit Profil Saya",
           sub: peranFor(p, "Data diri Anda") + " · hanya data diri Anda sendiri yang dapat diubah",
-          kunci: function(r){ return r.nuptk ? "n" + padNum(r.nuptk, 16) : "x" + normName(r.nama); }
+          kunci: personKunci
         });
         tampilQrSaya();
+      }
+      /* ---------- TAMBAH / EDIT / HAPUS GURU & TENDIK (khusus admin) ----------
+         Dulu tidak ada sama sekali di website: admin hanya bisa ubah profil
+         diri sendiri. Sekarang admin bisa tambah, ubah, dan hapus baris
+         guru/tendik lewat menu Tools (atau tombol + di halaman datanya).
+         Simpan lewat persistJenis (daftar penuh) seperti edit profil. */
+      function openTambahGuru(){
+        if (!isAdmin()) return;
+        var kosong = { nama: "", nip: "", nuptk: "", jk: "L", tempatLahir: "", tanggalLahir: "", status: "", jenis: "Guru", pangkat: "", tugas: "", agama: "", alamat: "" };
+        openEditor({
+          jenis: "guru", index: -1, record: kosong, fields: personEditorFields(kosong), mode: "add",
+          title: "Tambah Guru Baru",
+          sub: "Guru baru SD Negeri Domas 2 · tersimpan ke server & terverifikasi",
+          saveLabel: "Tambah Guru",
+          kunci: personKunci
+        });
+      }
+      function openTambahTendik(){
+        if (!isAdmin()) return;
+        var kosong = { nama: "", nip: "", nuptk: "", jk: "L", tempatLahir: "", tanggalLahir: "", status: "", jenis: "Tenaga Kependidikan", pangkat: "", tugas: "", agama: "", alamat: "" };
+        openEditor({
+          jenis: "tendik", index: -1, record: kosong, fields: personEditorFields(kosong), mode: "add",
+          title: "Tambah Tendik Baru",
+          sub: "Tendik baru SD Negeri Domas 2 · tersimpan ke server & terverifikasi",
+          saveLabel: "Tambah Tendik",
+          kunci: personKunci
+        });
+      }
+      function openPersonEditorFor(jenis, idx){
+        if (!isAdmin()) return;
+        var p = DATA[jenis][idx];
+        if (!p) return;
+        openEditor({
+          jenis: jenis, index: idx, record: p, fields: personEditorFields(p),
+          title: jenis === "guru" ? "Edit Data Guru" : "Edit Data Tendik",
+          sub: (p.nama || "") + " · perubahan tersimpan ke server & terverifikasi",
+          kunci: personKunci
+        });
+      }
+      function askDeletePerson(jenis, idx){
+        if (!isAdmin()) return;
+        var p = DATA[jenis][idx];
+        if (!p) return;
+        pendingDeletePerson = { jenis: jenis, index: idx };
+        $("confirmText").textContent = "Hapus " + (p.nama || "data ini") + " dari Data " + (jenis === "guru" ? "Guru" : "Tendik") + "?";
+        $("confirmStatus").textContent = "";
+        $("btnConfirmYes").disabled = false;
+        $("confirmModal").hidden = false;
       }
       $("btnProfil").addEventListener("click", openPersonEditor);
 
