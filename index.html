@@ -1288,7 +1288,7 @@
             <button class="btn gold" id="btnCetakQr" type="button">🖨 Cetak Semua QR</button>
             <button class="btn ghost" id="btnMuatQr" type="button">Muat Ulang</button>
           </div>
-          <div class="panel">
+          <div class="panel" id="panelQrStaf">
             <h3>QR Guru &amp; Tendik (11)</h3>
             <div class="qr-grid" id="qrGridStaf"><p class="page-sub">Memuat…</p></div>
           </div>
@@ -2059,8 +2059,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("panelFormatAbsensiSiswa").hidden = isTendik();
         /* Absensi Siswa: semua akun guru (+ admin/kepsek); tendik tidak */
         $("tabAbsensiSiswa").hidden = isTendik();
-        /* QR Absensi: admin/kepsek saja */
-        $("tabQrAbsensi").hidden = !isAdmin();
+        /* QR Absensi: admin/kepsek (semua) + wali kelas (QR siswa kelasnya saja) */
+        $("tabQrAbsensi").hidden = !(isAdmin() || isWali());
         /* Kelas awal sesuai lingkup akun */
         if (isAdmin()) activeKelas = 0;
         else if (isWali()) activeKelas = myKelas();
@@ -2069,6 +2069,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("btnProfil").hidden = !findOwnRecord();
         scene.style.display = "none";
         $("app").hidden = false;
+        /* Selalu mulai dari Dashboard — jangan biarkan halaman akun sebelumnya
+           (mis. E-Ijazah) tetap tampil saat akun berganti dalam satu tab. */
+        var db0 = document.querySelector('.tab-btn[data-page="dashboard"]'); if (db0) db0.click();
         renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); muatLinkD1().then(function(){ renderLaporanDinas(); }); renderAbsensi(); muatEIjazah();
         window.scrollTo(0, 0);
         toast("Selamat datang, " + titleCase(currentUser.nama || "") + " 👋");
@@ -2080,6 +2083,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         session = null; currentUser = null; pendingUpload = null;
         DATA = { siswa: [], guru: [], tendik: [] };
         $("app").hidden = true;
+        /* Reset rute ke Dashboard agar akun berikutnya (dalam tab yang sama)
+           tidak melihat halaman akun sebelumnya (mis. E-Ijazah). */
+        var db = document.querySelector('.tab-btn[data-page="dashboard"]'); if (db) db.click();
         scene.style.display = "";
         lampOff();
         $("loginPass").value = "";
@@ -3826,6 +3832,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       }
       function isiPilihKelasQr(){
         var sel = $("selKelasQrSiswa"); if (!sel) return;
+        if (isWali()) {
+          sel.innerHTML = "<option value=\"" + myKelas() + "\">Kelas " + myKelas() + " (kelas Anda)</option>";
+          sel.value = String(myKelas());
+          sel.disabled = true;
+          return;
+        }
+        sel.disabled = false;
         if (!sel.options.length) {
           sel.innerHTML = [1, 2, 3, 4, 5, 6].map(function(k){ return "<option value=\"" + k + "\">Kelas " + k + "</option>"; }).join("");
           sel.value = "1";
@@ -3846,19 +3859,25 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           return '<div class="qr-item">' + qrSvg(qrUrlSiswa(s.token), 4) + '<div class="qi-nama">' + esc(s.nama || "") + '</div><div class="qi-sub">Kelas ' + k + ' · NISN ' + nisn + '</div></div>';
         }).join("") || "<p class=\"page-sub\">Tidak ada siswa di Kelas " + k + ".</p>";
       }
+      /* --- Halaman QR Absensi (admin/kepsek + wali kelas) --- */
       function renderQrAbsensi(){
-        if (!session || !isAdmin()) return;
+        if (!session || !(isAdmin() || isWali())) return;
         isiPilihKelasQr();
+        /* Wali hanya melihat QR siswa kelasnya — panel staf disembunyikan. */
+        $("panelQrStaf").hidden = !isAdmin();
         var gs = $("qrGridStaf");
-        gs.innerHTML = "<p class=\"page-sub\">Memuat QR…</p>";
+        if (isAdmin()) gs.innerHTML = "<p class=\"page-sub\">Memuat QR…</p>";
         muatQrTokens().then(function(res){
-          var staf = (res.staff || []).slice().sort(function(a, b){ return String(a.nama || "").localeCompare(String(b.nama || "")); });
-          gs.innerHTML = staf.map(function(s){
-            return '<div class="qr-item">' + qrSvg(qrUrlStaf(s.token), 4) + '<div class="qi-nama">' + esc(s.nama || "") + '</div><div class="qi-sub">' + esc(peranQrLabel(s.peran)) + ' · ' + esc(s.username || "") + '</div></div>';
-          }).join("") || "<p class=\"page-sub\">Tidak ada data staf.</p>";
+          if (isAdmin()) {
+            var staf = (res.staff || []).slice().sort(function(a, b){ return String(a.nama || "").localeCompare(String(b.nama || "")); });
+            gs.innerHTML = staf.map(function(s){
+              return '<div class="qr-item">' + qrSvg(qrUrlStaf(s.token), 4) + '<div class="qi-nama">' + esc(s.nama || "") + '</div><div class="qi-sub">' + esc(peranQrLabel(s.peran)) + ' · ' + esc(s.username || "") + '</div></div>';
+            }).join("") || "<p class=\"page-sub\">Tidak ada data staf.</p>";
+          }
           renderQrSiswa();
         }).catch(function(e){
-          gs.innerHTML = "<p class=\"page-sub\">⚠️ " + esc(e && e.message ? e.message : "Gagal memuat QR.") + "</p>";
+          var msg = "<p class=\"page-sub\">⚠️ " + esc(e && e.message ? e.message : "Gagal memuat QR.") + "</p>";
+          if (isAdmin()) gs.innerHTML = msg; else $("qrGridSiswa").innerHTML = msg;
         });
       }
 
