@@ -916,6 +916,7 @@
         <button class="tab-btn" data-page="daftar1" id="tabDaftar1" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>Daftar 1</button>
         <button class="tab-btn" data-page="laporan-dinas" id="tabLaporanDinas" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Laporan Dinas</button>
         <button class="tab-btn" id="tabERapor" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>e-Rapor&nbsp;<span aria-hidden="true">↗</span></button>
+        <button class="tab-btn" data-page="eijazah" id="tabEIjazah" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13l1.5 8-5-3-5 3 1.5-8"/></svg>E-Ijazah</button>
         <div class="drawer-sec" id="secLainnya">Lainnya</div>
         <button class="tab-btn" data-page="upload" id="tabUpload" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Upload Data</button>
         <div class="drawer-foot">
@@ -1147,6 +1148,43 @@
             </div>
             <div class="laporan-cards" id="laporanAbsensiCards"></div>
             <p class="page-sub">Desember 2026: Daftar 1 dibuat &amp; dikirim otomatis tiap akhir bulan (jadwal 31 Des 2026).</p>
+          </div>
+        </section>
+
+        <!-- E-IJAZAH -->
+        <section class="page" id="page-eijazah">
+          <h2>E-Ijazah</h2>
+          <p class="page-sub">Arsip file PDF e-ijazah per tahun ajaran. Menu ini hanya untuk admin, kepsek, dan guru kelas 6.</p>
+          <div class="panel">
+            <h3>Unggah E-Ijazah (PDF)</h3>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="eijTahun">Tahun Ajaran</label><input id="eijTahun" type="text" placeholder="contoh: 2025/2026" /></div>
+              <div class="edit-field"><label for="eijFile">File PDF (maks 5 MB)</label><input id="eijFile" type="file" accept=".pdf,application/pdf" /></div>
+            </div>
+            <div class="edit-field"><label for="eijDaftar">Daftar siswa (opsional — satu baris per siswa: Nama | NISN | No. Ijazah)</label><textarea id="eijDaftar" rows="4" placeholder="contoh: Abdul Kirom | 3137384760 | 111202618131750"></textarea></div>
+            <div class="toolbar"><button class="btn gold" id="btnUnggahEIjazah" type="button">⬆ Unggah PDF</button></div>
+            <p class="page-sub" id="eijStatus" style="margin:8px 0 0"></p>
+          </div>
+          <div class="panel">
+            <h3>Arsip E-Ijazah</h3>
+            <p class="page-sub" id="eijazahRingkasan">Memuat…</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tahun Ajaran</th><th>File</th><th>Jumlah</th><th>Diunggah</th><th>Aksi</th></tr></thead>
+                <tbody id="tblEIjazah"><tr><td colspan="5">Memuat…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="laporan-cards" id="eijazahCards"></div>
+          </div>
+          <div class="panel" id="panelDaftarEIjazah" hidden>
+            <h3 id="eijDaftarJudul">Daftar Siswa</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Nama</th><th>NISN</th><th>No. Ijazah</th></tr></thead>
+                <tbody id="tblEIjazahSiswa"></tbody>
+              </table>
+            </div>
+            <div class="laporan-cards" id="eijazahSiswaCards"></div>
           </div>
         </section>
 
@@ -2010,6 +2048,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("tabSiswa").hidden = isTendik();
         /* e-Rapor: semua akun kecuali tendik (tendik tidak punya akun e-Rapor) */
         $("tabERapor").hidden = isTendik();
+        /* E-Ijazah: admin/kepsek + guru kelas 6 */
+        $("tabEIjazah").hidden = !(isAdmin() || myKelas() === 6);
         /* Absensi: semua akun absen sendiri; admin/kepsek juga lihat rekap */
         $("tabAbsensiLabel").textContent = "Absensi";
         $("absensiTitle").textContent = "Absensi";
@@ -2029,7 +2069,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("btnProfil").hidden = !findOwnRecord();
         scene.style.display = "none";
         $("app").hidden = false;
-        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); muatLinkD1().then(function(){ renderLaporanDinas(); }); renderAbsensi();
+        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); muatLinkD1().then(function(){ renderLaporanDinas(); }); renderAbsensi(); muatEIjazah();
         window.scrollTo(0, 0);
         toast("Selamat datang, " + titleCase(currentUser.nama || "") + " 👋");
       }
@@ -2699,6 +2739,119 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           b.addEventListener("click", function(){ editLinkD1(b.getAttribute("data-ubah-link")); });
         });
       }
+
+      /* ---------- E-IJAZAH (admin/kepsek + guru kelas 6) ---------- */
+      var EIJAZAH = [];
+      function escEijazah(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+      function muatEIjazah(){
+        return api({ action: "eijazah", session: session }).then(function(res){
+          EIJAZAH = (res && res.arsip) || [];
+          EIJAZAH.sort(function(a, b){ return String(b.tahun).localeCompare(String(a.tahun)); });
+          renderEIjazah();
+        }).catch(function(){
+          $("eijazahRingkasan").textContent = "⚠️ Arsip belum bisa dimuat — periksa koneksi lalu buka lagi menu ini.";
+        });
+      }
+      function renderEIjazah(){
+        var total = 0;
+        EIJAZAH.forEach(function(a){ total += Number(a.jumlah) || 0; });
+        $("eijazahRingkasan").textContent = EIJAZAH.length
+          ? EIJAZAH.length + " tahun ajaran terarsip · " + total + " ijazah."
+          : "Belum ada arsip e-ijazah.";
+        function aksiHtml(a){
+          var h = "<a class=\"btn ghost\" href=\"" + escEijazah(a.link) + "\" target=\"_blank\" rel=\"noopener\">⬇ Unduh</a>";
+          if (a.siswa && a.siswa.length) h += " <button class=\"btn ghost\" type=\"button\" data-daftar-eijazah=\"" + escEijazah(a.tahun) + "\">Daftar</button>";
+          if (isAdmin()) h += " <button class=\"btn ghost\" type=\"button\" data-hapus-eijazah=\"" + escEijazah(a.tahun) + "\">Hapus</button>";
+          return h;
+        }
+        $("tblEIjazah").innerHTML = EIJAZAH.length ? EIJAZAH.map(function(a){
+          return "<tr><td>" + escEijazah(a.tahun) + "</td><td>" + escEijazah(a.fileName || "e-ijazah.pdf") + "</td><td>" + (Number(a.jumlah) || "–") + "</td><td>" + escEijazah((a.oleh ? a.oleh + " · " : "") + (a.tanggal || "–")) + "</td><td>" + aksiHtml(a) + "</td></tr>";
+        }).join("") : "<tr><td colspan=\"5\">Belum ada arsip.</td></tr>";
+        $("eijazahCards").innerHTML = EIJAZAH.map(function(a){
+          return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">TA " + escEijazah(a.tahun) + "</span><span class=\"lc-status\">" + (Number(a.jumlah) || "–") + " ijazah</span></div><div class=\"lc-ket\">" + escEijazah(a.fileName || "") + "</div><div class=\"lc-links\">" + aksiHtml(a) + "</div></div>";
+        }).join("");
+        document.querySelectorAll("[data-daftar-eijazah]").forEach(function(b){
+          b.addEventListener("click", function(){ lihatDaftarEIjazah(b.getAttribute("data-daftar-eijazah")); });
+        });
+        document.querySelectorAll("[data-hapus-eijazah]").forEach(function(b){
+          b.addEventListener("click", function(){ hapusEIjazah(b.getAttribute("data-hapus-eijazah")); });
+        });
+      }
+      function lihatDaftarEIjazah(tahun){
+        var a = null;
+        EIJAZAH.forEach(function(x){ if (x.tahun === tahun) a = x; });
+        if (!a || !a.siswa) return;
+        $("panelDaftarEIjazah").hidden = false;
+        $("eijDaftarJudul").textContent = "Daftar Siswa — TA " + tahun + " (" + a.siswa.length + " siswa)";
+        $("tblEIjazahSiswa").innerHTML = a.siswa.map(function(s){
+          return "<tr><td>" + escEijazah(s.nama || "") + "</td><td>" + escEijazah(s.nisn || "") + "</td><td>" + escEijazah(s.no_ijazah || "") + "</td></tr>";
+        }).join("");
+        $("eijazahSiswaCards").innerHTML = a.siswa.map(function(s){
+          return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">" + escEijazah(s.nama || "") + "</span></div><div class=\"lc-ket\">NISN " + escEijazah(s.nisn || "–") + " · No. Ijazah " + escEijazah(s.no_ijazah || "–") + "</div></div>";
+        }).join("");
+        $("panelDaftarEIjazah").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      function parseDaftarEIjazah(teks){
+        var out = [];
+        String(teks || "").split(/\r?\n/).forEach(function(baris){
+          var p = baris.split("|").map(function(x){ return x.trim(); });
+          if (!p[0]) return;
+          out.push({ nama: p[0], nisn: p[1] || "", no_ijazah: p[2] || "" });
+        });
+        return out;
+      }
+      function unggahEIjazah(){
+        var tahun = $("eijTahun").value.trim();
+        var file = $("eijFile").files && $("eijFile").files[0];
+        var st = $("eijStatus");
+        if (!tahun) { st.textContent = "⚠️ Isi dulu Tahun Ajaran (contoh: 2025/2026)."; return; }
+        if (!file) { st.textContent = "⚠️ Pilih dulu file PDF-nya."; return; }
+        if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") { st.textContent = "⚠️ File harus PDF."; return; }
+        if (file.size > 5 * 1024 * 1024) { st.textContent = "⚠️ File terlalu besar — maks 5 MB (file ini " + (file.size / 1048576).toFixed(1) + " MB)."; return; }
+        st.textContent = "Mengunggah " + file.name + "…";
+        var rd = new FileReader();
+        rd.onerror = function(){ st.textContent = "⚠️ File tidak bisa dibaca."; };
+        rd.onload = function(){
+          var b64 = String(rd.result || "").replace(/^data:.*;base64,/, "");
+          var siswa = parseDaftarEIjazah($("eijDaftar").value);
+          var body = new URLSearchParams();
+          body.set("action", "eijazah_simpan");
+          body.set("session", session);
+          body.set("tahun", tahun);
+          body.set("fileName", file.name);
+          body.set("fileData", b64);
+          body.set("siswa", JSON.stringify(siswa));
+          body.set("oleh", (currentUser && (currentUser.nama || currentUser.username)) || "");
+          fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+            .catch(function(){})
+            .then(function(){ return new Promise(function(r){ setTimeout(r, 5000); }); })
+            .then(function(){ return muatEIjazah(); })
+            .then(function(){
+              var ada = EIJAZAH.some(function(a){ return a.tahun === tahun; });
+              if (!ada) throw new Error("Arsip belum terverifikasi di server.");
+              st.textContent = "✅ E-ijazah TA " + tahun + " tersimpan & terverifikasi di server.";
+              toast("✅ E-ijazah TA " + tahun + " tersimpan.");
+              $("eijFile").value = ""; $("eijDaftar").value = "";
+            })
+            .catch(function(e){ st.textContent = "⚠️ " + (e && e.message ? e.message : "Gagal mengunggah."); });
+        };
+        rd.readAsDataURL(file);
+      }
+      function hapusEIjazah(tahun){
+        if (!isAdmin()) return;
+        if (!confirm("Hapus arsip e-ijazah TA " + tahun + " beserta file PDF-nya?")) return;
+        var body = new URLSearchParams();
+        body.set("action", "eijazah_hapus");
+        body.set("session", session);
+        body.set("tahun", tahun);
+        fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+          .catch(function(){})
+          .then(function(){ return new Promise(function(r){ setTimeout(r, 3000); }); })
+          .then(function(){ return muatEIjazah(); })
+          .then(function(){ toast("✅ Arsip e-ijazah TA " + tahun + " dihapus."); })
+          .catch(function(){});
+      }
+      $("btnUnggahEIjazah").addEventListener("click", unggahEIjazah);
 
       /* ---------- ABSENSI ---------- */
       var absensiRows = [];
