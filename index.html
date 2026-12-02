@@ -771,6 +771,38 @@
         *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
         html{ scroll-behavior:auto; }
       }
+      /* ---------- SPPD ---------- */
+      .sppd-doc{ background:#fff; color:#111; font-family:"Times New Roman", Times, serif; font-size:14px; line-height:1.4; max-width:780px; margin:18px auto 0; padding:0 6px; }
+      .sppd-doc .kop{ text-align:center; line-height:1.25; }
+      .sppd-doc .kop b{ font-size:15px; }
+      .sppd-doc .kop .alamat{ font-size:12.5px; }
+      .sppd-doc hr.ganda{ border:0; border-top:3px double #111; margin:6px 0 12px; }
+      .sppd-doc h3.judul{ text-align:center; text-decoration:underline; margin:10px 0 2px; font-size:15px; }
+      .sppd-doc .nomor{ text-align:center; margin:0 0 10px; }
+      .sppd-doc table.isi{ width:100%; border-collapse:collapse; margin:6px 0; }
+      .sppd-doc table.isi td{ border:1px solid #111; vertical-align:top; padding:4px 7px; }
+      .sppd-doc table.isi td.no{ width:26px; text-align:center; }
+      .sppd-doc .ttd{ margin-top:18px; text-align:right; }
+      .sppd-doc .ttd .nama{ margin-top:64px; font-weight:700; text-decoration:underline; }
+      .sppd-doc .cap{ margin-top:14px; }
+      .sppd-doc .hal{ page-break-after:always; }
+      .sppd-doc .hal:last-child{ page-break-after:auto; }
+      .sppd-doc .perhatian{ text-align:justify; }
+      /* ---------- AI GURU ---------- */
+      .ai-subtab.gold{ background:#f5c542; color:#111; }
+      .ai-doc{ background:#fff; color:#111; font-family:"Times New Roman", Times, serif; font-size:14px; line-height:1.4; max-width:780px; margin:18px auto 0; padding:0 6px; }
+      .ai-doc .kop{ text-align:center; line-height:1.25; }
+      .ai-doc .kop b{ font-size:15px; }
+      .ai-doc .kop .alamat{ font-size:12.5px; }
+      .ai-doc hr.ganda{ border:0; border-top:3px double #111; margin:6px 0 12px; }
+      .ai-doc h3.judul{ text-align:center; text-decoration:underline; margin:10px 0 2px; font-size:15px; }
+      .ai-doc h4{ margin:14px 0 4px; }
+      .ai-doc .nomor{ text-align:center; margin:0 0 10px; }
+      .ai-doc table.isi{ width:100%; border-collapse:collapse; margin:6px 0; }
+      .ai-doc table.isi td{ border:1px solid #111; vertical-align:top; padding:4px 7px; }
+      .ai-doc table.isi td.no{ width:26px; text-align:center; }
+      .ai-doc .ttd{ margin-top:18px; text-align:right; }
+      .ai-doc .ttd .nama{ margin-top:64px; font-weight:700; text-decoration:underline; }
       @media print{
         .app-header, .tabs, .toolbar, .app-footer, .btn-logout, .no-print{ display:none !important; }
         body{ background:#fff; }
@@ -778,6 +810,10 @@
         .page:not(#page-daftar1){ display:none !important; }
         body.print-qr .page:not(#page-qr-absensi){ display:none !important; }
         body.print-qr #page-qr-absensi{ display:block !important; }
+        body.print-sppd .page:not(#page-sppd){ display:none !important; }
+        body.print-sppd #page-sppd{ display:block !important; }
+        body.print-ai .page:not(#page-ai){ display:none !important; }
+        body.print-ai #page-ai{ display:block !important; }
         main{ padding:0; }
       }
     </style>
@@ -908,6 +944,8 @@
         <button class="tab-btn" data-page="absensi" id="tabAbsensi" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="tabAbsensiLabel">Absensi</span></button>
         <button class="tab-btn" data-page="absensi-siswa" id="tabAbsensiSiswa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Absensi Siswa</button>
         <button class="tab-btn" data-page="qr-absensi" id="tabQrAbsensi" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>QR Absensi</button>
+        <button class="tab-btn" data-page="sppd" id="tabSppd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>SPPD</button>
+        <button class="tab-btn" data-page="ai" id="tabAi" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.6-.9.9-1.4 1.8-1.4 3.4H9c0-1.6-.5-2.5-1.4-3.4C6.2 13.2 5 11.4 5 9a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>AI Guru</button>
         <div class="drawer-sec">Data</div>
         <button class="tab-btn" data-page="siswa" id="tabSiswa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Data Siswa</button>
         <button class="tab-btn" data-page="guru" id="tabGuru" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>Data Guru</button>
@@ -1302,6 +1340,188 @@
         </section>
 
         <!-- UPLOAD (admin) -->
+        <!-- SPPD -->
+        <section class="page" id="page-sppd">
+          <h2>SPPD</h2>
+          <p class="page-sub">Surat Perintah Perjalanan Dinas + Surat Tugas. Isi, simpan, lalu cetak. Setiap akun hanya melihat SPPD miliknya; admin/kepsek melihat semua.</p>
+          <div class="panel no-print">
+            <h3>Buat / Ubah SPPD</h3>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="sppdNomor">Nomor SPPD</label><input id="sppdNomor" type="text" placeholder="400.3.5.08/001/SD-026/XII/2026" /></div>
+              <div class="edit-field"><label for="sppdNama">Nama Pegawai</label><input id="sppdNama" type="text" placeholder="Nama lengkap (huruf besar)" /></div>
+              <div class="edit-field"><label for="sppdNip">NIP</label><input id="sppdNip" type="text" placeholder="kosongkan bila belum ada NIP" /></div>
+              <div class="edit-field"><label for="sppdPangkat">Pangkat / Golongan</label><input id="sppdPangkat" type="text" placeholder="contoh: III/d — kosongkan bila belum ada" /></div>
+              <div class="edit-field"><label for="sppdJabatan">Jabatan</label><input id="sppdJabatan" type="text" placeholder="contoh: Guru Kelas 1 / TAS/OPS" /></div>
+              <div class="edit-field"><label for="sppdAngkut">Alat Angkut</label><input id="sppdAngkut" type="text" placeholder="contoh: Kendaraan Roda Empat" /></div>
+              <div class="edit-field"><label for="sppdBerangkat">Tempat Berangkat</label><input id="sppdBerangkat" type="text" placeholder="SD Negeri Domas 2" /></div>
+              <div class="edit-field"><label for="sppdTujuan">Tempat Tujuan</label><input id="sppdTujuan" type="text" placeholder="contoh: Ruang Rapat Tb. Suwandi Setda Kab. Serang" /></div>
+              <div class="edit-field"><label for="sppdTglBerangkat">Tanggal Berangkat</label><input id="sppdTglBerangkat" type="date" /></div>
+              <div class="edit-field"><label for="sppdTglKembali">Tanggal Kembali</label><input id="sppdTglKembali" type="date" /></div>
+              <div class="edit-field"><label for="sppdHari">Hari</label><input id="sppdHari" type="text" placeholder="otomatis dari tanggal berangkat" /></div>
+              <div class="edit-field"><label for="sppdTempat">Tempat Kegiatan</label><input id="sppdTempat" type="text" placeholder="sama dengan tujuan bila kosong" /></div>
+              <div class="edit-field"><label for="sppdJam">Waktu</label><input id="sppdJam" type="text" placeholder="contoh: 08.30 s/d Selesai WIB" /></div>
+              <div class="edit-field"><label for="sppdInstansi">Pembebanan Anggaran — Instansi</label><input id="sppdInstansi" type="text" placeholder="SD Negeri Domas 2" /></div>
+              <div class="edit-field"><label for="sppdAnggaran">Pembebanan Anggaran — Mata Anggaran</label><input id="sppdAnggaran" type="text" placeholder="contoh: BOSP Tahun 2026" /></div>
+            </div>
+            <div class="edit-field"><label for="sppdMaksud">Maksud Perjalanan Dinas</label><textarea id="sppdMaksud" rows="2" placeholder="contoh: Koordinasi dan Evaluasi Inovasi Pelayanan ADI KEMAS"></textarea></div>
+            <div class="edit-field"><label for="sppdDasar">Dasar (untuk Surat Tugas)</label><textarea id="sppdDasar" rows="2" placeholder="contoh: Surat Undangan Dinas ... Nomor ... tanggal ..."></textarea></div>
+            <div class="edit-field"><label for="sppdPengikut">Pengikut (satu baris per orang: Nama — Tanggal Lahir)</label><textarea id="sppdPengikut" rows="2" placeholder="contoh: ANIS FAUZI — 14 Maret 1998"></textarea></div>
+            <div class="toolbar">
+              <button class="btn gold" id="btnSimpanSppd" type="button">Simpan SPPD</button>
+              <button class="btn" id="btnCetakSppd" type="button">Cetak</button>
+              <button class="btn" id="btnBaruSppd" type="button">Baru</button>
+            </div>
+            <p class="page-sub" id="sppdStatus" style="margin:8px 0 0"></p>
+          </div>
+          <div class="panel no-print">
+            <h3>SPPD Tersimpan</h3>
+            <p class="page-sub" id="sppdRingkasan">Memuat…</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Nomor</th><th>Nama</th><th>Maksud</th><th>Tujuan</th><th>Berangkat</th><th>Aksi</th></tr></thead>
+                <tbody id="tblSppd"><tr><td colspan="6">Memuat…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="laporan-cards" id="sppdCards"></div>
+          </div>
+          <h3 class="no-print" style="margin-top:18px">Pratinjau Cetak</h3>
+          <p class="page-sub no-print">Tekan “Cetak” pada formulir atau pada daftar untuk menampilkan dokumen di sini, lalu cetak.</p>
+          <div id="sppdPrint"></div>
+        </section>
+
+        <!-- AI GURU -->
+        <section class="page" id="page-ai">
+          <h2>AI Guru</h2>
+          <p class="page-sub">Asisten guru: susun Modul Ajar, CP → TP → ATP, Bahan Ajar, Jurnal Mengajar, dan Program Semester. Identitas guru dan sekolah terisi otomatis dari data sekolah. Semua hasil bisa diedit sebelum dicetak — periksa dulu sebelum dipakai.</p>
+          <div class="toolbar no-print" style="flex-wrap:wrap">
+            <button class="btn gold ai-subtab" data-ai-tool="modul" type="button">Modul Ajar</button>
+            <button class="btn ai-subtab" data-ai-tool="atp" type="button">CP → TP → ATP</button>
+            <button class="btn ai-subtab" data-ai-tool="bahan" type="button">Bahan Ajar</button>
+            <button class="btn ai-subtab" data-ai-tool="jurnal" type="button">Jurnal Mengajar</button>
+            <button class="btn ai-subtab" data-ai-tool="prosem" type="button">Program Semester</button>
+          </div>
+          <p class="page-sub no-print" id="aiStatus" style="margin:8px 0 0"></p>
+
+          <!-- MODUL AJAR -->
+          <div class="panel ai-tool-panel no-print" id="ai-tool-modul">
+            <h3>Modul Ajar (Kurikulum Merdeka)</h3>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="aiM_Kelas">Kelas</label><select id="aiM_Kelas" class="sel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+              <div class="edit-field"><label for="aiM_Mapel">Mata Pelajaran</label><select id="aiM_Mapel" class="sel"><option>Bahasa Indonesia</option><option>Matematika</option><option>IPAS</option><option>Pendidikan Pancasila</option><option>Pendidikan Agama Islam dan Budi Pekerti</option><option>PJOK</option><option>Bahasa Inggris</option><option>Seni Rupa</option><option>Informatika</option></select></div>
+              <div class="edit-field"><label for="aiM_Semester">Semester</label><select id="aiM_Semester" class="sel"><option>1</option><option>2</option></select></div>
+              <div class="edit-field"><label for="aiM_Pertemuan">Jumlah Pertemuan</label><input id="aiM_Pertemuan" type="number" min="1" max="8" value="2" /></div>
+              <div class="edit-field"><label for="aiM_Model">Model Pembelajaran</label><select id="aiM_Model" class="sel"><option>Discovery Learning</option><option>Problem Based Learning</option><option>Project Based Learning</option><option>Inquiry Learning</option><option>Kooperatif</option><option>Contextual Teaching and Learning</option></select></div>
+              <div class="edit-field"><label for="aiM_Topik">Topik / Materi</label><input id="aiM_Topik" type="text" placeholder="contoh: Mengenal huruf vokal" /></div>
+            </div>
+            <div class="edit-field"><label>Profil Pelajar Pancasila yang dikembangkan</label>
+              <label><input type="checkbox" class="aiM_P5" value="Beriman, bertakwa kepada Tuhan YME, dan berakhlak mulia" checked> Beriman &amp; berakhlak mulia</label><br>
+              <label><input type="checkbox" class="aiM_P5" value="Mandiri" checked> Mandiri</label><br>
+              <label><input type="checkbox" class="aiM_P5" value="Bernalar kritis" checked> Bernalar kritis</label><br>
+              <label><input type="checkbox" class="aiM_P5" value="Kreatif"> Kreatif</label><br>
+              <label><input type="checkbox" class="aiM_P5" value="Bergotong royong"> Bergotong royong</label><br>
+              <label><input type="checkbox" class="aiM_P5" value="Berkebinekaan global"> Berkebinekaan global</label>
+            </div>
+            <div class="edit-field"><label for="aiM_CP">Capaian Pembelajaran (opsional — tempel dari dokumen resmi agar tujuan tepat)</label><textarea id="aiM_CP" rows="3" placeholder="Tempel CP resmi mapel ini bila ada. Bila kosong, AI menyusun dari topik."></textarea></div>
+            <div class="toolbar"><button class="btn gold" id="btnSusunModul" type="button">Susun Modul Ajar</button></div>
+            <div id="aiM_Hasil" hidden>
+              <div class="edit-field"><label for="aiM_Kompetensi">Kompetensi Awal</label><textarea id="aiM_Kompetensi" rows="2"></textarea></div>
+              <div class="edit-field"><label for="aiM_Tujuan">Tujuan Pembelajaran</label><textarea id="aiM_Tujuan" rows="3"></textarea></div>
+              <div class="edit-field"><label for="aiM_Pemahaman">Pemahaman Bermakna</label><textarea id="aiM_Pemahaman" rows="2"></textarea></div>
+              <div class="edit-field"><label for="aiM_Pemantik">Pertanyaan Pemantik</label><textarea id="aiM_Pemantik" rows="3"></textarea></div>
+              <div class="edit-field"><label for="aiM_Kegiatan">Kegiatan Pembelajaran (per pertemuan)</label><textarea id="aiM_Kegiatan" rows="8"></textarea></div>
+              <div class="edit-field"><label for="aiM_Asesmen">Asesmen</label><textarea id="aiM_Asesmen" rows="3"></textarea></div>
+              <div class="edit-field"><label for="aiM_Lkpd">Lampiran — LKPD</label><textarea id="aiM_Lkpd" rows="4"></textarea></div>
+              <div class="toolbar">
+                <button class="btn gold" id="btnModulDokumen" type="button">Tampilkan &amp; Cetak</button>
+                <button class="btn" id="btnModulUnduh" type="button">Unduh Word (.doc)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CP TP ATP -->
+          <div class="panel ai-tool-panel no-print" id="ai-tool-atp" hidden>
+            <h3>CP → TP → ATP</h3>
+            <p class="page-sub">Tempel CP dari dokumen resmi (Keputusan Kepala BSKAP No. 046/H/KR/2025). CP tidak ditulis otomatis agar tidak ada kesalahan — AI hanya menguraikannya menjadi Tujuan Pembelajaran.</p>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="aiA_Mapel">Mata Pelajaran</label><select id="aiA_Mapel" class="sel"><option>Bahasa Indonesia</option><option>Matematika</option><option>IPAS</option><option>Pendidikan Pancasila</option><option>Pendidikan Agama Islam dan Budi Pekerti</option><option>PJOK</option><option>Bahasa Inggris</option><option>Seni Rupa</option><option>Informatika</option></select></div>
+              <div class="edit-field"><label for="aiA_Fase">Fase</label><select id="aiA_Fase" class="sel"><option value="A">Fase A (Kelas 1–2)</option><option value="B">Fase B (Kelas 3–4)</option><option value="C">Fase C (Kelas 5–6)</option></select></div>
+              <div class="edit-field"><label for="aiA_Jumlah">Jumlah TP yang dibuat</label><input id="aiA_Jumlah" type="number" min="2" max="12" value="6" /></div>
+            </div>
+            <div class="edit-field"><label for="aiA_CP">Capaian Pembelajaran (dari dokumen resmi)</label><textarea id="aiA_CP" rows="5" placeholder="Tempel teks CP resmi untuk mapel dan fase ini."></textarea></div>
+            <div class="toolbar"><button class="btn gold" id="btnUraiTP" type="button">Uraikan jadi TP (AI)</button></div>
+            <div id="aiA_Hasil" hidden>
+              <div class="edit-field"><label for="aiA_TP">Tujuan Pembelajaran (satu TP per baris — bisa diedit)</label><textarea id="aiA_TP" rows="8"></textarea></div>
+              <div class="toolbar">
+                <button class="btn gold" id="btnSusunATP" type="button">Susun ATP &amp; Tampilkan</button>
+                <button class="btn" id="btnATPUnduh" type="button">Unduh Word (.doc)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAHAN AJAR -->
+          <div class="panel ai-tool-panel no-print" id="ai-tool-bahan" hidden>
+            <h3>Bahan Ajar</h3>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="aiB_Mapel">Mata Pelajaran</label><select id="aiB_Mapel" class="sel"><option>Bahasa Indonesia</option><option>Matematika</option><option>IPAS</option><option>Pendidikan Pancasila</option><option>Pendidikan Agama Islam dan Budi Pekerti</option><option>PJOK</option><option>Bahasa Inggris</option><option>Seni Rupa</option><option>Informatika</option></select></div>
+              <div class="edit-field"><label for="aiB_Kelas">Kelas</label><select id="aiB_Kelas" class="sel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+              <div class="edit-field"><label for="aiB_Jenis">Jenis</label><select id="aiB_Jenis" class="sel"><option>Handout Materi + Latihan</option><option>Materi Bacaan</option><option>Latihan Soal + Kunci</option></select></div>
+              <div class="edit-field"><label for="aiB_Topik">Topik</label><input id="aiB_Topik" type="text" placeholder="contoh: Penjumlahan bilangan sampai 100" /></div>
+            </div>
+            <div class="toolbar"><button class="btn gold" id="btnBuatBahan" type="button">Buat Bahan Ajar (AI)</button></div>
+            <div id="aiB_Hasil" hidden>
+              <div class="edit-field"><label for="aiB_Isi">Isi Bahan Ajar (bisa diedit)</label><textarea id="aiB_Isi" rows="12"></textarea></div>
+              <div class="toolbar">
+                <button class="btn gold" id="btnBahanDokumen" type="button">Tampilkan &amp; Cetak</button>
+                <button class="btn" id="btnBahanUnduh" type="button">Unduh Word (.doc)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- JURNAL -->
+          <div class="panel ai-tool-panel no-print" id="ai-tool-jurnal" hidden>
+            <h3>Jurnal Mengajar Harian</h3>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="aiJ_Kelas">Kelas</label><select id="aiJ_Kelas" class="sel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+              <div class="edit-field"><label for="aiJ_Mapel">Mata Pelajaran</label><select id="aiJ_Mapel" class="sel"><option>Bahasa Indonesia</option><option>Matematika</option><option>IPAS</option><option>Pendidikan Pancasila</option><option>Pendidikan Agama Islam dan Budi Pekerti</option><option>PJOK</option><option>Bahasa Inggris</option><option>Seni Rupa</option><option>Informatika</option></select></div>
+              <div class="edit-field"><label for="aiJ_Tanggal">Tanggal</label><input id="aiJ_Tanggal" type="date" /></div>
+              <div class="edit-field"><label for="aiJ_Jam">Jam ke- / Waktu</label><input id="aiJ_Jam" type="text" placeholder="contoh: Jam 1–2 (07.30–08.40)" /></div>
+              <div class="edit-field"><label for="aiJ_Hadir">Jumlah Hadir</label><input id="aiJ_Hadir" type="number" min="0" value="" placeholder="contoh: 18" /></div>
+              <div class="edit-field"><label for="aiJ_TidakHadir">Tidak Hadir (nama, pisahkan koma)</label><input id="aiJ_TidakHadir" type="text" placeholder="contoh: Budi, Siti" /></div>
+            </div>
+            <div class="edit-field"><label for="aiJ_Materi">Materi / Tujuan Pembelajaran</label><textarea id="aiJ_Materi" rows="2"></textarea></div>
+            <div class="edit-field"><label for="aiJ_Kegiatan">Kegiatan Pembelajaran</label><textarea id="aiJ_Kegiatan" rows="3"></textarea></div>
+            <div class="edit-field"><label for="aiJ_Refleksi">Refleksi &amp; Tindak Lanjut</label><textarea id="aiJ_Refleksi" rows="3"></textarea></div>
+            <div class="toolbar">
+              <button class="btn gold" id="btnJurnalDokumen" type="button">Tampilkan &amp; Cetak</button>
+              <button class="btn" id="btnJurnalAI" type="button">Rapikan Refleksi (AI)</button>
+              <button class="btn" id="btnJurnalUnduh" type="button">Unduh Word (.doc)</button>
+            </div>
+          </div>
+
+          <!-- PROSEM -->
+          <div class="panel ai-tool-panel no-print" id="ai-tool-prosem" hidden>
+            <h3>Program Semester (Prosem)</h3>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="aiP_Mapel">Mata Pelajaran</label><select id="aiP_Mapel" class="sel"><option>Bahasa Indonesia</option><option>Matematika</option><option>IPAS</option><option>Pendidikan Pancasila</option><option>Pendidikan Agama Islam dan Budi Pekerti</option><option>PJOK</option><option>Bahasa Inggris</option><option>Seni Rupa</option><option>Informatika</option></select></div>
+              <div class="edit-field"><label for="aiP_Kelas">Kelas</label><select id="aiP_Kelas" class="sel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+              <div class="edit-field"><label for="aiP_Semester">Semester</label><select id="aiP_Semester" class="sel"><option>1 (Ganjil)</option><option>2 (Genap)</option></select></div>
+            </div>
+            <div class="edit-field"><label for="aiP_Topik">Daftar materi / TP (satu baris per materi)</label><textarea id="aiP_Topik" rows="6" placeholder="Tulis materi semester ini, satu baris per materi."></textarea></div>
+            <div class="toolbar"><button class="btn gold" id="btnSusunProsem" type="button">Susun Prosem (AI)</button></div>
+            <div id="aiP_Hasil" hidden>
+              <div class="edit-field"><label for="aiP_Tabel">Program Semester (satu baris per minggu — format: Minggu | Materi | JP — bisa diedit)</label><textarea id="aiP_Tabel" rows="10"></textarea></div>
+              <div class="toolbar">
+                <button class="btn gold" id="btnProsemDokumen" type="button">Tampilkan &amp; Cetak</button>
+                <button class="btn" id="btnProsemUnduh" type="button">Unduh Word (.doc)</button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="no-print" style="margin-top:18px">Pratinjau Dokumen</h3>
+          <p class="page-sub no-print">Hasil tampil di sini setelah menekan tombol “Tampilkan”. Periksa isinya, edit bila perlu, lalu cetak atau unduh.</p>
+          <div id="aiPrint"></div>
+        </section>
+
         <section class="page" id="page-upload">
           <h2>Upload Data Dapodik</h2>
           <p class="page-sub">Kirim file Excel/CSV dari Dapodik — sistem otomatis mengenali jenis data, memisahkan siswa per kelas, lalu menggabungkan dengan data yang sudah ada (berdasarkan NISN/NUPTK).</p>
@@ -2072,7 +2292,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
            (mis. E-Ijazah) tetap tampil saat akun berganti dalam satu tab. */
         var db0 = document.querySelector('.tab-btn[data-page="dashboard"]'); if (db0) db0.click();
         qrTokensCache = null; /* token QR dimuat ulang untuk akun yang baru login */
-        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); muatLinkD1().then(function(){ return muatLinkAbsensi(); }).then(function(){ renderLaporanDinas(); }); renderAbsensi(); muatEIjazah();
+        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); muatLinkD1().then(function(){ return muatLinkAbsensi(); }).then(function(){ renderLaporanDinas(); }); renderAbsensi(); muatEIjazah(); muatSppd();
         window.scrollTo(0, 0);
         toast("Selamat datang, " + titleCase(currentUser.nama || "") + " 👋");
       }
@@ -2952,6 +3172,636 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           .catch(function(){});
       }
       $("btnUnggahEIjazah").addEventListener("click", unggahEIjazah);
+      /* ---------- SPPD ---------- */
+      var SPPD_LIST = [];
+      var SPPD_EDIT_ID = "";
+      var SPPD_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      var SPPD_BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      var SPPD_ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+      function sppdTglIndo(iso){
+        var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return String(iso || "-");
+        return (+m[3]) + " " + SPPD_BULAN[+m[2] - 1] + " " + m[1];
+      }
+      function sppdHariIndo(iso){
+        var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return "";
+        return SPPD_HARI[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()];
+      }
+      function sppdJabatanDari(nama){
+        var g = (typeof DAFTAR1_GURU !== "undefined" ? DAFTAR1_GURU : []);
+        for (var i = 0; i < g.length; i++){
+          if (normName(g[i].nama) === normName(nama)){
+            var j = String(g[i].jabatan || "");
+            var m = j.match(/Kls\s*(\d)/i); if (m) return "Guru Kelas " + m[1];
+            if (/PJOK|Penjas/i.test(j)) return "Guru PJOK";
+            if (/PAI|PAIBP/i.test(j)) return "Guru PAI";
+            if (/TAS\/OPS/i.test(j)) return "TAS/OPS";
+            if (/Kep/i.test(j)) return "Kepala Sekolah";
+            if (/^PS$/i.test(j)) return "PS";
+            return j;
+          }
+        }
+        return "";
+      }
+      function sppdJabatanSaya(){
+        var rec = findOwnRecord();
+        var j = rec ? sppdJabatanDari(rec.record.nama) : "";
+        if (j) return j;
+        if (!currentUser) return "";
+        if (isKepsek()) return "Kepala Sekolah";
+        if (isAdmin()) return "TAS/OPS";
+        if (isWali()) return "Guru Kelas " + myKelas();
+        if (isMapel()) return "Guru Mapel";
+        return "Tenaga Kependidikan";
+      }
+      function sppdPrefillSaya(){
+        var rec = findOwnRecord();
+        if (!rec) return;
+        var r = rec.record;
+        if (!$("sppdNama").value) $("sppdNama").value = String(r.nama || "").toUpperCase();
+        if (!$("sppdNip").value) $("sppdNip").value = String(r.nip || "");
+        if (!$("sppdPangkat").value) $("sppdPangkat").value = String(r.pangkat || "");
+        if (!$("sppdJabatan").value) $("sppdJabatan").value = sppdJabatanSaya();
+        if (!$("sppdBerangkat").value) $("sppdBerangkat").value = "SD Negeri Domas 2";
+        if (!$("sppdInstansi").value) $("sppdInstansi").value = "SD Negeri Domas 2";
+        if (!$("sppdAnggaran").value) $("sppdAnggaran").value = "BOSP Tahun 2026";
+        if (!$("sppdAngkut").value) $("sppdAngkut").value = "Kendaraan Roda Empat";
+        if (!$("sppdJam").value) $("sppdJam").value = "08.30 s/d Selesai WIB";
+        if (!$("sppdPengikut").value){
+          var ttl = "";
+          try { ttl = sppdTglIndo(isoTanggal(r.tanggalLahir)); } catch (e) { ttl = String(r.tanggalLahir || ""); }
+          var nm = String(r.nama || "").toUpperCase();
+          if (nm) $("sppdPengikut").value = nm + (ttl && ttl !== "-" ? " — " + ttl : "");
+        }
+      }
+      function sppdNomorSaran(){
+        var now = new Date();
+        var y = now.getFullYear();
+        var max = 0;
+        SPPD_LIST.forEach(function(a){
+          var m = String(a.nomor || "").match(/\/(\d{3})\/SD-026\/[IVX]+\/(\d{4})/);
+          if (m && +m[2] === y) max = Math.max(max, +m[1]);
+        });
+        var n = String(max + 1); while (n.length < 3) n = "0" + n;
+        return "400.3.5.08/" + n + "/SD-026/" + SPPD_ROMAN[now.getMonth()] + "/" + y;
+      }
+      function sppdBacaForm(){
+        return {
+          id: SPPD_EDIT_ID,
+          nama: $("sppdNama").value.trim(),
+          nomor: $("sppdNomor").value.trim(),
+          maksud: $("sppdMaksud").value.trim(),
+          tujuan: $("sppdTujuan").value.trim(),
+          tglBerangkat: $("sppdTglBerangkat").value,
+          tglKembali: $("sppdTglKembali").value,
+          data: {
+            nip: $("sppdNip").value.trim(),
+            pangkat: $("sppdPangkat").value.trim(),
+            jabatan: $("sppdJabatan").value.trim(),
+            angkut: $("sppdAngkut").value.trim(),
+            berangkat: $("sppdBerangkat").value.trim(),
+            hari: $("sppdHari").value.trim(),
+            tempat: $("sppdTempat").value.trim(),
+            jam: $("sppdJam").value.trim(),
+            dasar: $("sppdDasar").value.trim(),
+            instansi: $("sppdInstansi").value.trim(),
+            anggaran: $("sppdAnggaran").value.trim(),
+            pengikut: $("sppdPengikut").value.trim()
+          }
+        };
+      }
+      function sppdIsiForm(d){
+        var x = d.data || {};
+        SPPD_EDIT_ID = d.id || "";
+        $("sppdNomor").value = d.nomor || "";
+        $("sppdNama").value = d.nama || "";
+        $("sppdNip").value = x.nip || "";
+        $("sppdPangkat").value = x.pangkat || "";
+        $("sppdJabatan").value = x.jabatan || "";
+        $("sppdMaksud").value = d.maksud || "";
+        $("sppdAngkut").value = x.angkut || "";
+        $("sppdBerangkat").value = x.berangkat || "";
+        $("sppdTujuan").value = d.tujuan || "";
+        $("sppdTglBerangkat").value = d.tglBerangkat || "";
+        $("sppdTglKembali").value = d.tglKembali || "";
+        $("sppdHari").value = x.hari || "";
+        $("sppdTempat").value = x.tempat || "";
+        $("sppdJam").value = x.jam || "";
+        $("sppdDasar").value = x.dasar || "";
+        $("sppdInstansi").value = x.instansi || "";
+        $("sppdAnggaran").value = x.anggaran || "";
+        $("sppdPengikut").value = x.pengikut || "";
+        $("sppdStatus").textContent = d.id ? "Mengubah SPPD " + d.nomor + " — simpan untuk menyimpan perubahan." : "";
+      }
+      function sppdFormBaru(){
+        SPPD_EDIT_ID = "";
+        ["sppdNomor", "sppdNama", "sppdNip", "sppdPangkat", "sppdJabatan", "sppdMaksud", "sppdAngkut", "sppdBerangkat", "sppdTujuan", "sppdTglBerangkat", "sppdTglKembali", "sppdHari", "sppdTempat", "sppdJam", "sppdDasar", "sppdInstansi", "sppdAnggaran", "sppdPengikut"].forEach(function(id){ $(id).value = ""; });
+        $("sppdNomor").value = sppdNomorSaran();
+        sppdPrefillSaya();
+        $("sppdStatus").textContent = "";
+      }
+      function muatSppd(){
+        return api({ action: "sppd_list", session: session }).then(function(resp){
+          if (!resp || !resp.ok) throw new Error((resp && resp.error) || "Gagal memuat SPPD.");
+          SPPD_LIST = resp.sppd || [];
+          renderSppd();
+        }).catch(function(err){
+          $("sppdRingkasan").textContent = "Gagal memuat SPPD: " + err.message;
+        });
+      }
+      function renderSppd(){
+        var admin = isAdmin();
+        $("sppdRingkasan").textContent = SPPD_LIST.length ? (admin ? SPPD_LIST.length + " SPPD (semua pegawai)." : SPPD_LIST.length + " SPPD milik Anda.") : "Belum ada SPPD tersimpan.";
+        $("tblSppd").innerHTML = SPPD_LIST.length ? SPPD_LIST.map(function(a){
+          return "<tr><td><code>" + esc(a.nomor) + "</code></td><td>" + esc(a.nama) + "</td><td>" + esc(a.maksud) + "</td><td>" + esc(a.tujuan) + "</td><td>" + esc(sppdTglIndo(a.tglBerangkat)) + " s.d. " + esc(sppdTglIndo(a.tglKembali)) + "</td><td><button type=\"button\" class=\"btn\" data-sppd-cetak=\"" + esc(a.id) + "\">Cetak</button> <button type=\"button\" class=\"btn\" data-sppd-ubah=\"" + esc(a.id) + "\">Ubah</button> <button type=\"button\" class=\"btn-del\" data-sppd-hapus=\"" + esc(a.id) + "\">Hapus</button></td></tr>";
+        }).join("") : "<tr><td colspan=\"6\">Belum ada SPPD tersimpan.</td></tr>";
+        $("sppdCards").innerHTML = SPPD_LIST.map(function(a){
+          return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">" + esc(a.nomor) + "</span><span class=\"lc-status\">" + esc(sppdTglIndo(a.tglBerangkat)) + "</span></div><div class=\"lc-ket\">" + esc(a.nama) + " — " + esc(a.maksud) + "<br>Tujuan: " + esc(a.tujuan) + "</div><div class=\"lc-links\"><button type=\"button\" class=\"btn\" data-sppd-cetak=\"" + esc(a.id) + "\">Cetak</button> <button type=\"button\" class=\"btn\" data-sppd-ubah=\"" + esc(a.id) + "\">Ubah</button> <button type=\"button\" class=\"btn-del\" data-sppd-hapus=\"" + esc(a.id) + "\">Hapus</button></div></div>";
+        }).join("");
+      }
+      function sppdSimpan(){
+        var d = sppdBacaForm();
+        if (!d.nama || !d.nomor || !d.maksud || !d.tujuan || !d.tglBerangkat || !d.tglKembali){
+          $("sppdStatus").textContent = "Lengkapi dulu: nama, nomor, maksud, tujuan, tanggal berangkat dan tanggal kembali.";
+          return Promise.resolve(false);
+        }
+        if (!d.data.hari) d.data.hari = sppdHariIndo(d.tglBerangkat);
+        if (!d.data.tempat) d.data.tempat = d.tujuan;
+        var body = new URLSearchParams();
+        body.set("action", "sppd_simpan");
+        body.set("session", session);
+        body.set("id", d.id);
+        body.set("nama", d.nama);
+        body.set("nomor", d.nomor);
+        body.set("maksud", d.maksud);
+        body.set("tujuan", d.tujuan);
+        body.set("tglBerangkat", d.tglBerangkat);
+        body.set("tglKembali", d.tglKembali);
+        Object.keys(d.data).forEach(function(k){ body.set(k, d.data[k]); });
+        $("sppdStatus").textContent = "Menyimpan…";
+        return fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+          .catch(function(){})
+          .then(function(){ return new Promise(function(r){ setTimeout(r, 3500); }); })
+          .then(function(){ return muatSppd(); })
+          .then(function(){
+            var ok = d.id ? SPPD_LIST.some(function(x){ return x.id === d.id; }) : SPPD_LIST.some(function(x){ return x.nomor === d.nomor; });
+            if (!ok) throw new Error("SPPD belum terverifikasi di server.");
+            $("sppdStatus").textContent = "SPPD tersimpan & terverifikasi di server.";
+            toast("SPPD tersimpan.");
+            if (!d.id) sppdFormBaru();
+            return true;
+          })
+          .catch(function(err){ $("sppdStatus").textContent = "Gagal menyimpan: " + err.message; return false; });
+      }
+      function sppdHapus(id){
+        var body = new URLSearchParams();
+        body.set("action", "sppd_hapus");
+        body.set("session", session);
+        body.set("id", id);
+        return fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+          .catch(function(){})
+          .then(function(){ return new Promise(function(r){ setTimeout(r, 3000); }); })
+          .then(function(){ return muatSppd(); });
+      }
+      function sppdPengikutList(txt){
+        return String(txt || "").split(/\n+/).map(function(line){
+          var s = line.replace(/^\s*\d+[\.\)]\s*/, "").trim();
+          if (!s) return null;
+          var parts = s.split(/\s*[—\-|]\s*/);
+          return { nama: (parts[0] || "").trim(), lahir: (parts[1] || "").trim() };
+        }).filter(Boolean);
+      }
+      function sppdRenderDoc(d){
+        var x = d.data || {};
+        var nip = (x.nip || "").trim();
+        var pangkat = (x.pangkat || "").trim() || "-";
+        var jabatan = (x.jabatan || "").trim() || "-";
+        var angkut = (x.angkut || "").trim() || "-";
+        var berangkat = (x.berangkat || "").trim() || "SD Negeri Domas 2";
+        var tujuan = d.tujuan || "";
+        var tglB = sppdTglIndo(d.tglBerangkat);
+        var tglK = sppdTglIndo(d.tglKembali);
+        var hari = (x.hari || "").trim() || sppdHariIndo(d.tglBerangkat);
+        var tempat = (x.tempat || "").trim() || tujuan;
+        var jam = (x.jam || "").trim() || "08.30 s/d Selesai WIB";
+        var dasar = (x.dasar || "").trim() || "-";
+        var instansi = (x.instansi || "").trim() || "SD Negeri Domas 2";
+        var anggaran = (x.anggaran || "").trim() || "BOSP Tahun 2026";
+        var pk = sppdPengikutList(x.pengikut);
+        var pkHtml = pk.length ? pk.map(function(p, i){ return (i + 1) + ". " + esc(p.nama) + (p.lahir ? "<br>Tanggal Lahir " + esc(p.lahir) : ""); }).join("<br>") : "-";
+        var kop = '<div class="kop"><b>DINAS PENDIDIKAN DAN KEBUDAYAAN</b><br><b>SD NEGERI DOMAS 2</b><br><b>KECAMATAN PONTANG KABUPATEN SERANG</b><br><span class="alamat">Alamat : Jl. Pasar Ikan Desa Domas Kec. Pontang Kab. Serang &ndash; Banten</span></div><hr class="ganda">';
+        var ttdK = '<div class="ttd"><div>Dikeluarkan di : Pontang</div><div>Tanggal&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ' + esc(tglB) + '</div><div style="margin-top:6px">Kepala SDN Domas 2</div><div class="nama">BAHTIAR RIFA&rsquo;I, S.Pd.</div><div>NIP : 198202272008011002</div></div>';
+        var ttdK2 = '<div class="ttd"><div>Kepala SDN Domas 2</div><div class="nama">BAHTIAR RIFA&rsquo;I, S.Pd.</div><div>NIP : 198202272008011002</div></div>';
+        var garis = "............................................................................";
+        function stamp(romawi, dari, ke, tgl, isi){
+          return '<div class="cap"><b>' + romawi + '.</b> Berangkat dari : ' + esc(dari) + '<br>Ke : ' + esc(ke) + '<br>Pada Tanggal : ' + esc(tgl) + '<br>' + isi + '</div>';
+        }
+        var isiKosong = '( ' + garis + ' )<br>NIP. ' + garis;
+        var h = '<div class="sppd-doc">';
+        h += '<div class="hal">' + kop;
+        h += '<div style="display:flex;justify-content:space-between"><span>Lembar Ke :</span><span>Kode No&nbsp;&nbsp;&nbsp;&nbsp;:</span></div>';
+        h += '<h3 class="judul">Surat Perintah Perjalanan Dinas</h3><div class="nomor">Nomor : ' + esc(d.nomor) + '</div>';
+        h += '<table class="isi">'
+          + '<tr><td class="no">1</td><td>Pejabat berwenang yang memberi perintah</td><td>Kepala Sekolah Dasar Negeri Domas 2 Kec. Pontang</td></tr>'
+          + '<tr><td class="no">2</td><td>Nama/NIP Pegawai yang diperintah</td><td>' + esc(d.nama) + '<br>NIP ' + esc(nip || "-") + '</td></tr>'
+          + '<tr><td class="no">3</td><td>a. Pangkat dan golongan ruang gaji menurut PP No. 11 Tahun 2011<br>b. Jabatan / Instansi<br>c. Tingkat Biaya Perjalanan Dinas</td><td>a. ' + esc(pangkat) + '<br>b. ' + esc(jabatan) + '<br>c. -</td></tr>'
+          + '<tr><td class="no">4</td><td>Maksud Perjalanan Dinas</td><td>' + esc(d.maksud) + '</td></tr>'
+          + '<tr><td class="no">5</td><td>Alat angkut yang dipergunakan</td><td>' + esc(angkut) + '</td></tr>'
+          + '<tr><td class="no">6</td><td>a. Tempat berangkat<br>b. Tempat tujuan</td><td>a. ' + esc(berangkat) + '<br>b. ' + esc(tujuan) + '</td></tr>'
+          + '<tr><td class="no">7</td><td>a. Tempat berangkat<br>b. Tanggal berangkat<br>c. Tanggal harus kembali/tiba di tempat baru</td><td>a. ' + esc(berangkat) + '<br>b. ' + esc(tglB) + '<br>c. ' + esc(tglK) + '</td></tr>'
+          + '<tr><td class="no">8</td><td>Pengikut : Nama</td><td>' + pkHtml + '</td></tr>'
+          + '<tr><td class="no">9</td><td>Pembebanan Anggaran<br>Instansi<br>Mata Anggaran</td><td>' + esc(instansi) + '<br>' + esc(anggaran) + '</td></tr>'
+          + '<tr><td class="no">10</td><td>Keterangan lain-lain</td><td>*) Coret yang tidak perlu</td></tr></table>';
+        h += ttdK;
+        h += stamp("I", "SDN Domas 2 (Tempat Kedudukan)", tujuan, tglB, ttdK2);
+        h += '<div class="cap"><b>II.</b> Tiba di : ' + esc(tujuan) + '<br>Pada Tanggal : ' + esc(tglB) + '<br>' + isiKosong + '</div>';
+        h += stamp("III", tujuan, "SDN Domas 2", tglK, isiKosong);
+        h += '<div class="cap"><b>IV.</b> Tiba di : SDN Domas 2<br>Pada Tanggal : ' + esc(tglK) + '<br>' + isiKosong + '</div>';
+        h += stamp("V", "SDN Domas 2 (Tempat Kedudukan)", tujuan, tglB, ttdK2);
+        h += '<div class="cap">Telah diperiksa dengan keterangan bahwa perjalanan tersebut atas perintah dan semata-mata untuk kepentingan jabatan dalam waktu yang sesingkat-singkatnya.</div>' + ttdK2;
+        h += '<div class="cap"><b>VI.</b> Catatan lain-lain<br>' + garis + '<br>' + garis + '</div>';
+        h += '<div class="cap"><b>VII.</b> PERHATIAN<br><span class="perhatian">Pejabat yang berwenang menerbitkan SPPD, pegawai yang melakukan perjalanan dinas, para pejabat yang mengesahkan tanggal berangkat/tiba, serta bendaharawan bertanggung jawab berdasarkan peraturan-peraturan Keuangan Negara apabila Negara menderita rugi akibat kesalahan, kelalaian dan kealpaannya.</span></div>';
+        h += '</div>';
+        h += '<div class="hal">' + kop;
+        h += '<h3 class="judul">SURAT TUGAS</h3><div class="nomor">Nomor : ' + esc(d.nomor) + '</div>';
+        h += '<p>Yang bertandatangan dibawah ini, Kepala Sekolah Dasar Negeri Domas 2 Kecamatan Pontang Kabupaten Serang, menugaskan kepada :</p>';
+        h += '<table class="isi"><tr><td class="no"><b>NO</b></td><td><b>NAMA</b></td><td><b>JABATAN</b></td><td><b>INSTANSI</b></td></tr>'
+          + '<tr><td class="no">1</td><td>' + esc(d.nama) + '</td><td>' + esc(jabatan) + '</td><td>SDN DOMAS 2</td></tr></table>';
+        h += '<p>Untuk mengikuti kegiatan ' + esc(d.maksud) + ' pada :</p>';
+        h += '<p>Hari&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ' + esc(hari) + '<br>Tanggal : ' + esc(tglB) + '<br>Tempat&nbsp;&nbsp;: ' + esc(tempat) + '<br>Waktu&nbsp;&nbsp;&nbsp;: ' + esc(jam) + '<br>Dasar&nbsp;&nbsp;&nbsp;: ' + esc(dasar) + '</p>';
+        h += '<p>Demikian Surat Tugas ini dibuat, untuk dilaksanakan dengan penuh tanggung jawab.</p>';
+        h += '<div class="ttd"><div>Pontang, ' + esc(tglB) + '</div><div style="margin-top:6px">Kepala SD Negeri Domas 2,</div><div class="nama">BAHTIAR RIFA&rsquo;I, S.Pd.</div><div>NIP. 198202272008011002</div></div>';
+        h += '</div></div>';
+        return h;
+      }
+      function sppdCetak(d){
+        $("sppdPrint").innerHTML = sppdRenderDoc(d);
+        document.body.classList.add("print-sppd");
+        window.print();
+      }
+      window.addEventListener("afterprint", function(){ document.body.classList.remove("print-sppd"); });
+      $("tabSppd").addEventListener("click", function(){
+        if (!SPPD_EDIT_ID && !$("sppdNama").value && !$("sppdNomor").value) sppdFormBaru();
+        muatSppd();
+      });
+      $("btnSimpanSppd").addEventListener("click", sppdSimpan);
+      $("btnBaruSppd").addEventListener("click", function(){ sppdFormBaru(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      $("btnCetakSppd").addEventListener("click", function(){ sppdCetak(sppdBacaForm()); });
+      $("sppdTglBerangkat").addEventListener("change", function(){
+        if (!$("sppdHari").value) $("sppdHari").value = sppdHariIndo(this.value);
+      });
+      $("page-sppd").addEventListener("click", function(ev){
+        var t = ev.target;
+        if (!t || !t.getAttribute) return;
+        var c = t.getAttribute("data-sppd-cetak");
+        var u = t.getAttribute("data-sppd-ubah");
+        var hh = t.getAttribute("data-sppd-hapus");
+        var cari = function(id){ var r = SPPD_LIST.filter(function(x){ return x.id === id; }); return r.length ? r[0] : null; };
+        if (c){ var a = cari(c); if (a) sppdCetak(a); }
+        else if (u){ var b = cari(u); if (b){ sppdIsiForm(b); window.scrollTo({ top: 0, behavior: "smooth" }); } }
+        else if (hh){ if (confirm("Hapus SPPD ini?")) sppdHapus(hh); }
+      });
+      /* ---------- AI GURU ---------- */
+      var AI_AKTIF = null; /* null = belum dicek, true/false sesudah aiTanya pertama */
+      function aiIdentitas(){
+        var rec = findOwnRecord();
+        var r = rec ? rec.record : null;
+        var jabatan = "";
+        try { jabatan = sppdJabatanSaya(); } catch (e) { jabatan = ""; }
+        return {
+          nama: currentUser ? String(currentUser.nama || "").toUpperCase() : "",
+          nip: r ? String(r.nip || "") : "",
+          pangkat: r ? String(r.pangkat || "") : "",
+          jabatan: jabatan,
+          sekolah: "SD Negeri Domas 2",
+          tahun: "2026/2027"
+        };
+      }
+      function aiFaseDariKelas(k){
+        k = Number(k) || 1;
+        return k <= 2 ? "A" : (k <= 4 ? "B" : "C");
+      }
+      function aiTanya(prompt){
+        var jobId = "AI-" + Date.now() + "-" + Math.floor(Math.random() * 1e6);
+        var body = new URLSearchParams();
+        body.set("action", "ai_tanya");
+        body.set("session", session);
+        body.set("jobId", jobId);
+        body.set("prompt", prompt);
+        $("aiStatus").textContent = "AI sedang menulis… (biasanya 15–30 detik)";
+        return fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+          .catch(function(){})
+          .then(function(){ return aiTungguJawaban(jobId, 0); })
+          .then(function(t){ AI_AKTIF = true; $("aiStatus").textContent = ""; return t; })
+          .catch(function(err){
+            AI_AKTIF = false;
+            $("aiStatus").textContent = "AI belum bisa menjawab: " + err.message + " — isi manual tetap bisa dipakai.";
+            throw err;
+          });
+      }
+      function aiTungguJawaban(jobId, n){
+        if (n > 20) return Promise.reject(new Error("AI terlalu lama menjawab. Coba lagi."));
+        return new Promise(function(r){ setTimeout(r, 3000); })
+          .then(function(){ return api({ action: "ai_jawab", session: session, jobId: jobId }); })
+          .then(function(resp){
+            if (resp && resp.ok && resp.status === "selesai") return resp.text || "";
+            if (resp && resp.ok && resp.status === "gagal") throw new Error(resp.text || "AI gagal menjawab.");
+            return aiTungguJawaban(jobId, n + 1);
+          });
+      }
+      function aiPindahAlat(nama){
+        document.querySelectorAll(".ai-subtab").forEach(function(b){ b.classList.toggle("gold", b.getAttribute("data-ai-tool") === nama); });
+        document.querySelectorAll(".ai-tool-panel").forEach(function(p){ p.hidden = (p.id !== "ai-tool-" + nama); });
+      }
+      document.querySelectorAll(".ai-subtab").forEach(function(b){
+        b.addEventListener("click", function(){ aiPindahAlat(b.getAttribute("data-ai-tool")); });
+      });
+      function aiUnduhDoc(namaFile, judul, isiHtml){
+        var doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + judul + '</title></head><body>' + isiHtml + '</body></html>';
+        saveBlob(new Blob([doc], { type: "application/msword" }), namaFile + ".doc");
+      }
+      function aiKop(){
+        return '<div class="kop"><b>PEMERINTAH KABUPATEN SERANG</b><br><b>DINAS PENDIDIKAN DAN KEBUDAYAAN</b><br><b>SD NEGERI DOMAS 2</b><br><span class="alamat">Alamat : Jl. Pasar Ikan Desa Domas Kec. Pontang Kab. Serang &ndash; Banten</span></div><hr class="ganda">';
+      }
+      function aiTtd(nama, nip){
+        var t = new Date();
+        var iso = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+        return '<div class="ttd"><div>Pontang, ' + esc(sppdTglIndo(iso)) + '</div><div style="margin-top:6px">Guru,</div><div class="nama">' + esc(nama || "( Nama Guru )") + '</div><div>NIP ' + esc(nip || "-") + '</div><div style="margin-top:24px">Mengetahui,<br>Kepala SDN Domas 2</div><div class="nama">BAHTIAR RIFA&rsquo;I, S.Pd.</div><div>NIP 198202272008011002</div></div>';
+      }
+      function aiCetak(){
+        document.body.classList.add("print-ai");
+        window.print();
+      }
+      window.addEventListener("afterprint", function(){ document.body.classList.remove("print-ai"); });
+      function aiParagraf(txt){
+        return String(txt || "").split(/\n+/).map(function(l){
+          l = l.trim();
+          if (!l) return "";
+          if (/^[-•]\s/.test(l)) return "<li>" + esc(l.replace(/^[-•]\s*/, "")) + "</li>";
+          if (/^\d+[\.\)]\s/.test(l)) return "<li>" + esc(l.replace(/^\d+[\.\)]\s*/, "")) + "</li>";
+          return "<p>" + esc(l) + "</p>";
+        }).join("");
+      }
+      function aiListKeParagraf(txt){
+        var items = String(txt || "").split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean);
+        if (!items.length) return "<p>-</p>";
+        var lis = items.map(function(l){ return "<li>" + esc(l.replace(/^(\d+[\.\)]|[-•])\s*/, "")) + "</li>"; }).join("");
+        return "<ol>" + lis + "</ol>";
+      }
+      /* ----- MODUL AJAR ----- */
+      function aiSusunModul(){
+        var id = aiIdentitas();
+        var kelas = $("aiM_Kelas").value;
+        var mapel = $("aiM_Mapel").value;
+        var semester = $("aiM_Semester").value;
+        var topik = $("aiM_Topik").value.trim();
+        var pertemuan = $("aiM_Pertemuan").value || "2";
+        var model = $("aiM_Model").value;
+        var fase = aiFaseDariKelas(kelas);
+        var p5 = [];
+        document.querySelectorAll(".aiM_P5:checked").forEach(function(c){ p5.push(c.value); });
+        if (!topik){ $("aiStatus").textContent = "Isi dulu Topik / Materi modulnya."; return; }
+        $("aiM_Kompetensi").value = "Peserta didik telah mengenal " + topik.toLowerCase() + " secara sederhana dalam kehidupan sehari-hari dan siap mengikuti pembelajaran " + mapel + " kelas " + kelas + ".";
+        var cp = $("aiM_CP").value.trim();
+        var prompt = "Kamu adalah guru SD ahli Kurikulum Merdeka Indonesia. Buatkan isi Modul Ajar " + mapel + " kelas " + kelas + " (Fase " + fase + "), semester " + semester + ", topik \"" + topik + "\", " + pertemuan + " pertemuan, model " + model + ", Profil Pelajar Pancasila: " + (p5.join(", ") || "-") + ". "
+          + (cp ? "Capaian Pembelajaran resmi yang dipakai: " + cp + " " : "")
+          + "Jawab HANYA dengan bagian-bagian berikut, masing-masing diawali penanda persis seperti ini, tanpa penjelasan lain:\n"
+          + "[TUJUAN]\nTulis 2-3 tujuan pembelajaran (diawali 'Peserta didik mampu ...'), satu per baris.\n"
+          + "[PEMAHAMAN]\nTulis 2 kalimat pemahaman bermakna.\n"
+          + "[PEMANTOK]\nTulis 3-5 pertanyaan pemantik, satu per baris.\n"
+          + "[KEGIATAN]\nUntuk setiap pertemuan, tulis 'Pertemuan N:' lalu langkah Pendahuluan, Kegiatan Inti, Penutup (masing-masing 2-4 langkah singkat, satu langkah per baris diawali '- ').\n"
+          + "[ASESMEN]\nTulis asesmen diagnostik, formatif, dan sumatif, masing-masing 1-2 kalimat.\n"
+          + "[LKPD]\nTulis lembar kerja peserta didik: judul, petunjuk singkat, dan 5 soal/latihan tentang topik ini (satu per baris). Gunakan bahasa Indonesia sederhana yang sesuai untuk anak SD kelas " + kelas + ". Jangan mengarang nomor dokumen resmi.";
+        aiTanya(prompt).then(function(jawaban){
+          var bagian = {};
+          var namaBagian = null;
+          jawaban.split(/\n/).forEach(function(line){
+            var m = line.match(/^\[(TUJUAN|PEMAHAMAN|PEMANTOK|KEGIATAN|ASESMEN|LKPD)\]\s*$/);
+            if (m){ namaBagian = m[1]; bagian[namaBagian] = ""; return; }
+            if (namaBagian) bagian[namaBagian] += line + "\n";
+          });
+          $("aiM_Tujuan").value = (bagian.TUJUAN || "").trim();
+          $("aiM_Pemahaman").value = (bagian.PEMAHAMAN || "").trim();
+          $("aiM_Pemantik").value = (bagian.PEMANTOK || "").trim();
+          $("aiM_Kegiatan").value = (bagian.KEGIATAN || "").trim();
+          $("aiM_Asesmen").value = (bagian.ASESMEN || "").trim();
+          $("aiM_Lkpd").value = (bagian.LKPD || "").trim();
+          $("aiM_Hasil").hidden = false;
+          toast("Modul tersusun — periksa dan edit bila perlu.");
+        }).catch(function(){ $("aiM_Hasil").hidden = false; });
+      }
+      function aiDokumenModul(){
+        var id = aiIdentitas();
+        var kelas = $("aiM_Kelas").value;
+        var mapel = $("aiM_Mapel").value;
+        var semester = $("aiM_Semester").value;
+        var topik = $("aiM_Topik").value.trim();
+        var pertemuan = $("aiM_Pertemuan").value || "2";
+        var model = $("aiM_Model").value;
+        var fase = aiFaseDariKelas(kelas);
+        var p5 = [];
+        document.querySelectorAll(".aiM_P5:checked").forEach(function(c){ p5.push(c.value); });
+        var h = '<div class="ai-doc">' + aiKop();
+        h += '<h3 class="judul">MODUL AJAR</h3><div class="nomor">Kurikulum Merdeka &middot; Tahun Ajaran ' + esc(id.tahun) + '</div>';
+        h += '<table class="isi"><tr><td><b>Penyusun</b></td><td>' + esc(id.nama) + '<br>NIP ' + esc(id.nip || "-") + '</td></tr>'
+          + '<tr><td><b>Satuan Pendidikan</b></td><td>SD Negeri Domas 2</td></tr>'
+          + '<tr><td><b>Kelas / Fase</b></td><td>' + esc(kelas) + ' / Fase ' + esc(fase) + '</td></tr>'
+          + '<tr><td><b>Mata Pelajaran</b></td><td>' + esc(mapel) + '</td></tr>'
+          + '<tr><td><b>Semester</b></td><td>' + esc(semester) + '</td></tr>'
+          + '<tr><td><b>Topik</b></td><td>' + esc(topik) + '</td></tr>'
+          + '<tr><td><b>Alokasi Waktu</b></td><td>' + esc(pertemuan) + ' pertemuan (&plusmn; ' + (Number(pertemuan) * 2) + ' JP)</td></tr>'
+          + '<tr><td><b>Model Pembelajaran</b></td><td>' + esc(model) + '</td></tr></table>';
+        h += '<h4>A. INFORMASI UMUM</h4><p><b>Kompetensi Awal:</b> ' + esc($("aiM_Kompetensi").value) + '</p>';
+        h += '<p><b>Profil Pelajar Pancasila:</b> ' + esc(p5.join("; ") || "-") + '</p>';
+        h += '<p><b>Sarana dan Prasarana:</b> Buku teks ' + esc(mapel) + ', LKPD, media/gambar terkait topik, papan tulis, alat peraga sederhana.</p>';
+        h += '<p><b>Target Peserta Didik:</b> Peserta didik reguler.</p>';
+        h += '<h4>B. KOMPONEN INTI</h4><p><b>Tujuan Pembelajaran:</b></p>' + aiListKeParagraf($("aiM_Tujuan").value);
+        h += '<p><b>Pemahaman Bermakna:</b></p>' + aiParagraf($("aiM_Pemahaman").value);
+        h += '<p><b>Pertanyaan Pemantik:</b></p>' + aiListKeParagraf($("aiM_Pemantik").value);
+        h += '<p><b>Kegiatan Pembelajaran:</b></p>' + aiParagraf($("aiM_Kegiatan").value);
+        h += '<p><b>Asesmen:</b></p>' + aiParagraf($("aiM_Asesmen").value);
+        h += '<p><b>Pengayaan dan Remedial:</b> Peserta didik yang sudah tuntas diberi tugas pengayaan (soal tantangan / proyek kecil); yang belum tuntas mendapat remedial berupa pendampingan dan latihan tambahan dengan media konkret.</p>';
+        h += '<h4>C. LAMPIRAN</h4><p><b>Lembar Kerja Peserta Didik (LKPD):</b></p>' + aiParagraf($("aiM_Lkpd").value);
+        h += '<p><b>Bahan Bacaan Guru:</b> Buku Guru dan Buku Siswa ' + esc(mapel) + ' kelas ' + esc(kelas) + ' Kurikulum Merdeka.</p>';
+        h += '<p><b>Glosarium:</b> Istilah penting pada topik ini dijelaskan guru saat pembelajaran.</p>';
+        h += '<p><b>Daftar Pustaka:</b> Kemendikbudristek, Buku Panduan Guru ' + esc(mapel) + ' SD Kelas ' + esc(kelas) + '.</p>';
+        h += aiTtd(id.nama, id.nip);
+        h += '</div>';
+        return h;
+      }
+      $("btnSusunModul").addEventListener("click", aiSusunModul);
+      $("btnModulDokumen").addEventListener("click", function(){
+        $("aiPrint").innerHTML = aiDokumenModul();
+        aiCetak();
+      });
+      $("btnModulUnduh").addEventListener("click", function(){
+        aiUnduhDoc("Modul-Ajar-" + $("aiM_Mapel").value.replace(/\s+/g, "-") + "-Kelas-" + $("aiM_Kelas").value, "Modul Ajar", aiDokumenModul());
+      });
+      /* ----- CP TP ATP ----- */
+      $("btnUraiTP").addEventListener("click", function(){
+        var mapel = $("aiA_Mapel").value;
+        var fase = $("aiA_Fase").value;
+        var jumlah = $("aiA_Jumlah").value || "6";
+        var cp = $("aiA_CP").value.trim();
+        if (!cp){ $("aiStatus").textContent = "Tempel dulu teks CP resmi pada kolom di atas."; return; }
+        var prompt = "Kamu adalah guru SD ahli Kurikulum Merdeka Indonesia. Dari Capaian Pembelajaran berikut untuk mata pelajaran " + mapel + " Fase " + fase + " (SD), uraikan menjadi tepat " + jumlah + " Tujuan Pembelajaran (TP). "
+          + "Setiap TP diawali 'Peserta didik mampu ...', menggunakan kata kerja operasional yang terukur, dan tetap setia pada CP (jangan menambah materi di luar CP). "
+          + "Jawab HANYA dengan daftar bernomor, satu TP per baris, tanpa penjelasan lain.\n\nCP:\n" + cp;
+        aiTanya(prompt).then(function(jawaban){
+          var baris = jawaban.split(/\n/).map(function(l){ return l.trim(); }).filter(Boolean)
+            .map(function(l){ return l.replace(/^\d+[\.\)]\s*/, ""); });
+          $("aiA_TP").value = baris.join("\n");
+          $("aiA_Hasil").hidden = false;
+          toast("TP selesai diuraikan — periksa dan edit bila perlu.");
+        }).catch(function(){});
+      });
+      $("btnSusunATP").addEventListener("click", function(){
+        var id = aiIdentitas();
+        var mapel = $("aiA_Mapel").value;
+        var fase = $("aiA_Fase").value;
+        var tps = $("aiA_TP").value.split(/\n+/).map(function(l){ return l.trim().replace(/^\d+[\.\)]\s*/, ""); }).filter(Boolean);
+        if (!tps.length){ $("aiStatus").textContent = "Belum ada TP — uraikan dulu atau isi manual."; return; }
+        var h = '<div class="ai-doc">' + aiKop();
+        h += '<h3 class="judul">ALUR TUJUAN PEMBELAJARAN (ATP)</h3><div class="nomor">' + esc(mapel) + ' &middot; Fase ' + esc(fase) + ' &middot; Tahun Ajaran ' + esc(id.tahun) + '</div>';
+        h += '<p><b>Disusun oleh:</b> ' + esc(id.nama) + ' &middot; <b>Satuan Pendidikan:</b> SD Negeri Domas 2</p>';
+        h += '<table class="isi"><tr><td class="no"><b>No</b></td><td><b>Tujuan Pembelajaran</b></td><td><b>Urutan / Semester</b></td></tr>';
+        tps.forEach(function(tp, i){
+          var sem = (i < Math.ceil(tps.length / 2)) ? "Semester 1" : "Semester 2";
+          h += '<tr><td class="no">' + (i + 1) + '</td><td>' + esc(tp) + '</td><td>' + sem + '</td></tr>';
+        });
+        h += '</table><p>Catatan: urutan di atas mengikuti alur dari yang konkret ke yang abstrak dan dari yang sederhana ke yang kompleks. Sesuaikan dengan kalender pendidikan sekolah.</p>';
+        h += aiTtd(id.nama, id.nip);
+        h += '</div>';
+        $("aiPrint").innerHTML = h;
+        aiCetak();
+      });
+      $("btnATPUnduh").addEventListener("click", function(){
+        var id = aiIdentitas();
+        var mapel = $("aiA_Mapel").value;
+        var fase = $("aiA_Fase").value;
+        var tps = $("aiA_TP").value.split(/\n+/).map(function(l){ return l.trim().replace(/^\d+[\.\)]\s*/, ""); }).filter(Boolean);
+        var h = '<h2>ALUR TUJUAN PEMBELAJARAN (ATP)</h2><p>' + mapel + ' &middot; Fase ' + fase + ' &middot; SD Negeri Domas 2 &middot; Tahun Ajaran ' + id.tahun + '</p><ol>' + tps.map(function(tp){ return '<li>' + tp.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</li>'; }).join("") + '</ol><p>Disusun oleh: ' + id.nama + '</p>';
+        aiUnduhDoc("ATP-" + mapel.replace(/\s+/g, "-") + "-Fase-" + fase, "ATP", h);
+      });
+      /* ----- BAHAN AJAR ----- */
+      $("btnBuatBahan").addEventListener("click", function(){
+        var mapel = $("aiB_Mapel").value;
+        var kelas = $("aiB_Kelas").value;
+        var jenis = $("aiB_Jenis").value;
+        var topik = $("aiB_Topik").value.trim();
+        if (!topik){ $("aiStatus").textContent = "Isi dulu Topik bahan ajarnya."; return; }
+        var prompt = "Kamu adalah guru SD ahli Kurikulum Merdeka Indonesia. Buatkan bahan ajar " + jenis + " untuk " + mapel + " kelas " + kelas + " dengan topik \"" + topik + "\". "
+          + "Struktur: 1) Judul, 2) Tujuan (1 kalimat), 3) Materi (penjelasan ringkas dengan bahasa sederhana untuk anak SD, beri 2-3 contoh dari kehidupan sehari-hari), "
+          + "4) Latihan (5 soal: 3 pilihan ganda dan 2 isian singkat), 5) Kunci Jawaban. Jawab dengan teks biasa yang rapi. Jangan mengarang nomor dokumen resmi.";
+        aiTanya(prompt).then(function(jawaban){
+          $("aiB_Isi").value = jawaban.trim();
+          $("aiB_Hasil").hidden = false;
+          toast("Bahan ajar selesai — periksa dan edit bila perlu.");
+        }).catch(function(){ $("aiB_Hasil").hidden = false; });
+      });
+      $("btnBahanDokumen").addEventListener("click", function(){
+        var id = aiIdentitas();
+        var h = '<div class="ai-doc">' + aiKop();
+        h += '<h3 class="judul">BAHAN AJAR</h3><div class="nomor">' + esc($("aiB_Mapel").value) + ' &middot; Kelas ' + esc($("aiB_Kelas").value) + ' &middot; ' + esc($("aiB_Topik").value) + '</div>';
+        h += '<p><b>Disusun oleh:</b> ' + esc(id.nama) + ' &middot; <b>Satuan Pendidikan:</b> SD Negeri Domas 2</p>';
+        h += aiParagraf($("aiB_Isi").value);
+        h += aiTtd(id.nama, id.nip);
+        h += '</div>';
+        $("aiPrint").innerHTML = h;
+        aiCetak();
+      });
+      $("btnBahanUnduh").addEventListener("click", function(){
+        var id = aiIdentitas();
+        var h = '<h2>BAHAN AJAR</h2><p>' + $("aiB_Mapel").value + ' &middot; Kelas ' + $("aiB_Kelas").value + ' &middot; ' + $("aiB_Topik").value + ' &middot; SD Negeri Domas 2</p>' + aiParagraf($("aiB_Isi").value);
+        aiUnduhDoc("Bahan-Ajar-" + $("aiB_Topik").value.replace(/\s+/g, "-").slice(0, 40), "Bahan Ajar", h);
+      });
+      /* ----- JURNAL ----- */
+      $("btnJurnalAI").addEventListener("click", function(){
+        var ref = $("aiJ_Refleksi").value.trim();
+        if (!ref){ $("aiStatus").textContent = "Tulis dulu refleksi singkat, lalu tekan tombol ini untuk merapikannya."; return; }
+        var prompt = "Rapikan teks refleksi guru SD berikut menjadi 3-4 kalimat yang runtut dan profesional (bahasa Indonesia baku), tanpa mengubah maknanya dan tanpa menambah fakta baru:\n\n" + ref;
+        aiTanya(prompt).then(function(jawaban){
+          $("aiJ_Refleksi").value = jawaban.trim();
+          toast("Refleksi sudah dirapikan — periksa dulu sebelum dipakai.");
+        }).catch(function(){});
+      });
+      function aiDokumenJurnal(){
+        var id = aiIdentitas();
+        var h = '<div class="ai-doc">' + aiKop();
+        h += '<h3 class="judul">JURNAL MENGAJAR HARIAN</h3><div class="nomor">Tahun Ajaran ' + esc(id.tahun) + '</div>';
+        h += '<table class="isi">'
+          + '<tr><td><b>Nama Guru</b></td><td>' + esc(id.nama) + '</td></tr>'
+          + '<tr><td><b>NIP</b></td><td>' + esc(id.nip || "-") + '</td></tr>'
+          + '<tr><td><b>Kelas</b></td><td>' + esc($("aiJ_Kelas").value) + '</td></tr>'
+          + '<tr><td><b>Mata Pelajaran</b></td><td>' + esc($("aiJ_Mapel").value) + '</td></tr>'
+          + '<tr><td><b>Hari / Tanggal</b></td><td>' + esc($("aiJ_Tanggal").value ? sppdHariIndo($("aiJ_Tanggal").value) + ", " + sppdTglIndo($("aiJ_Tanggal").value) : "-") + '</td></tr>'
+          + '<tr><td><b>Jam / Waktu</b></td><td>' + esc($("aiJ_Jam").value || "-") + '</td></tr>'
+          + '<tr><td><b>Materi / Tujuan Pembelajaran</b></td><td>' + esc($("aiJ_Materi").value || "-") + '</td></tr>'
+          + '<tr><td><b>Kegiatan Pembelajaran</b></td><td>' + esc($("aiJ_Kegiatan").value || "-") + '</td></tr>'
+          + '<tr><td><b>Kehadiran</b></td><td>Hadir: ' + esc($("aiJ_Hadir").value || "-") + ' siswa' + ($("aiJ_TidakHadir").value.trim() ? '<br>Tidak hadir: ' + esc($("aiJ_TidakHadir").value.trim()) : "") + '</td></tr>'
+          + '<tr><td><b>Refleksi &amp; Tindak Lanjut</b></td><td>' + esc($("aiJ_Refleksi").value || "-") + '</td></tr></table>';
+        h += aiTtd(id.nama, id.nip);
+        h += '</div>';
+        return h;
+      }
+      $("btnJurnalDokumen").addEventListener("click", function(){
+        $("aiPrint").innerHTML = aiDokumenJurnal();
+        aiCetak();
+      });
+      $("btnJurnalUnduh").addEventListener("click", function(){
+        aiUnduhDoc("Jurnal-Mengajar-" + ($("aiJ_Tanggal").value || "tanpa-tanggal"), "Jurnal Mengajar", aiDokumenJurnal());
+      });
+      /* ----- PROSEM ----- */
+      $("btnSusunProsem").addEventListener("click", function(){
+        var mapel = $("aiP_Mapel").value;
+        var kelas = $("aiP_Kelas").value;
+        var semester = $("aiP_Semester").value;
+        var topik = $("aiP_Topik").value.trim();
+        if (!topik){ $("aiStatus").textContent = "Isi dulu daftar materi semester ini."; return; }
+        var prompt = "Kamu adalah guru SD ahli Kurikulum Merdeka Indonesia. Susun Program Semester untuk " + mapel + " kelas " + kelas + ", " + semester + ". "
+          + "Bagikan materi berikut ke dalam 18 minggu efektif (1-2 JP per minggu, 1 JP = 35 menit). Jawab HANYA dengan daftar, satu minggu per baris, format persis: 'Minggu N | Materi | N JP'. "
+          + "Sertakan juga 1 minggu untuk Penilaian Tengah Semester (PTS) di tengah dan 1 minggu untuk Penilaian Akhir Semester (PAS) di akhir. Jangan mengarang nomor dokumen resmi.\n\nMateri:\n" + topik;
+        aiTanya(prompt).then(function(jawaban){
+          var baris = jawaban.split(/\n/).map(function(l){ return l.trim(); }).filter(Boolean);
+          $("aiP_Tabel").value = baris.join("\n");
+          $("aiP_Hasil").hidden = false;
+          toast("Prosem selesai disusun — periksa dan edit bila perlu.");
+        }).catch(function(){ $("aiP_Hasil").hidden = false; });
+      });
+      function aiDokumenProsem(){
+        var id = aiIdentitas();
+        var mapel = $("aiP_Mapel").value;
+        var kelas = $("aiP_Kelas").value;
+        var semester = $("aiP_Semester").value;
+        var baris = $("aiP_Tabel").value.split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean);
+        var h = '<div class="ai-doc">' + aiKop();
+        h += '<h3 class="judul">PROGRAM SEMESTER (PROSEM)</h3><div class="nomor">' + esc(mapel) + ' &middot; Kelas ' + esc(kelas) + ' &middot; Semester ' + esc(semester) + ' &middot; Tahun Ajaran ' + esc(id.tahun) + '</div>';
+        h += '<p><b>Disusun oleh:</b> ' + esc(id.nama) + ' &middot; <b>Satuan Pendidikan:</b> SD Negeri Domas 2</p>';
+        h += '<table class="isi"><tr><td class="no"><b>Minggu</b></td><td><b>Materi / Kegiatan</b></td><td><b>JP</b></td></tr>';
+        baris.forEach(function(l){
+          var p = l.split(/\s*\|\s*/);
+          h += '<tr><td class="no">' + esc((p[0] || "").replace(/^Minggu\s*/i, "")) + '</td><td>' + esc(p[1] || l) + '</td><td>' + esc(p[2] || "-") + '</td></tr>';
+        });
+        h += '</table>';
+        h += aiTtd(id.nama, id.nip);
+        h += '</div>';
+        return h;
+      }
+      $("btnProsemDokumen").addEventListener("click", function(){
+        $("aiPrint").innerHTML = aiDokumenProsem();
+        aiCetak();
+      });
+      $("btnProsemUnduh").addEventListener("click", function(){
+        aiUnduhDoc("Prosem-" + $("aiP_Mapel").value.replace(/\s+/g, "-") + "-Kelas-" + $("aiP_Kelas").value, "Program Semester", aiDokumenProsem());
+      });
+      $("tabAi").addEventListener("click", function(){
+        var rec = findOwnRecord();
+        if (rec && !$("aiM_Topik").value){
+          var k = myKelas();
+          if (k > 0) $("aiM_Kelas").value = String(k);
+        }
+      });
 
       /* ---------- ABSENSI ---------- */
       var absensiRows = [];
