@@ -1403,7 +1403,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
          hanya kelasnya), sehingga 138 siswa Kelas 2-6 terhapus dari
          server. Jangan ubah flag ini sebelum backend v26 + restore 157
          siswa selesai dan terverifikasi. */
-      var SISWA_MAINTENANCE = true;
+      var SISWA_MAINTENANCE = false; /* v26 aktif: simpan siswa per kelas aman — kunci darurat 2 Des dicabut */
       var currentUser = null;
       var DATA = { siswa: [], guru: [], tendik: [] };
       var uploadHistory = [];
@@ -3175,6 +3175,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         body.set("action", "datasekolah_save");
         body.set("session", session);
         body.set("jenis", "siswa");
+        body.set("kelas", String(kelasNum)); /* v26: backend hanya mengganti kelas ini */
         body.set("rows", JSON.stringify(kelasRows));
         return fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
           .catch(function(){ /* respons no-cors tidak bisa dibaca; verifikasi lewat muat ulang data */ })
