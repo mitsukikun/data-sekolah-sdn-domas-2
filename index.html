@@ -699,13 +699,6 @@
         width:100%; padding:10px 12px; border-radius:10px; min-height:44px;
         border:1px solid var(--line); background:var(--surface); color:var(--ink);
       }
-      .tools-kelola-row{ margin:0 0 14px; }
-      .tools-kelola-row:last-child{ margin-bottom:0; }
-      .tools-kelola-row h4{ margin:0 0 8px; font-size:.95rem; }
-      .tools-kelola-row select{
-        flex:1; min-width:160px; padding:10px 12px; border-radius:10px; min-height:44px;
-        border:1px solid var(--line); background:var(--surface); color:var(--ink);
-      }
       .edit-field textarea{
         width:100%; padding:10px 12px; border-radius:10px; min-height:64px;
         border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; resize:vertical;
@@ -925,7 +918,6 @@
         <button class="tab-btn" id="tabERapor" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>e-Rapor&nbsp;<span aria-hidden="true">↗</span></button>
         <div class="drawer-sec" id="secLainnya">Lainnya</div>
         <button class="tab-btn" data-page="upload" id="tabUpload" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Upload Data</button>
-        <button class="tab-btn" data-page="tools" id="tabTools" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Tools</button>
         <div class="drawer-foot">
           <div class="drawer-user">
             <b id="drawerUserName">&mdash;</b>
@@ -945,6 +937,7 @@
           <div class="panel" id="panelIdentitas">
             <h3>Identitas Sekolah</h3>
             <ul class="info-list">
+              <li><span class="k">Foto Sekolah</span><span><img id="idvFoto" alt="Foto sekolah" style="max-width:220px; max-height:120px; border-radius:8px; object-fit:cover" src="assets/logo-sdn-domas-2.jpg" /></span></li>
               <li><span class="k">Nama Sekolah</span><span id="idvNama">SD Negeri Domas 2</span></li>
               <li><span class="k">NPSN / NSS</span><span id="idvNpsn">20606102 / 101280422005</span></li>
               <li><span class="k">Alamat</span><span id="idvAlamat">Pasar Ikan Domas, Desa Domas, Kec. Pontang, Kab. Serang, Banten 42192</span></li>
@@ -980,6 +973,15 @@
           <p class="page-sub">Data identitas sekolah yang tampil di Dashboard dan dipakai di laporan. Hanya admin &amp; kepala sekolah yang bisa mengubahnya; perubahan tersimpan di server dan berlaku untuk semua akun.</p>
           <div class="panel">
             <h3>Data Sekolah</h3>
+            <div class="edit-field"><label>Foto Sekolah</label>
+              <img id="idfFoto" alt="Foto sekolah" style="max-width:100%; max-height:220px; border-radius:10px; display:block; margin:6px 0" src="assets/logo-sdn-domas-2.jpg" />
+              <div class="toolbar" style="margin:0">
+                <button class="btn gold" id="btnUploadFotoSekolah" type="button">📷 Upload Foto Sekolah</button>
+                <button class="btn ghost" id="btnHapusFotoSekolah" type="button">Hapus Foto</button>
+              </div>
+              <p class="page-sub" id="fotoSekolahStatus" style="margin:6px 0 0">Foto tampil di Dashboard dan menu ini. Hapus untuk kembali ke logo sekolah.</p>
+              <input type="file" id="inputFotoSekolah" accept="image/*" hidden />
+            </div>
             <div class="edit-field"><label for="idf-nama">Nama Sekolah</label><input id="idf-nama" type="text" /></div>
             <div class="edit-field"><label for="idf-npsn">NPSN</label><input id="idf-npsn" type="text" inputmode="numeric" /></div>
             <div class="edit-field"><label for="idf-nss">NSS</label><input id="idf-nss" type="text" inputmode="numeric" /></div>
@@ -994,72 +996,6 @@
         </section>
 
         <!-- TOOLS (ADMIN/OPS) -->
-        <section class="page" id="page-tools">
-          <h2>Tools</h2>
-          <p class="page-sub">Perkakas admin/operator — semua akses pengelolaan website dalam satu tempat.</p>
-          <div class="panel">
-            <h3>Pintasan Admin</h3>
-            <div style="display:flex; gap:10px; flex-wrap:wrap">
-              <button class="btn" type="button" data-goto="upload">Upload Data</button>
-              <button class="btn" type="button" data-goto="qr-absensi">QR Absensi</button>
-              <button class="btn" type="button" data-goto="daftar1">Daftar 1</button>
-              <button class="btn" type="button" data-goto="laporan-dinas">Laporan Dinas</button>
-              <button class="btn" type="button" data-goto="identitas">Identitas Sekolah</button>
-              <button class="btn" type="button" data-goto="guru">Data Guru</button>
-              <button class="btn" type="button" data-goto="tendik">Data Tendik</button>
-              <button class="btn" type="button" id="btnToolsERapor">e-Rapor ↗</button>
-            </div>
-          </div>
-          <div class="panel">
-            <h3>Kelola Data</h3>
-            <p class="page-sub" style="margin:0 0 12px">Tambah, ubah, dan hapus data langsung dari sini. Semua perubahan tersimpan ke server &amp; terverifikasi.</p>
-            <div class="tools-kelola-row">
-              <h4>Data Siswa</h4>
-              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
-                <button class="btn gold" id="btnToolsTambahSiswa" type="button">+ Tambah Siswa</button>
-                <select id="toolsSiswaSelect" aria-label="Pilih siswa untuk diedit atau dihapus"></select>
-                <button class="btn" id="btnToolsEditSiswa" type="button">Edit</button>
-                <button class="btn danger" id="btnToolsHapusSiswa" type="button">Hapus</button>
-              </div>
-            </div>
-            <div class="tools-kelola-row">
-              <h4>Data Guru</h4>
-              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
-                <button class="btn gold" id="btnToolsTambahGuru" type="button">+ Tambah Guru</button>
-                <select id="toolsGuruSelect" aria-label="Pilih guru untuk diedit atau dihapus"></select>
-                <button class="btn" id="btnToolsEditGuru" type="button">Edit</button>
-                <button class="btn danger" id="btnToolsHapusGuru" type="button">Hapus</button>
-              </div>
-            </div>
-            <div class="tools-kelola-row">
-              <h4>Data Tendik</h4>
-              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
-                <button class="btn gold" id="btnToolsTambahTendik" type="button">+ Tambah Tendik</button>
-                <select id="toolsTendikSelect" aria-label="Pilih tendik untuk diedit atau dihapus"></select>
-                <button class="btn" id="btnToolsEditTendik" type="button">Edit</button>
-                <button class="btn danger" id="btnToolsHapusTendik" type="button">Hapus</button>
-              </div>
-            </div>
-          </div>
-          <div class="panel">
-            <h3>Cadangan Data</h3>
-            <p class="page-sub" style="margin:0 0 12px">Unduh seluruh data website (siswa, guru, tendik, identitas sekolah) sebagai satu file JSON untuk cadangan.</p>
-            <button class="btn gold" id="btnToolsBackup" type="button">Unduh Backup JSON</button>
-            <p class="page-sub" id="toolsBackupStatus" style="margin:10px 0 0"></p>
-          </div>
-          <div class="panel">
-            <h3>Sesi &amp; Server</h3>
-            <ul class="info-list">
-              <li><span class="k">Masuk sebagai</span><span id="toolsUser">—</span></li>
-              <li><span class="k">Peran</span><span id="toolsRole">—</span></li>
-              <li><span class="k">Sekolah</span><span id="toolsSekolah">—</span></li>
-            </ul>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px">
-              <button class="btn" type="button" id="btnToolsSheet">Buka Spreadsheet Backend</button>
-            </div>
-          </div>
-        </section>
-
         <!-- SISWA -->
         <section class="page" id="page-siswa">
           <h2>Data Siswa</h2>
@@ -1195,7 +1131,7 @@
             <h3>Daftar 1 — 2026</h3>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Bulan</th><th>Excel</th><th>PDF</th><th>Status</th></tr></thead>
+                <thead><tr><th>Bulan</th><th>Excel</th><th>PDF</th><th>Link Drive</th><th>Status Upload</th></tr></thead>
                 <tbody id="tblLaporanD1"></tbody>
               </table>
             </div>
@@ -1731,6 +1667,52 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           rd.readAsDataURL(file);
         });
       }
+      /* Foto sekolah: diperkecil TANPA potong (rasio asli dipertahankan),
+         lebar maks 640px, JPEG, ≤45.000 karakter supaya muat satu sel Sheet. */
+      function kecilkanFotoSekolah(file){
+        return new Promise(function(resolve, reject){
+          var img = new Image();
+          var rd = new FileReader();
+          rd.onerror = function(){ reject(new Error("File tidak bisa dibaca.")); };
+          rd.onload = function(){ img.src = rd.result; };
+          img.onerror = function(){ reject(new Error("File bukan gambar.")); };
+          img.onload = function(){
+            var lebar = [640, 480, 360, 256];
+            for (var li = 0; li < lebar.length; li++) {
+              var s = lebar[li];
+              var skala = Math.min(1, s / img.naturalWidth);
+              var w = Math.max(1, Math.round(img.naturalWidth * skala));
+              var h = Math.max(1, Math.round(img.naturalHeight * skala));
+              var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+              cv.getContext("2d").drawImage(img, 0, 0, w, h);
+              var url = cv.toDataURL("image/jpeg", 0.82);
+              if (url.length <= 45000) { resolve(url); return; }
+            }
+            reject(new Error("Foto terlalu besar setelah diperkecil."));
+          };
+          rd.readAsDataURL(file);
+        });
+      }
+      var FOTO_SEKOLAH_BARU = null; /* null = tidak berubah; "" = hapus; dataUrl = baru */
+      $("btnUploadFotoSekolah").addEventListener("click", function(){ $("inputFotoSekolah").click(); });
+      $("inputFotoSekolah").addEventListener("change", function(){
+        var file = $("inputFotoSekolah").files && $("inputFotoSekolah").files[0];
+        $("inputFotoSekolah").value = "";
+        if (!file) return;
+        $("fotoSekolahStatus").textContent = "Memperkecil foto…";
+        kecilkanFotoSekolah(file).then(function(url){
+          FOTO_SEKOLAH_BARU = url;
+          $("idfFoto").src = url;
+          $("fotoSekolahStatus").textContent = "Foto baru dipilih — tekan \"Simpan Identitas Sekolah\" untuk menyimpan ke server.";
+        }).catch(function(e){
+          $("fotoSekolahStatus").textContent = "⚠️ " + e.message;
+        });
+      });
+      $("btnHapusFotoSekolah").addEventListener("click", function(){
+        FOTO_SEKOLAH_BARU = "";
+        $("idfFoto").src = "assets/logo-sdn-domas-2.jpg";
+        $("fotoSekolahStatus").textContent = "Foto akan dihapus (kembali ke logo) — tekan \"Simpan Identitas Sekolah\" untuk menyimpan.";
+      });
       function uploadFoto(dataUrl){
         var body = new URLSearchParams();
         body.set("action", "upload_foto");
@@ -1869,12 +1851,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         nama: "SD Negeri Domas 2", npsn: "20606102", nss: "101280422005",
         alamat: "Pasar Ikan Domas, Desa Domas, Kec. Pontang, Kab. Serang, Banten 42192",
         telepon: "081511770083", email: "sdnegeridomas2@gmail.com",
-        kepsek: "Bahtiar Rifa'i, S.Pd.", tahun: "2026/2027"
+        kepsek: "Bahtiar Rifa'i, S.Pd.", tahun: "2026/2027", foto: ""
       };
       var IDENTITAS = {};
       Object.keys(IDENTITAS_DEFAULT).forEach(function(k){ IDENTITAS[k] = IDENTITAS_DEFAULT[k]; });
       function renderIdentitas(){
         var v = IDENTITAS;
+        var fotoSrc = v.foto || "assets/logo-sdn-domas-2.jpg";
+        var pf = $("idfFoto"); if (pf) pf.src = fotoSrc;
+        var df = $("idvFoto"); if (df) df.src = fotoSrc;
         $("idvNama").textContent = v.nama || "—";
         $("idvNpsn").textContent = (v.npsn || "—") + " / " + (v.nss || "—");
         $("idvAlamat").textContent = v.alamat || "—";
@@ -1901,6 +1886,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         ["nama", "npsn", "nss", "alamat", "telepon", "email", "kepsek", "tahun"].forEach(function(k){
           data[k] = ($("idf-" + k).value || "").trim();
         });
+        if (FOTO_SEKOLAH_BARU !== null) data.foto = FOTO_SEKOLAH_BARU;
         if (!data.nama) { $("identitasStatus").textContent = "⚠️ Nama sekolah tidak boleh kosong."; return; }
         var btn = $("btnSimpanIdentitas"); btn.disabled = true;
         $("identitasStatus").innerHTML = '<span class="spinner" style="border-color:rgba(2,132,199,.3);border-top-color:var(--brand)"></span> Menyimpan ke server…';
@@ -1916,10 +1902,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             var cocok = ["nama", "npsn", "nss", "alamat", "telepon", "email", "kepsek", "tahun"].every(function(k){
               return String(check.identitas[k] || "") === data[k];
             });
-            if (!cocok) throw new Error("Simpan belum terverifikasi di server (data yang terbaca belum cocok).");
+            var fotoOk = true, fotoBelumDidukung = false;
+            if (data.foto !== undefined) {
+              if (check.identitas.foto == null) fotoBelumDidukung = true;
+              else fotoOk = String(check.identitas.foto || "") === data.foto;
+            }
+            if (!cocok || !fotoOk) throw new Error("Simpan belum terverifikasi di server (data yang terbaca belum cocok).");
             Object.keys(data).forEach(function(k){ IDENTITAS[k] = data[k]; });
+            FOTO_SEKOLAH_BARU = null;
             renderIdentitas(); renderDashboard();
-            $("identitasStatus").textContent = "✅ Identitas sekolah tersimpan & terverifikasi di server.";
+            $("identitasStatus").textContent = fotoBelumDidukung
+              ? "✅ Data teks tersimpan & terverifikasi. ⚠️ Foto belum tersimpan — server belum diperbarui (tunggu backend v26)."
+              : "✅ Identitas sekolah tersimpan & terverifikasi di server.";
             toast("✅ Identitas sekolah tersimpan.");
           })
           .catch(function(e){
@@ -1930,81 +1924,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       });
 
       /* ---------- TOOLS (menu admin/ops) ---------- */
-      function renderTools(){
-        if (!$("toolsUser") || !currentUser) return;
-        $("toolsUser").textContent = titleCase(currentUser.nama || currentUser.username || "—");
-        $("toolsRole").textContent = roleLabel(currentUser);
-        $("toolsSekolah").textContent = IDENTITAS.nama + " (NPSN " + IDENTITAS.npsn + ")";
-        /* Kelola Data: isi pilihan nama untuk Edit/Hapus. */
-        var sSel = $("toolsSiswaSelect");
-        if (sSel) {
-          var sHtml = "";
-          for (var k = 1; k <= 6; k++) {
-            var kelasRows = DATA.siswa.map(function(r, i){ return { r: r, i: i }; })
-              .filter(function(o){ return Number(o.r.kelas) === k; });
-            if (!kelasRows.length) continue;
-            sHtml += '<optgroup label="Kelas ' + k + '">';
-            kelasRows.forEach(function(o){
-              sHtml += '<option value="' + o.i + '">' + esc(o.r.nama) + (o.r.nisn ? " · " + padNum(o.r.nisn, 10) : "") + "</option>";
-            });
-            sHtml += "</optgroup>";
-          }
-          sSel.innerHTML = sHtml;
-        }
-        var gSel = $("toolsGuruSelect");
-        if (gSel) gSel.innerHTML = DATA.guru.map(function(p, i){
-          return '<option value="' + i + '">' + esc(p.nama || "—") + "</option>";
-        }).join("");
-        var tSel = $("toolsTendikSelect");
-        if (tSel) tSel.innerHTML = DATA.tendik.map(function(p, i){
-          return '<option value="' + i + '">' + esc(p.nama || "—") + "</option>";
-        }).join("");
-      }
-      document.querySelectorAll("#page-tools [data-goto]").forEach(function(b){
-        b.addEventListener("click", function(){ goPage(b.getAttribute("data-goto")); window.scrollTo(0, 0); });
-      });
-      $("btnToolsERapor").addEventListener("click", function(){ window.open("https://mitsukikun.github.io/e-rapor-sd-2026-2027/", "_blank", "noopener"); });
-      $("btnToolsSheet").addEventListener("click", function(){ window.open("https://docs.google.com/spreadsheets/d/1r2f6MUYadxssxRqhnCgnp3He8_7THVKxjSLhZPKK1e0/edit", "_blank", "noopener"); });
-      $("btnToolsBackup").addEventListener("click", function(){
-        var stamp = new Date().toISOString().slice(0, 10);
-        var data = { aplikasi: "Data Sekolah SDN Domas 2", tanggal: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB", identitas: IDENTITAS, siswa: DATA.siswa, guru: DATA.guru, tendik: DATA.tendik };
-        saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }), "backup-data-sekolah-" + stamp + ".json");
-        $("toolsBackupStatus").textContent = "✅ Backup diunduh: " + DATA.siswa.length + " siswa, " + DATA.guru.length + " guru, " + DATA.tendik.length + " tendik.";
-      });
-      /* ---------- KELOLA DATA (Tools: tambah / edit / hapus langsung) ---------- */
-      $("btnToolsTambahSiswa").addEventListener("click", openTambahSiswa);
-      $("btnToolsEditSiswa").addEventListener("click", function(){
-        var v = $("toolsSiswaSelect").value;
-        if (v === "" || v === null) { toast("Pilih dulu siswa yang mau diedit.", true); return; }
-        openSiswaEditor(Number(v));
-      });
-      $("btnToolsHapusSiswa").addEventListener("click", function(){
-        var v = $("toolsSiswaSelect").value;
-        if (v === "" || v === null) { toast("Pilih dulu siswa yang mau dihapus.", true); return; }
-        askDeleteSiswa(Number(v));
-      });
-      $("btnToolsTambahGuru").addEventListener("click", openTambahGuru);
-      $("btnToolsEditGuru").addEventListener("click", function(){
-        var v = $("toolsGuruSelect").value;
-        if (v === "" || v === null) { toast("Pilih dulu guru yang mau diedit.", true); return; }
-        openPersonEditorFor("guru", Number(v));
-      });
-      $("btnToolsHapusGuru").addEventListener("click", function(){
-        var v = $("toolsGuruSelect").value;
-        if (v === "" || v === null) { toast("Pilih dulu guru yang mau dihapus.", true); return; }
-        askDeletePerson("guru", Number(v));
-      });
-      $("btnToolsTambahTendik").addEventListener("click", openTambahTendik);
-      $("btnToolsEditTendik").addEventListener("click", function(){
-        var v = $("toolsTendikSelect").value;
-        if (v === "" || v === null) { toast("Pilih dulu tendik yang mau diedit.", true); return; }
-        openPersonEditorFor("tendik", Number(v));
-      });
-      $("btnToolsHapusTendik").addEventListener("click", function(){
-        var v = $("toolsTendikSelect").value;
-        if (v === "" || v === null) { toast("Pilih dulu tendik yang mau dihapus.", true); return; }
-        askDeletePerson("tendik", Number(v));
-      });
       $("btnTambahGuru").addEventListener("click", openTambahGuru);
       $("btnTambahTendik").addEventListener("click", openTambahTendik);
 
@@ -2015,9 +1934,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
          Guru mapel: data per kelas, satu kelas per tampilan
          (bisa berpindah kelas 1–6, tidak ada tampilan gabungan).
          Akun non-admin/non-kepsek tidak mendapat menu Data Guru, Data Tendik,
-         dan Upload. Admin/kepsek: tambah, edit, dan hapus data siswa, guru,
-         dan tendik lewat menu Tools (juga dari halaman datanya). Edit lain:
-         profil diri sendiri (guru) dan data siswa kelasnya. */
+         dan Upload. Admin/kepsek: tambah guru/tendik lewat tombol + di halaman
+         datanya; ubah & hapus guru/tendik tidak ada UI-nya sejak menu Tools
+         dihapus 2 Des 2026 atas perintah operator. Tambah/edit/hapus siswa
+         lewat halaman Data Siswa (simpan siswa dikunci sementara sampai
+         backend v26 + restore selesai). Edit lain: profil diri sendiri
+         (guru) dan data siswa kelasnya. */
       function isAdmin(){ return !!currentUser && (currentUser.role === "admin" || currentUser.role === "kepsek"); }
       function isKepsek(){ return !!currentUser && currentUser.role === "kepsek"; }
       function isTendik(){ return !!currentUser && currentUser.role === "tendik"; }
@@ -2080,7 +2002,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         /* Menu lengkap hanya untuk admin */
         $("tabUpload").hidden = !isAdmin();
         $("tabIdentitas").hidden = !isAdmin();
-        $("tabTools").hidden = !isAdmin();
         $("tabGuru").hidden = !isAdmin();
         $("tabTendik").hidden = !isAdmin();
         $("tabDaftar1").hidden = !isAdmin();
@@ -2108,7 +2029,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("btnProfil").hidden = !findOwnRecord();
         scene.style.display = "none";
         $("app").hidden = false;
-        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); renderLaporanDinas(); renderAbsensi(); renderTools();
+        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); muatLinkD1().then(function(){ renderLaporanDinas(); }); renderAbsensi();
         window.scrollTo(0, 0);
         toast("Selamat datang, " + titleCase(currentUser.nama || "") + " 👋");
       }
@@ -2668,6 +2589,83 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         { b: "November", s: 1, ket: "File sudah dibuat 30 Nov 2026, belum di-upload ke Drive." },
         { b: "Desember", s: 0, ket: "" }
       ];
+      /* Link Drive Daftar 1 (bisa diubah admin dari menu Laporan Dinas):
+         link tersimpan di server (aksi laporan_link / laporan_link_simpan,
+         backend v26) per bulan; bila ada, MENGGANTIKAN id bawaan di bawah. */
+      var LAPORAN_LINK = {};
+      function driveIdDariLink(s){
+        s = String(s || "").trim();
+        if (!s) return "";
+        var m = s.match(/\/d\/([A-Za-z0-9_-]+)/);
+        if (m) return m[1];
+        m = s.match(/[?&]id=([A-Za-z0-9_-]+)/);
+        if (m) return m[1];
+        if (/^[A-Za-z0-9_-]{15,}$/.test(s)) return s;
+        return null;
+      }
+      function linkCellHtml(r){
+        if (!isAdmin()) return "–";
+        return "<button class=\"btn ghost\" type=\"button\" data-ubah-link=\"" + r.b + "\">Ubah Link</button>";
+      }
+      function muatLinkD1(){
+        return api({ action: "laporan_link", session: session }).then(function(res){
+          LAPORAN_LINK = {};
+          (res && res.links || []).forEach(function(l){ LAPORAN_LINK[l.b] = { x: l.x || "", p: l.p || "" }; });
+          LAPORAN_D1_2026.forEach(function(r){
+            var o = LAPORAN_LINK[r.b];
+            if (o) { r.x = o.x; r.p = o.p; }
+          });
+        }).catch(function(){ /* backend lama: pakai link bawaan */ });
+      }
+      function simpanLinkD1(bulan, x, p){
+        var body = new URLSearchParams();
+        body.set("action", "laporan_link_simpan");
+        body.set("session", session);
+        body.set("bulan", bulan);
+        body.set("x", x);
+        body.set("p", p);
+        return fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+          .catch(function(){})
+          .then(function(){ return new Promise(function(r){ setTimeout(r, 3500); }); })
+          .then(function(){ return muatLinkD1(); })
+          .then(function(){
+            var got = LAPORAN_LINK[bulan] || {};
+            if ((got.x || "") !== x || (got.p || "") !== p) throw new Error("Link belum terverifikasi di server.");
+          });
+      }
+      function editLinkD1(bulan){
+        var r = null;
+        LAPORAN_D1_2026.forEach(function(x){ if (x.b === bulan) r = x; });
+        if (!r || !isAdmin()) return;
+        var cells = document.querySelectorAll('[data-linkcell="' + bulan + '"]');
+        var cell = null;
+        for (var i = 0; i < cells.length; i++) { if (cells[i].offsetParent !== null) { cell = cells[i]; break; } }
+        if (!cell) cell = cells[0];
+        if (!cell) return;
+        var urlX = r.x ? "https://drive.google.com/file/d/" + r.x + "/view" : "";
+        var urlP = r.p ? "https://drive.google.com/file/d/" + r.p + "/view" : "";
+        cell.innerHTML =
+          "<div style=\"display:flex; flex-direction:column; gap:6px; min-width:220px\">" +
+          "<input type=\"url\" data-linkx placeholder=\"Tempel link Excel (Drive)\" value=\"" + urlX + "\" />" +
+          "<input type=\"url\" data-linkp placeholder=\"Tempel link PDF (Drive)\" value=\"" + urlP + "\" />" +
+          "<div style=\"display:flex; gap:6px\"><button class=\"btn gold\" type=\"button\" data-simpan-link>Simpan</button>" +
+          "<button class=\"btn ghost\" type=\"button\" data-batal-link>Batal</button></div>" +
+          "<span class=\"page-sub\" data-linkstatus style=\"margin:0\"></span></div>";
+        cell.querySelector("[data-batal-link]").addEventListener("click", function(){ renderLaporanDinas(); });
+        cell.querySelector("[data-simpan-link]").addEventListener("click", function(){
+          var nx = driveIdDariLink(cell.querySelector("[data-linkx]").value);
+          var np = driveIdDariLink(cell.querySelector("[data-linkp]").value);
+          var stEl = cell.querySelector("[data-linkstatus]");
+          if (nx === null || np === null) { stEl.textContent = "⚠️ Link tidak dikenali — tempel link file Google Drive atau ID-nya."; return; }
+          stEl.textContent = "Menyimpan…";
+          simpanLinkD1(bulan, nx, np).then(function(){
+            toast("✅ Link Drive " + bulan + " 2026 tersimpan & terverifikasi di server.");
+            renderLaporanDinas();
+          }).catch(function(e){
+            stEl.textContent = "⚠️ " + (e && e.message ? e.message : "Gagal menyimpan link.");
+          });
+        });
+      }
       function renderLaporanDinas(){
         var penuh = 0, sebagian = 0;
         $("tblLaporanD1").innerHTML = LAPORAN_D1_2026.map(function(r){
@@ -2676,7 +2674,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           else if (r.x || r.p) { st = "◐ " + (r.p ? "PDF saja" : "Excel saja"); sebagian++; }
           else st = "✗ Belum";
           function lk(id, label){ return id ? "<a href=\"https://drive.google.com/file/d/" + id + "/view\" target=\"_blank\" rel=\"noopener\">" + label + "</a>" : "–"; }
-          return "<tr><td>" + r.b + " 2026</td><td>" + lk(r.x, "Excel") + "</td><td>" + lk(r.p, "PDF") + "</td><td>" + st + "</td></tr>";
+          return "<tr><td>" + r.b + " 2026</td><td>" + lk(r.x, "Excel") + "</td><td>" + lk(r.p, "PDF") + "</td><td data-linkcell=\"" + r.b + "\">" + linkCellHtml(r) + "</td><td>" + st + "</td></tr>";
         }).join("");
         var doneAb = 0;
         $("tblLaporanAbsensi").innerHTML = LAPORAN_ABSENSI_2026.map(function(r){
@@ -2691,12 +2689,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           else st = "✗ Belum";
           function lk(id, label){ return id ? "<a href=\"https://drive.google.com/file/d/" + id + "/view\" target=\"_blank\" rel=\"noopener\">" + label + "</a>" : ""; }
           var links = [lk(r.x, "Excel"), lk(r.p, "PDF")].filter(Boolean).join("");
-          return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">" + r.b + " 2026</span><span class=\"lc-status\">" + st + "</span></div>" + (links ? "<div class=\"lc-links\">" + links + "</div>" : "") + "</div>";
+          return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">" + r.b + " 2026</span><span class=\"lc-status\">" + st + "</span></div>" + (links ? "<div class=\"lc-links\">" + links + "</div>" : "") + "<div data-linkcell=\"" + r.b + "\">" + linkCellHtml(r) + "</div></div>";
         }).join("");
         $("laporanAbsensiCards").innerHTML = LAPORAN_ABSENSI_2026.map(function(r){
           return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">" + r.b + " 2026</span><span class=\"lc-status\">" + (r.s ? "✅ Sudah" : "✗ Belum") + "</span></div>" + (r.ket ? "<div class=\"lc-ket\">" + r.ket + "</div>" : "") + "</div>";
         }).join("");
         $("laporanRingkasan").textContent = "Daftar 1: " + penuh + " dari 12 bulan 2026 lengkap" + (sebagian ? " · " + sebagian + " bulan sebagian" : "") + " · Rekapitulasi Absensi: " + doneAb + " dari 12 bulan 2026 sudah ✅.";
+        document.querySelectorAll("[data-ubah-link]").forEach(function(b){
+          b.addEventListener("click", function(){ editLinkD1(b.getAttribute("data-ubah-link")); });
+        });
       }
 
       /* ---------- ABSENSI ---------- */
@@ -3316,7 +3317,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             DATA[ctx.jenis] = rows;
             if (ctx.jenis === "siswa") DATA.siswa.sort(function(a, b){ return (a.kelas - b.kelas) || String(a.nama).localeCompare(String(b.nama)); });
             closeEditor();
-            renderDashboard(); renderSiswa(); renderPeople(); renderTools();
+            renderDashboard(); renderSiswa(); renderPeople();
             /* Nama di header hanya berubah bila yang diedit adalah profil
                diri sendiri — jangan sampai nama admin tertimpa nama guru/
                tendik lain yang sedang ia perbaiki. */
@@ -3417,7 +3418,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       $("btnTambahSiswa").addEventListener("click", openTambahSiswa);
 
       var pendingDeleteIdx = null;
-      var pendingDeletePerson = null;
       function askDeleteSiswa(idx){
         if (SISWA_MAINTENANCE) { toast("Hapus siswa dimatikan sementara — server sedang diperbaiki.", true); return; }
         if (!isWali() && !isAdmin()) return;
@@ -3430,31 +3430,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("btnConfirmYes").disabled = false;
         $("confirmModal").hidden = false;
       }
-      function closeConfirm(){ $("confirmModal").hidden = true; pendingDeleteIdx = null; pendingDeletePerson = null; }
+      function closeConfirm(){ $("confirmModal").hidden = true; pendingDeleteIdx = null; }
       $("btnConfirmNo").addEventListener("click", closeConfirm);
       $("confirmModal").addEventListener("click", function(e){ if (e.target === $("confirmModal")) closeConfirm(); });
       document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeConfirm(); });
       $("btnConfirmYes").addEventListener("click", function(){
-        if (pendingDeletePerson) {
-          var pd = pendingDeletePerson;
-          var p = DATA[pd.jenis][pd.index];
-          if (!p) { closeConfirm(); return; }
-          var sisa = DATA[pd.jenis].filter(function(r, i){ return i !== pd.index; });
-          $("btnConfirmYes").disabled = true;
-          $("confirmStatus").innerHTML = '<span class="spinner" style="border-color:rgba(2,132,199,.3);border-top-color:var(--brand)"></span> Menghapus &amp; memverifikasi ke server…';
-          persistJenis(pd.jenis, sisa)
-            .then(function(all){
-              DATA[pd.jenis] = all;
-              closeConfirm();
-              renderDashboard(); renderSiswa(); renderPeople(); renderTools();
-              toast("✅ " + p.nama + " berhasil dihapus dari Data " + (pd.jenis === "guru" ? "Guru" : "Tendik") + " & terverifikasi di server.");
-            })
-            .catch(function(e){
-              $("confirmStatus").textContent = "⚠️ " + e.message + " Data belum terhapus — periksa koneksi lalu coba lagi.";
-              $("btnConfirmYes").disabled = false;
-            });
-          return;
-        }
         if (SISWA_MAINTENANCE) { $("confirmStatus").textContent = "⚠️ Hapus siswa dimatikan sementara — server sedang diperbaiki."; return; }
         if (pendingDeleteIdx === null || (!isWali() && !isAdmin())) return;
         var x = DATA.siswa[pendingDeleteIdx];
@@ -3468,7 +3448,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             DATA.siswa = all.slice().sort(function(a, b){ return (a.kelas - b.kelas) || String(a.nama).localeCompare(String(b.nama)); });
             closeConfirm();
             $("modal").hidden = true;
-            renderDashboard(); renderSiswa(); renderTools();
+            renderDashboard(); renderSiswa();
             toast("✅ " + x.nama + " berhasil dihapus dari Kelas " + k + " & terverifikasi di server.");
           })
           .catch(function(e){
@@ -3504,10 +3484,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         });
         tampilQrSaya();
       }
-      /* ---------- TAMBAH / EDIT / HAPUS GURU & TENDIK (khusus admin) ----------
+      /* ---------- TAMBAH GURU & TENDIK (khusus admin) ----------
          Dulu tidak ada sama sekali di website: admin hanya bisa ubah profil
-         diri sendiri. Sekarang admin bisa tambah, ubah, dan hapus baris
-         guru/tendik lewat menu Tools (atau tombol + di halaman datanya).
+         diri sendiri. Tambah lewat tombol + di halaman Data Guru/Tendik.
+         Ubah & hapus tidak ada UI-nya sejak menu Tools dihapus 2 Des 2026
+         atas perintah operator (kode edit/hapus ikut terhapus; bisa dipasang
+         lagi dari riwayat git bila diminta).
          Simpan lewat persistJenis (daftar penuh) seperti edit profil. */
       function openTambahGuru(){
         if (!isAdmin()) return;
@@ -3530,27 +3512,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           saveLabel: "Tambah Tendik",
           kunci: personKunci
         });
-      }
-      function openPersonEditorFor(jenis, idx){
-        if (!isAdmin()) return;
-        var p = DATA[jenis][idx];
-        if (!p) return;
-        openEditor({
-          jenis: jenis, index: idx, record: p, fields: personEditorFields(p),
-          title: jenis === "guru" ? "Edit Data Guru" : "Edit Data Tendik",
-          sub: (p.nama || "") + " · perubahan tersimpan ke server & terverifikasi",
-          kunci: personKunci
-        });
-      }
-      function askDeletePerson(jenis, idx){
-        if (!isAdmin()) return;
-        var p = DATA[jenis][idx];
-        if (!p) return;
-        pendingDeletePerson = { jenis: jenis, index: idx };
-        $("confirmText").textContent = "Hapus " + (p.nama || "data ini") + " dari Data " + (jenis === "guru" ? "Guru" : "Tendik") + "?";
-        $("confirmStatus").textContent = "";
-        $("btnConfirmYes").disabled = false;
-        $("confirmModal").hidden = false;
       }
       $("btnProfil").addEventListener("click", openPersonEditor);
 
