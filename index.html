@@ -2072,6 +2072,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         /* Selalu mulai dari Dashboard — jangan biarkan halaman akun sebelumnya
            (mis. E-Ijazah) tetap tampil saat akun berganti dalam satu tab. */
         var db0 = document.querySelector('.tab-btn[data-page="dashboard"]'); if (db0) db0.click();
+        qrTokensCache = null; /* token QR dimuat ulang untuk akun yang baru login */
         renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); muatLinkD1().then(function(){ renderLaporanDinas(); }); renderAbsensi(); muatEIjazah();
         window.scrollTo(0, 0);
         toast("Selamat datang, " + titleCase(currentUser.nama || "") + " 👋");
@@ -2082,6 +2083,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       $("btnLogout").addEventListener("click", function(){
         session = null; currentUser = null; pendingUpload = null;
         DATA = { siswa: [], guru: [], tendik: [] };
+        qrTokensCache = null; /* hapus cache token QR akun sebelumnya */
         $("app").hidden = true;
         /* Reset rute ke Dashboard agar akun berikutnya (dalam tab yang sama)
            tidak melihat halaman akun sebelumnya (mis. E-Ijazah). */
@@ -3839,10 +3841,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           return;
         }
         sel.disabled = false;
-        if (!sel.options.length) {
-          sel.innerHTML = [1, 2, 3, 4, 5, 6].map(function(k){ return "<option value=\"" + k + "\">Kelas " + k + "</option>"; }).join("");
-          sel.value = "1";
-        }
+        /* Selalu bangun ulang opsi — pemilih bisa masih berisi opsi terkunci
+           dari sesi wali sebelumnya ("Kelas N (kelas Anda)"). */
+        sel.innerHTML = [1, 2, 3, 4, 5, 6].map(function(k){ return "<option value=\"" + k + "\">Kelas " + k + "</option>"; }).join("");
+        sel.value = "1";
       }
       function kelasQrSiswa(){
         var sel = $("selKelasQrSiswa");
@@ -3867,6 +3869,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("panelQrStaf").hidden = !isAdmin();
         var gs = $("qrGridStaf");
         if (isAdmin()) gs.innerHTML = "<p class=\"page-sub\">Memuat QR…</p>";
+        /* Kosongkan grid siswa selama memuat — kartu akun sebelumnya tidak
+           boleh tertinggal terlihat sampai token baru tiba. */
+        $("qrGridSiswa").innerHTML = "<p class=\"page-sub\">Memuat QR…</p>";
         muatQrTokens().then(function(res){
           if (isAdmin()) {
             var staf = (res.staff || []).slice().sort(function(a, b){ return String(a.nama || "").localeCompare(String(b.nama || "")); });
