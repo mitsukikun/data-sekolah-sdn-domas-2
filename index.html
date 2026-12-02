@@ -1346,10 +1346,11 @@
           <p class="page-sub">Surat Perintah Perjalanan Dinas + Surat Tugas. Isi, simpan, lalu cetak. Setiap akun hanya melihat SPPD miliknya; admin/kepsek melihat semua.</p>
           <div class="panel no-print">
             <h3>Buat / Ubah SPPD</h3>
+            <div class="edit-field"><label for="sppdUndangan">Upload Undangan (PDF) — isi otomatis</label><input id="sppdUndangan" type="file" accept="application/pdf,.pdf" /><div class="toolbar" style="margin-top:6px"><button class="btn" id="btnBacaUndangan" type="button">Baca Undangan &amp; Isi Otomatis</button></div><p class="page-sub" id="sppdUndanganStatus" style="margin:6px 0 0"></p><div id="sppdUndanganTeksWrap" hidden><label for="sppdUndanganTeks">Teks undangan yang terbaca (periksa sebelum dipakai)</label><textarea id="sppdUndanganTeks" rows="4" readonly></textarea></div></div>
             <div class="edit-grid">
-              <div class="edit-field"><label for="sppdNomor">Nomor SPPD</label><input id="sppdNomor" type="text" placeholder="400.3.5.08/001/SD-026/XII/2026" /></div>
+              <div class="edit-field"><label for="sppdNomor">Nomor SPPD (otomatis)</label><input id="sppdNomor" type="text" placeholder="Otomatis — diisi sistem saat disimpan" disabled /></div>
               <div class="edit-field"><label for="sppdNama">Nama Pegawai</label><input id="sppdNama" type="text" placeholder="Nama lengkap (huruf besar)" /></div>
-              <div class="edit-field"><label for="sppdNip">NIP</label><input id="sppdNip" type="text" placeholder="kosongkan bila belum ada NIP" /></div>
+              <div class="edit-field"><label for="sppdNip">NIP / NUPTK</label><input id="sppdNip" type="text" placeholder="otomatis dari data guru (NIP, bila kosong NUPTK)" /></div>
               <div class="edit-field"><label for="sppdPangkat">Pangkat / Golongan</label><input id="sppdPangkat" type="text" placeholder="contoh: III/d — kosongkan bila belum ada" /></div>
               <div class="edit-field"><label for="sppdJabatan">Jabatan</label><input id="sppdJabatan" type="text" placeholder="contoh: Guru Kelas 1 / TAS/OPS" /></div>
               <div class="edit-field"><label for="sppdAngkut">Alat Angkut</label><input id="sppdAngkut" type="text" placeholder="contoh: Kendaraan Roda Empat" /></div>
@@ -1392,13 +1393,17 @@
         <!-- AI GURU -->
         <section class="page" id="page-ai">
           <h2>AI Guru</h2>
-          <p class="page-sub">Asisten guru: susun Modul Ajar, CP → TP → ATP, Bahan Ajar, Jurnal Mengajar, dan Program Semester. Identitas guru dan sekolah terisi otomatis dari data sekolah. Semua hasil bisa diedit sebelum dicetak — periksa dulu sebelum dipakai.</p>
+          <p class="page-sub">Asisten guru: susun Modul Ajar, CP → TP → ATP, Bahan Ajar, Jurnal Mengajar, Program Semester, Jadwal Pelajaran, Struktur Kelas, Jadwal Piket, dan Tata Tertib Kelas. Identitas guru dan sekolah terisi otomatis dari data sekolah. Semua hasil bisa diedit sebelum dicetak — periksa dulu sebelum dipakai.</p>
           <div class="toolbar no-print" style="flex-wrap:wrap">
             <button class="btn gold ai-subtab" data-ai-tool="modul" type="button">Modul Ajar</button>
             <button class="btn ai-subtab" data-ai-tool="atp" type="button">CP → TP → ATP</button>
             <button class="btn ai-subtab" data-ai-tool="bahan" type="button">Bahan Ajar</button>
             <button class="btn ai-subtab" data-ai-tool="jurnal" type="button">Jurnal Mengajar</button>
             <button class="btn ai-subtab" data-ai-tool="prosem" type="button">Program Semester</button>
+            <button class="btn ai-subtab" data-ai-tool="jadwal" type="button">Jadwal Pelajaran</button>
+            <button class="btn ai-subtab" data-ai-tool="struktur" type="button">Struktur Kelas</button>
+            <button class="btn ai-subtab" data-ai-tool="piket" type="button">Jadwal Piket</button>
+            <button class="btn ai-subtab" data-ai-tool="tatib" type="button">Tata Tertib Kelas</button>
           </div>
           <p class="page-sub no-print" id="aiStatus" style="margin:8px 0 0"></p>
 
@@ -1513,6 +1518,96 @@
               <div class="toolbar">
                 <button class="btn gold" id="btnProsemDokumen" type="button">Tampilkan &amp; Cetak</button>
                 <button class="btn" id="btnProsemUnduh" type="button">Unduh Word (.doc)</button>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- JADWAL PELAJARAN -->
+          <div class="panel ai-tool-panel no-print" id="ai-tool-jadwal" hidden>
+            <h3>Jadwal Pelajaran</h3>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="aiJd_Kelas">Kelas</label><select id="aiJd_Kelas" class="sel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+              <div class="edit-field"><label for="aiJd_Semester">Semester</label><select id="aiJd_Semester" class="sel"><option>1 (Ganjil)</option><option>2 (Genap)</option></select></div>
+            </div>
+            <div class="edit-field"><label for="aiJd_Beban">Beban mata pelajaran (satu baris per mapel — format: Mapel JP; sesuaikan dengan struktur kurikulum sekolah)</label><textarea id="aiJd_Beban" rows="9">Pendidikan Agama Islam dan Budi Pekerti 4
+Pendidikan Pancasila 4
+Bahasa Indonesia 6
+Matematika 6
+IPAS 4
+Seni Rupa 4
+PJOK 4
+Bahasa Inggris 2
+Informatika 2</textarea></div>
+            <div class="edit-field"><label for="aiJd_Catatan">Catatan khusus (opsional — contoh: Jumat pulang pukul 10.30, PJOK hari Rabu)</label><input id="aiJd_Catatan" type="text" placeholder="kosongkan bila tidak ada" /></div>
+            <div class="toolbar"><button class="btn gold" id="btnSusunJadwal" type="button">Susun Jadwal (AI)</button></div>
+            <div id="aiJd_Hasil" hidden>
+              <div class="edit-field"><label for="aiJd_Tabel">Jadwal pelajaran (satu baris per hari — format: Hari | JP 1 | JP 2 | … — bisa diedit)</label><textarea id="aiJd_Tabel" rows="8"></textarea></div>
+              <div class="toolbar">
+                <button class="btn gold" id="btnJadwalDokumen" type="button">Tampilkan &amp; Cetak</button>
+                <button class="btn" id="btnJadwalUnduh" type="button">Unduh Word (.doc)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STRUKTUR KELAS -->
+          <div class="panel ai-tool-panel no-print" id="ai-tool-struktur" hidden>
+            <h3>Struktur Organisasi Kelas</h3>
+            <p class="page-sub">Pilih siswa untuk tiap jabatan dari daftar kelas. Nama diambil dari data siswa sekolah — bukan karangan.</p>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="aiS_Kelas">Kelas</label><select id="aiS_Kelas" class="sel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+            </div>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="aiS_Ketua">Ketua Kelas</label><select id="aiS_Ketua" class="sel"></select></div>
+              <div class="edit-field"><label for="aiS_Wakil">Wakil Ketua</label><select id="aiS_Wakil" class="sel"></select></div>
+              <div class="edit-field"><label for="aiS_Sekretaris">Sekretaris</label><select id="aiS_Sekretaris" class="sel"></select></div>
+              <div class="edit-field"><label for="aiS_Bendahara">Bendahara</label><select id="aiS_Bendahara" class="sel"></select></div>
+              <div class="edit-field"><label for="aiS_Kebersihan">Seksi Kebersihan</label><select id="aiS_Kebersihan" class="sel"></select></div>
+              <div class="edit-field"><label for="aiS_Keamanan">Seksi Keamanan / Ketertiban</label><select id="aiS_Keamanan" class="sel"></select></div>
+              <div class="edit-field"><label for="aiS_Kerohanian">Seksi Kerohanian</label><select id="aiS_Kerohanian" class="sel"></select></div>
+              <div class="edit-field"><label for="aiS_Olahraga">Seksi Olahraga</label><select id="aiS_Olahraga" class="sel"></select></div>
+              <div class="edit-field"><label for="aiS_Kesehatan">Seksi Kesehatan</label><select id="aiS_Kesehatan" class="sel"></select></div>
+            </div>
+            <div class="toolbar">
+              <button class="btn gold" id="btnSusunStruktur" type="button">Susun Otomatis</button>
+              <button class="btn gold" id="btnStrukturDokumen" type="button">Tampilkan &amp; Cetak</button>
+              <button class="btn" id="btnStrukturUnduh" type="button">Unduh Word (.doc)</button>
+            </div>
+          </div>
+
+          <!-- JADWAL PIKET -->
+          <div class="panel ai-tool-panel no-print" id="ai-tool-piket" hidden>
+            <h3>Jadwal Piket Kebersihan Kelas</h3>
+            <p class="page-sub">Petugas bergilir otomatis dari daftar siswa kelas — tiap hari jumlah yang sama, tiap siswa mendapat giliran merata.</p>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="aiPk_Kelas">Kelas</label><select id="aiPk_Kelas" class="sel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+              <div class="edit-field"><label for="aiPk_Mulai">Mulai tanggal (Senin pertama)</label><input id="aiPk_Mulai" type="date" /></div>
+              <div class="edit-field"><label for="aiPk_Jumlah">Siswa per hari</label><input id="aiPk_Jumlah" type="number" min="1" max="10" value="5" /></div>
+              <div class="edit-field"><label for="aiPk_Minggu">Jumlah minggu</label><input id="aiPk_Minggu" type="number" min="1" max="8" value="4" /></div>
+            </div>
+            <div class="toolbar"><button class="btn gold" id="btnSusunPiket" type="button">Susun Jadwal Piket</button></div>
+            <div id="aiPk_Hasil" hidden>
+              <div class="edit-field"><label for="aiPk_Tabel">Jadwal piket (satu baris per minggu — format: Minggu N | Senin: nama, nama | Selasa: … — bisa diedit)</label><textarea id="aiPk_Tabel" rows="8"></textarea></div>
+              <div class="toolbar">
+                <button class="btn gold" id="btnPiketDokumen" type="button">Tampilkan &amp; Cetak</button>
+                <button class="btn" id="btnPiketUnduh" type="button">Unduh Word (.doc)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TATA TERTIB KELAS -->
+          <div class="panel ai-tool-panel no-print" id="ai-tool-tatib" hidden>
+            <h3>Tata Tertib Kelas</h3>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="aiT_Kelas">Kelas</label><select id="aiT_Kelas" class="sel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+              <div class="edit-field"><label for="aiT_Fokus">Fokus aturan (opsional — contoh: kebersihan dan kedisiplinan)</label><input id="aiT_Fokus" type="text" placeholder="kosongkan bila tidak ada" /></div>
+            </div>
+            <div class="toolbar"><button class="btn gold" id="btnBuatTatib" type="button">Buat Tata Tertib (AI)</button></div>
+            <div id="aiT_Hasil" hidden>
+              <div class="edit-field"><label for="aiT_Isi">Tata tertib (satu aturan per baris — bisa diedit)</label><textarea id="aiT_Isi" rows="10"></textarea></div>
+              <div class="toolbar">
+                <button class="btn gold" id="btnTatibDokumen" type="button">Tampilkan &amp; Cetak</button>
+                <button class="btn" id="btnTatibUnduh" type="button">Unduh Word (.doc)</button>
               </div>
             </div>
           </div>
@@ -3220,7 +3315,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (!rec) return;
         var r = rec.record;
         if (!$("sppdNama").value) $("sppdNama").value = String(r.nama || "").toUpperCase();
-        if (!$("sppdNip").value) $("sppdNip").value = String(r.nip || "");
+        if (!$("sppdNip").value) $("sppdNip").value = String(r.nip || r.nuptk || "");
         if (!$("sppdPangkat").value) $("sppdPangkat").value = String(r.pangkat || "");
         if (!$("sppdJabatan").value) $("sppdJabatan").value = sppdJabatanSaya();
         if (!$("sppdBerangkat").value) $("sppdBerangkat").value = "SD Negeri Domas 2";
@@ -3234,17 +3329,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           var nm = String(r.nama || "").toUpperCase();
           if (nm) $("sppdPengikut").value = nm + (ttl && ttl !== "-" ? " — " + ttl : "");
         }
-      }
-      function sppdNomorSaran(){
-        var now = new Date();
-        var y = now.getFullYear();
-        var max = 0;
-        SPPD_LIST.forEach(function(a){
-          var m = String(a.nomor || "").match(/\/(\d{3})\/SD-026\/[IVX]+\/(\d{4})/);
-          if (m && +m[2] === y) max = Math.max(max, +m[1]);
-        });
-        var n = String(max + 1); while (n.length < 3) n = "0" + n;
-        return "400.3.5.08/" + n + "/SD-026/" + SPPD_ROMAN[now.getMonth()] + "/" + y;
       }
       function sppdBacaForm(){
         return {
@@ -3297,7 +3381,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       function sppdFormBaru(){
         SPPD_EDIT_ID = "";
         ["sppdNomor", "sppdNama", "sppdNip", "sppdPangkat", "sppdJabatan", "sppdMaksud", "sppdAngkut", "sppdBerangkat", "sppdTujuan", "sppdTglBerangkat", "sppdTglKembali", "sppdHari", "sppdTempat", "sppdJam", "sppdDasar", "sppdInstansi", "sppdAnggaran", "sppdPengikut"].forEach(function(id){ $(id).value = ""; });
-        $("sppdNomor").value = sppdNomorSaran();
         sppdPrefillSaya();
         $("sppdStatus").textContent = "";
       }
@@ -3322,8 +3405,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       }
       function sppdSimpan(){
         var d = sppdBacaForm();
-        if (!d.nama || !d.nomor || !d.maksud || !d.tujuan || !d.tglBerangkat || !d.tglKembali){
-          $("sppdStatus").textContent = "Lengkapi dulu: nama, nomor, maksud, tujuan, tanggal berangkat dan tanggal kembali.";
+        if (!d.nama || !d.maksud || !d.tujuan || !d.tglBerangkat || !d.tglKembali){
+          $("sppdStatus").textContent = "Lengkapi dulu: nama, maksud, tujuan, tanggal berangkat dan tanggal kembali.";
           return Promise.resolve(false);
         }
         if (!d.data.hari) d.data.hari = sppdHariIndo(d.tglBerangkat);
@@ -3345,10 +3428,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           .then(function(){ return new Promise(function(r){ setTimeout(r, 3500); }); })
           .then(function(){ return muatSppd(); })
           .then(function(){
-            var ok = d.id ? SPPD_LIST.some(function(x){ return x.id === d.id; }) : SPPD_LIST.some(function(x){ return x.nomor === d.nomor; });
-            if (!ok) throw new Error("SPPD belum terverifikasi di server.");
-            $("sppdStatus").textContent = "SPPD tersimpan & terverifikasi di server.";
-            toast("SPPD tersimpan.");
+            var rec = null;
+            if (d.id) rec = SPPD_LIST.find(function(x){ return x.id === d.id; });
+            else rec = SPPD_LIST.find(function(x){ return x.nama === d.nama && x.maksud === d.maksud && x.tglBerangkat === d.tglBerangkat && x.tujuan === d.tujuan; });
+            if (!rec) throw new Error("SPPD belum terverifikasi di server.");
+            $("sppdStatus").textContent = "SPPD tersimpan & terverifikasi di server. Nomor: " + rec.nomor;
+            toast("SPPD tersimpan \u2014 " + rec.nomor);
             if (!d.id) sppdFormBaru();
             return true;
           })
@@ -3449,7 +3534,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       $("btnBaruSppd").addEventListener("click", function(){ sppdFormBaru(); window.scrollTo({ top: 0, behavior: "smooth" }); });
       $("btnCetakSppd").addEventListener("click", function(){ sppdCetak(sppdBacaForm()); });
       $("sppdTglBerangkat").addEventListener("change", function(){
-        if (!$("sppdHari").value) $("sppdHari").value = sppdHariIndo(this.value);
+        var h = sppdHariIndo(this.value);
+        if (h) $("sppdHari").value = h;
       });
       $("page-sppd").addEventListener("click", function(ev){
         var t = ev.target;
@@ -3462,6 +3548,98 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         else if (u){ var b = cari(u); if (b){ sppdIsiForm(b); window.scrollTo({ top: 0, behavior: "smooth" }); } }
         else if (hh){ if (confirm("Hapus SPPD ini?")) sppdHapus(hh); }
       });
+      /* ----- SPPD: baca undangan (PDF) ----- */
+      var SPPD_BULAN_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      function sppdMuatPdfJs(){
+        if (window.pdfjsLib) return Promise.resolve();
+        return new Promise(function(res, rej){
+          var s = document.createElement("script");
+          s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+          s.onload = function(){
+            try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; } catch (e) {}
+            res();
+          };
+          s.onerror = function(){ rej(new Error("Tidak bisa memuat pembaca PDF. Periksa koneksi internet.")); };
+          document.head.appendChild(s);
+        });
+      }
+      function sppdTglDariUndangan(teks){
+        var m = teks.match(/(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})/i);
+        if (m){
+          var bln = SPPD_BULAN_ID.findIndex(function(b){ return b.toLowerCase() === m[2].toLowerCase(); }) + 1;
+          if (bln) return m[3] + "-" + String(bln).padStart(2, "0") + "-" + String(+m[1]).padStart(2, "0");
+        }
+        var m2 = teks.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+        if (m2) return m2[3] + "-" + m2[2].padStart(2, "0") + "-" + m2[1].padStart(2, "0");
+        return "";
+      }
+      function sppdIsiDariUndangan(teks){
+        var baris = teks.split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean);
+        var gabung = baris.join("\n");
+        function cari(pola){
+          var m = gabung.match(pola);
+          return m ? m[1].trim() : "";
+        }
+        var terisi = [], kosong = [];
+        var nomor = cari(/Nomor\s*:\s*([^\n]+)/i);
+        var perihal = cari(/Perihal\s*:\s*([^\n]+)/i);
+        if (perihal){
+          var idx = baris.findIndex(function(l){ return /^Perihal\s*:/i.test(l); });
+          if (idx >= 0 && baris[idx + 1] && !/^[A-Za-z ]{1,20}\s*:/.test(baris[idx + 1])) perihal += " " + baris[idx + 1];
+        }
+        var hariTxt = cari(/Hari\s*:\s*([A-Za-z]+)/i);
+        var tgl = sppdTglDariUndangan(teks);
+        var tempat = cari(/Tempat\s*:\s*([^\n]+)/i);
+        var pukul = cari(/(?:Pukul|Waktu)\s*:\s*([^\n]+)/i);
+        if (perihal){ $("sppdMaksud").value = perihal; terisi.push("Maksud"); } else kosong.push("Maksud");
+        if (tempat){ $("sppdTujuan").value = tempat; $("sppdTempat").value = tempat; terisi.push("Tujuan/Tempat"); } else kosong.push("Tujuan/Tempat");
+        if (tgl){ $("sppdTglBerangkat").value = tgl; if (!$("sppdTglKembali").value) $("sppdTglKembali").value = tgl; terisi.push("Tanggal"); } else kosong.push("Tanggal");
+        if (hariTxt){ $("sppdHari").value = hariTxt; } else if (tgl){ try { $("sppdHari").value = sppdHariIndo(tgl); } catch (e) {} }
+        if (pukul){ $("sppdJam").value = pukul; terisi.push("Jam"); } else kosong.push("Jam");
+        var dasar = "";
+        if (nomor) dasar = "Surat Undangan " + nomor;
+        if (perihal) dasar += (dasar ? " \u2014 " : "") + perihal;
+        if (dasar){ $("sppdDasar").value = dasar; terisi.push("Dasar"); } else kosong.push("Dasar");
+        return { terisi: terisi, kosong: kosong };
+      }
+      function sppdBacaUndangan(){
+        var f = $("sppdUndangan").files && $("sppdUndangan").files[0];
+        if (!f){ $("sppdUndanganStatus").textContent = "Pilih dulu file PDF undangannya."; return; }
+        if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf"){
+          $("sppdUndanganStatus").textContent = "File harus PDF. Foto undangan (JPG/PNG) belum bisa dibaca otomatis \u2014 isi manual.";
+          return;
+        }
+        $("sppdUndanganStatus").textContent = "Membaca undangan\u2026";
+        sppdMuatPdfJs().then(function(){
+          return f.arrayBuffer();
+        }).then(function(buf){
+          return window.pdfjsLib.getDocument({ data: buf }).promise;
+        }).then(function(pdf){
+          var jobs = [];
+          for (var p = 1; p <= pdf.numPages; p++){
+            jobs.push(pdf.getPage(p).then(function(page){
+              return page.getTextContent().then(function(tc){
+                return tc.items.map(function(it){ return it.str + (it.hasEOL ? "\n" : " "); }).join("");
+              });
+            }));
+          }
+          return Promise.all(jobs).then(function(pages){ return pages.join("\n"); });
+        }).then(function(teks){
+          $("sppdUndanganTeksWrap").hidden = false;
+          $("sppdUndanganTeks").value = teks;
+          if (teks.replace(/\s+/g, "").length < 20){
+            $("sppdUndanganStatus").textContent = "Teks tidak terbaca \u2014 undangan ini kemungkinan hasil pindaian (gambar). Isi formulir secara manual.";
+            return;
+          }
+          var hasil = sppdIsiDariUndangan(teks);
+          $("sppdUndanganStatus").textContent = "Terisi otomatis: " + (hasil.terisi.join(", ") || "\u2014") + (hasil.kosong.length ? ". Tidak ditemukan: " + hasil.kosong.join(", ") + " \u2014 isi manual." : ". Periksa isinya sebelum disimpan.");
+          sppdPrefillSaya();
+        }).catch(function(err){
+          $("sppdUndanganStatus").textContent = "Gagal membaca undangan: " + err.message;
+        });
+      }
+      $("btnBacaUndangan").addEventListener("click", sppdBacaUndangan);
+
       /* ---------- AI GURU ---------- */
       var AI_AKTIF = null; /* null = belum dicek, true/false sesudah aiTanya pertama */
       function aiIdentitas(){
@@ -3562,7 +3740,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var p5 = [];
         document.querySelectorAll(".aiM_P5:checked").forEach(function(c){ p5.push(c.value); });
         if (!topik){ $("aiStatus").textContent = "Isi dulu Topik / Materi modulnya."; return; }
-        $("aiM_Kompetensi").value = "Peserta didik telah mengenal " + topik.toLowerCase() + " secara sederhana dalam kehidupan sehari-hari dan siap mengikuti pembelajaran " + mapel + " kelas " + kelas + ".";
+        var topikBersih = topik.replace(/^(mengenal|memahami|mempelajari)\s+/i, "");
+        $("aiM_Kompetensi").value = "Peserta didik telah mengenal " + topikBersih.toLowerCase() + " secara sederhana dalam kehidupan sehari-hari dan siap mengikuti pembelajaran " + mapel + " kelas " + kelas + ".";
         var cp = $("aiM_CP").value.trim();
         var prompt = "Kamu adalah guru SD ahli Kurikulum Merdeka Indonesia. Buatkan isi Modul Ajar " + mapel + " kelas " + kelas + " (Fase " + fase + "), semester " + semester + ", topik \"" + topik + "\", " + pertemuan + " pertemuan, model " + model + ", Profil Pelajar Pancasila: " + (p5.join(", ") || "-") + ". "
           + (cp ? "Capaian Pembelajaran resmi yang dipakai: " + cp + " " : "")
@@ -3801,6 +3980,215 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           var k = myKelas();
           if (k > 0) $("aiM_Kelas").value = String(k);
         }
+      });
+      /* ----- AI: JADWAL, STRUKTUR, PIKET, TATA TERTIB ----- */
+      function aiSiswaKelas(k){
+        var out = [];
+        (DATA.siswa || []).forEach(function(x){
+          if (Number(x.kelas) === Number(k) && x.nama) out.push(String(x.nama));
+        });
+        return out;
+      }
+      function aiIsiSelectSiswa(sel, names){
+        var cur = sel.value;
+        sel.innerHTML = "<option value=\"\">— pilih —</option>" + names.map(function(n){ return "<option>" + n.replace(/</g, "&lt;") + "</option>"; }).join("");
+        if (cur && names.indexOf(cur) >= 0) sel.value = cur;
+      }
+      var AI_STRUKTUR_ROLES = ["aiS_Ketua", "aiS_Wakil", "aiS_Sekretaris", "aiS_Bendahara", "aiS_Kebersihan", "aiS_Keamanan", "aiS_Kerohanian", "aiS_Olahraga", "aiS_Kesehatan"];
+      function aiIsiStruktur(){
+        var names = aiSiswaKelas($("aiS_Kelas").value);
+        AI_STRUKTUR_ROLES.forEach(function(id){ aiIsiSelectSiswa($(id), names); });
+      }
+      $("aiS_Kelas").addEventListener("change", aiIsiStruktur);
+      document.querySelector('.ai-subtab[data-ai-tool="struktur"]').addEventListener("click", function(){ aiIsiStruktur(); });
+      $("btnSusunStruktur").addEventListener("click", function(){
+        var names = aiSiswaKelas($("aiS_Kelas").value);
+        if (!names.length){ $("aiStatus").textContent = "Daftar siswa kelas ini kosong."; return; }
+        AI_STRUKTUR_ROLES.forEach(function(id, i){ $(id).value = names[i % names.length]; });
+        toast("Struktur kelas tersusun — ubah bila perlu.");
+      });
+      function aiDokumenStruktur(){
+        var id = aiIdentitas();
+        var kelas = $("aiS_Kelas").value;
+        var label = { aiS_Ketua: "Ketua Kelas", aiS_Wakil: "Wakil Ketua", aiS_Sekretaris: "Sekretaris", aiS_Bendahara: "Bendahara", aiS_Kebersihan: "Seksi Kebersihan", aiS_Keamanan: "Seksi Keamanan / Ketertiban", aiS_Kerohanian: "Seksi Kerohanian", aiS_Olahraga: "Seksi Olahraga", aiS_Kesehatan: "Seksi Kesehatan" };
+        var h = '<div class="ai-doc">' + aiKop();
+        h += '<h3 class="judul">STRUKTUR ORGANISASI KELAS</h3><div class="nomor">Kelas ' + esc(kelas) + ' &middot; Tahun Ajaran ' + esc(id.tahun) + '</div>';
+        h += '<p><b>Wali Kelas:</b> ' + esc(id.nama) + '</p>';
+        h += '<table class="isi"><tr><td class="no"><b>No</b></td><td><b>Jabatan</b></td><td><b>Nama</b></td></tr>';
+        AI_STRUKTUR_ROLES.forEach(function(rid, i){
+          h += '<tr><td class="no">' + (i + 1) + '</td><td>' + esc(label[rid]) + '</td><td>' + esc($(rid).value || "-") + '</td></tr>';
+        });
+        h += '</table><p>Struktur ini berlaku selama tahun ajaran berjalan dan dapat diubah bila diperlukan.</p>';
+        h += aiTtd(id.nama, id.nip);
+        h += '</div>';
+        return h;
+      }
+      $("btnStrukturDokumen").addEventListener("click", function(){
+        $("aiPrint").innerHTML = aiDokumenStruktur();
+        aiCetak();
+      });
+      $("btnStrukturUnduh").addEventListener("click", function(){
+        aiUnduhDoc("Struktur-Kelas-" + $("aiS_Kelas").value, "Struktur Organisasi Kelas", aiDokumenStruktur());
+      });
+      /* ----- JADWAL PELAJARAN (AI) ----- */
+      $("btnSusunJadwal").addEventListener("click", function(){
+        var kelas = $("aiJd_Kelas").value;
+        var semester = $("aiJd_Semester").value;
+        var beban = $("aiJd_Beban").value.trim();
+        var catatan = $("aiJd_Catatan").value.trim();
+        if (!beban){ $("aiStatus").textContent = "Isi dulu beban mata pelajaran."; return; }
+        var prompt = "Kamu adalah guru SD ahli Kurikulum Merdeka Indonesia. Susun JADWAL PELAJARAN mingguan untuk kelas " + kelas + ", " + semester + ". "
+          + "Beban tiap mata pelajaran (JP per minggu):\n" + beban + "\n"
+          + "Aturan: hari belajar Senin sampai Sabtu; Senin sampai Kamis maksimal 7 JP per hari, Jumat maksimal 4 JP, Sabtu maksimal 4 JP; "
+          + "total JP tiap mapel dalam seminggu harus persis sama dengan bebannya; mata pelajaran yang sama sedapat mungkin tidak berurutan dalam satu hari; "
+          + "Bahasa Indonesia dan Matematika di jam-jam awal; PJOK dan Seni Rupa di jam-jam akhir; Pendidikan Agama cukup satu hari. "
+          + (catatan ? "Catatan khusus: " + catatan + " " : "")
+          + "Jawab HANYA dengan 6 baris, satu baris per hari (Senin sampai Sabtu), format persis: 'Hari | Mapel | Mapel | ...' (satu mapel per JP). Jangan mengarang nomor dokumen resmi.";
+        aiTanya(prompt).then(function(jawaban){
+          var baris = jawaban.split(/\n/).map(function(l){ return l.trim(); }).filter(Boolean);
+          $("aiJd_Tabel").value = baris.join("\n");
+          $("aiJd_Hasil").hidden = false;
+          toast("Jadwal tersusun — periksa dan edit bila perlu.");
+        }).catch(function(){ $("aiJd_Hasil").hidden = false; });
+      });
+      function aiDokumenJadwal(){
+        var id = aiIdentitas();
+        var kelas = $("aiJd_Kelas").value;
+        var semester = $("aiJd_Semester").value;
+        var baris = $("aiJd_Tabel").value.split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean);
+        var maxJp = 0;
+        var rows = baris.map(function(l){
+          var p = l.split(/\s*\|\s*/);
+          maxJp = Math.max(maxJp, p.length - 1);
+          return p;
+        });
+        var h = '<div class="ai-doc">' + aiKop();
+        h += '<h3 class="judul">JADWAL PELAJARAN</h3><div class="nomor">Kelas ' + esc(kelas) + ' &middot; Semester ' + esc(semester) + ' &middot; Tahun Ajaran ' + esc(id.tahun) + '</div>';
+        h += '<p><b>Wali Kelas:</b> ' + esc(id.nama) + ' &middot; <b>Satuan Pendidikan:</b> SD Negeri Domas 2</p>';
+        h += '<table class="isi"><tr><td><b>Hari</b></td>';
+        for (var j = 1; j <= maxJp; j++) h += '<td class="no"><b>JP ' + j + '</b></td>';
+        h += '</tr>';
+        rows.forEach(function(p){
+          h += '<tr><td><b>' + esc(p[0] || "") + '</b></td>';
+          for (var j = 1; j <= maxJp; j++) h += '<td>' + esc(p[j] || "-") + '</td>';
+          h += '</tr>';
+        });
+        h += '</table><p>Catatan: 1 JP = 35 menit. Jadwal ini dapat disesuaikan dengan kebutuhan sekolah.</p>';
+        h += aiTtd(id.nama, id.nip);
+        h += '</div>';
+        return h;
+      }
+      $("btnJadwalDokumen").addEventListener("click", function(){
+        $("aiPrint").innerHTML = aiDokumenJadwal();
+        aiCetak();
+      });
+      $("btnJadwalUnduh").addEventListener("click", function(){
+        aiUnduhDoc("Jadwal-Pelajaran-Kelas-" + $("aiJd_Kelas").value, "Jadwal Pelajaran", aiDokumenJadwal());
+      });
+      /* ----- JADWAL PIKET ----- */
+      function aiSeninBerikutnya(){
+        var t = new Date();
+        var d = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+        var geser = (8 - d.getDay()) % 7;
+        d.setDate(d.getDate() + geser);
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      $("btnSusunPiket").addEventListener("click", function(){
+        var kelas = $("aiPk_Kelas").value;
+        var names = aiSiswaKelas(kelas);
+        if (!names.length){ $("aiStatus").textContent = "Daftar siswa kelas ini kosong."; return; }
+        var perHari = Math.max(1, Math.min(Number($("aiPk_Jumlah").value) || 5, names.length));
+        var minggu = Math.max(1, Math.min(Number($("aiPk_Minggu").value) || 4, 8));
+        var hariNama = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        var baris = [];
+        var slot = 0;
+        for (var w = 0; w < minggu; w++){
+          var sel = [];
+          for (var d = 0; d < 6; d++){
+            var grup = [];
+            for (var i = 0; i < perHari; i++) grup.push(names[(slot + i) % names.length]);
+            slot += perHari;
+            sel.push(hariNama[d] + ": " + grup.join(", "));
+          }
+          baris.push("Minggu " + (w + 1) + " | " + sel.join(" | "));
+        }
+        $("aiPk_Tabel").value = baris.join("\n");
+        $("aiPk_Hasil").hidden = false;
+        toast("Jadwal piket tersusun — periksa dan edit bila perlu.");
+      });
+      function aiDokumenPiket(){
+        var id = aiIdentitas();
+        var kelas = $("aiPk_Kelas").value;
+        var mulai = $("aiPk_Mulai").value;
+        var baris = $("aiPk_Tabel").value.split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean);
+        var h = '<div class="ai-doc">' + aiKop();
+        h += '<h3 class="judul">JADWAL PIKET KEBERSIHAN KELAS</h3><div class="nomor">Kelas ' + esc(kelas) + ' &middot; Tahun Ajaran ' + esc(id.tahun) + (mulai ? ' &middot; Mulai ' + esc(sppdTglIndo(mulai)) : '') + '</div>';
+        h += '<p><b>Wali Kelas:</b> ' + esc(id.nama) + ' &middot; <b>Satuan Pendidikan:</b> SD Negeri Domas 2</p>';
+        h += '<table class="isi"><tr><td><b>Minggu</b></td><td><b>Senin</b></td><td><b>Selasa</b></td><td><b>Rabu</b></td><td><b>Kamis</b></td><td><b>Jumat</b></td><td><b>Sabtu</b></td></tr>';
+        baris.forEach(function(l){
+          var p = l.split(/\s*\|\s*/);
+          h += '<tr><td><b>' + esc((p[0] || "").replace(/^Minggu\s*/i, "Minggu ")) + '</b></td>';
+          for (var j = 1; j <= 6; j++){
+            var cell = (p[j] || "").replace(/^[A-Za-z]+:\s*/, "");
+            h += '<td>' + esc(cell || "-") + '</td>';
+          }
+          h += '</tr>';
+        });
+        h += '</table><p>Petugas piket bertugas membersihkan ruang kelas sebelum dan sesudah pembelajaran.</p>';
+        h += aiTtd(id.nama, id.nip);
+        h += '</div>';
+        return h;
+      }
+      $("btnPiketDokumen").addEventListener("click", function(){
+        $("aiPrint").innerHTML = aiDokumenPiket();
+        aiCetak();
+      });
+      $("btnPiketUnduh").addEventListener("click", function(){
+        aiUnduhDoc("Jadwal-Piket-Kelas-" + $("aiPk_Kelas").value, "Jadwal Piket", aiDokumenPiket());
+      });
+      /* ----- TATA TERTIB KELAS (AI) ----- */
+      $("btnBuatTatib").addEventListener("click", function(){
+        var kelas = $("aiT_Kelas").value;
+        var fokus = $("aiT_Fokus").value.trim();
+        var prompt = "Kamu adalah guru SD ahli Kurikulum Merdeka Indonesia. Buatkan 10 aturan TATA TERTIB KELAS untuk SD kelas " + kelas + ". "
+          + "Aturan memakai bahasa positif yang mudah dipahami anak SD, singkat (satu kalimat per aturan), mencakup kehadiran, kebersihan, kejujuran, saling menghormati, dan menjaga fasilitas kelas. "
+          + (fokus ? "Fokus khusus: " + fokus + ". " : "")
+          + "Jawab HANYA dengan daftar bernomor, satu aturan per baris, tanpa penjelasan lain. Jangan mengarang nomor dokumen resmi.";
+        aiTanya(prompt).then(function(jawaban){
+          var baris = jawaban.split(/\n/).map(function(l){ return l.trim(); }).filter(Boolean)
+            .map(function(l){ return l.replace(/^\d+[\.\)]\s*/, ""); });
+          $("aiT_Isi").value = baris.join("\n");
+          $("aiT_Hasil").hidden = false;
+          toast("Tata tertib selesai — periksa dan edit bila perlu.");
+        }).catch(function(){ $("aiT_Hasil").hidden = false; });
+      });
+      function aiDokumenTatib(){
+        var id = aiIdentitas();
+        var kelas = $("aiT_Kelas").value;
+        var aturan = $("aiT_Isi").value.split(/\n+/).map(function(l){ return l.trim().replace(/^\d+[\.\)]\s*/, ""); }).filter(Boolean);
+        var h = '<div class="ai-doc">' + aiKop();
+        h += '<h3 class="judul">TATA TERTIB KELAS</h3><div class="nomor">Kelas ' + esc(kelas) + ' &middot; Tahun Ajaran ' + esc(id.tahun) + '</div>';
+        h += '<p><b>Wali Kelas:</b> ' + esc(id.nama) + ' &middot; <b>Satuan Pendidikan:</b> SD Negeri Domas 2</p>';
+        h += '<ol>' + aturan.map(function(a){ return '<li>' + esc(a) + '</li>'; }).join("") + '</ol>';
+        h += '<p>Pelanggaran tata tertib ditindaklanjuti dengan pembinaan oleh wali kelas.</p>';
+        h += aiTtd(id.nama, id.nip);
+        h += '</div>';
+        return h;
+      }
+      $("btnTatibDokumen").addEventListener("click", function(){
+        $("aiPrint").innerHTML = aiDokumenTatib();
+        aiCetak();
+      });
+      $("btnTatibUnduh").addEventListener("click", function(){
+        aiUnduhDoc("Tata-Tertib-Kelas-" + $("aiT_Kelas").value, "Tata Tertib Kelas", aiDokumenTatib());
+      });
+      $("tabAi").addEventListener("click", function(){
+        var k = myKelas();
+        if (k > 0){
+          ["aiJd_Kelas", "aiS_Kelas", "aiPk_Kelas", "aiT_Kelas"].forEach(function(id){ if ($(id)) $(id).value = String(k); });
+        }
+        if (!$("aiPk_Mulai").value) $("aiPk_Mulai").value = aiSeninBerikutnya();
+        aiIsiStruktur();
       });
 
       /* ---------- ABSENSI ---------- */
