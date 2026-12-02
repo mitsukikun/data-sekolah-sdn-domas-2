@@ -2743,6 +2743,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       /* ---------- E-IJAZAH (admin/kepsek + guru kelas 6) ---------- */
       var EIJAZAH = [];
       function escEijazah(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+      /* Tanggal dari backend datang sebagai string Date ("Wed Dec 02 2026 10:50:00 GMT+0700 ...")
+         atau "yyyy-MM-dd HH:mm" — tampilkan singkat "2 Des 2026, 10:50". */
+      function fmtTglEijazah(s){
+        var d = new Date(String(s || "").replace(/\s*\(.*\)\s*$/, ""));
+        if (isNaN(d.getTime())) return String(s || "–");
+        var bln = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+        function p2(n){ return (n < 10 ? "0" : "") + n; }
+        return d.getDate() + " " + bln[d.getMonth()] + " " + d.getFullYear() + ", " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+      }
       function muatEIjazah(){
         return api({ action: "eijazah", session: session }).then(function(res){
           EIJAZAH = (res && res.arsip) || [];
@@ -2765,7 +2774,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           return h;
         }
         $("tblEIjazah").innerHTML = EIJAZAH.length ? EIJAZAH.map(function(a){
-          return "<tr><td>" + escEijazah(a.tahun) + "</td><td>" + escEijazah(a.fileName || "e-ijazah.pdf") + "</td><td>" + (Number(a.jumlah) || "–") + "</td><td>" + escEijazah((a.oleh ? a.oleh + " · " : "") + (a.tanggal || "–")) + "</td><td>" + aksiHtml(a) + "</td></tr>";
+          return "<tr><td>" + escEijazah(a.tahun) + "</td><td>" + escEijazah(a.fileName || "e-ijazah.pdf") + "</td><td>" + (Number(a.jumlah) || "–") + "</td><td>" + escEijazah((a.oleh ? a.oleh + " · " : "") + fmtTglEijazah(a.tanggal)) + "</td><td>" + aksiHtml(a) + "</td></tr>";
         }).join("") : "<tr><td colspan=\"5\">Belum ada arsip.</td></tr>";
         $("eijazahCards").innerHTML = EIJAZAH.map(function(a){
           return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">TA " + escEijazah(a.tahun) + "</span><span class=\"lc-status\">" + (Number(a.jumlah) || "–") + " ijazah</span></div><div class=\"lc-ket\">" + escEijazah(a.fileName || "") + "</div><div class=\"lc-links\">" + aksiHtml(a) + "</div></div>";
