@@ -1142,7 +1142,7 @@
             <h3>Rekapitulasi Absensi — 2026</h3>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Bulan</th><th>Status</th><th>Keterangan</th></tr></thead>
+                <thead><tr><th>Bulan</th><th>Excel</th><th>PDF</th><th>Link Drive</th><th>Status Upload</th></tr></thead>
                 <tbody id="tblLaporanAbsensi"></tbody>
               </table>
             </div>
@@ -2073,7 +2073,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
            (mis. E-Ijazah) tetap tampil saat akun berganti dalam satu tab. */
         var db0 = document.querySelector('.tab-btn[data-page="dashboard"]'); if (db0) db0.click();
         qrTokensCache = null; /* token QR dimuat ulang untuk akun yang baru login */
-        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); muatLinkD1().then(function(){ renderLaporanDinas(); }); renderAbsensi(); muatEIjazah();
+        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); muatLinkD1().then(function(){ return muatLinkAbsensi(); }).then(function(){ renderLaporanDinas(); }); renderAbsensi(); muatEIjazah();
         window.scrollTo(0, 0);
         toast("Selamat datang, " + titleCase(currentUser.nama || "") + " 👋");
       }
@@ -2621,21 +2621,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         { b: "November", x: "1R9pMX4bptRhddCVsxg1IqEGHQWBj-lnG", p: "1r96Ybi-ZqIrD84A_u07a1xkk6ExWDyZd" },
         { b: "Desember", x: "", p: "" }
       ];
-      /* Rekapitulasi Absensi 2026: baru November yang dibuat (30 Nov 2026, file lokal,
-         belum di-upload ke Drive). Bulan lain belum dibuat. */
+      /* Rekapitulasi Absensi 2026 — kolom sama seperti Daftar 1
+         (Bulan | Excel | PDF | Link Drive | Status Upload). Baru November
+         yang dibuat (30 Nov 2026) dan sudah di-upload ke Drive 2 Des 2026
+         (folder REKAPITULASI ABSENSI_2026). Bulan lain belum dibuat
+         (data absensi sebelum Desember dihapus atas perintah bos). */
       var LAPORAN_ABSENSI_2026 = [
-        { b: "Januari", s: 0, ket: "" },
-        { b: "Februari", s: 0, ket: "" },
-        { b: "Maret", s: 0, ket: "" },
-        { b: "April", s: 0, ket: "" },
-        { b: "Mei", s: 0, ket: "" },
-        { b: "Juni", s: 0, ket: "" },
-        { b: "Juli", s: 0, ket: "" },
-        { b: "Agustus", s: 0, ket: "" },
-        { b: "September", s: 0, ket: "" },
-        { b: "Oktober", s: 0, ket: "" },
-        { b: "November", s: 1, ket: "File sudah dibuat 30 Nov 2026, belum di-upload ke Drive." },
-        { b: "Desember", s: 0, ket: "" }
+        { b: "Januari", x: "", p: "", ket: "" },
+        { b: "Februari", x: "", p: "", ket: "" },
+        { b: "Maret", x: "", p: "", ket: "" },
+        { b: "April", x: "", p: "", ket: "" },
+        { b: "Mei", x: "", p: "", ket: "" },
+        { b: "Juni", x: "", p: "", ket: "" },
+        { b: "Juli", x: "", p: "", ket: "" },
+        { b: "Agustus", x: "", p: "", ket: "" },
+        { b: "September", x: "", p: "", ket: "" },
+        { b: "Oktober", x: "", p: "", ket: "" },
+        { b: "November", x: "1yMnSp7k-5r2N7IGbRz68H1ueAlDJIRzp", p: "1wOn_y9oCaVgJTaAZUOztTW1vQU9-zQws", ket: "Di-upload ke Drive 2 Des 2026." },
+        { b: "Desember", x: "", p: "", ket: "" }
       ];
       /* Link Drive Daftar 1 (bisa diubah admin dari menu Laporan Dinas):
          link tersimpan di server (aksi laporan_link / laporan_link_simpan,
@@ -2714,6 +2717,74 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           });
         });
       }
+      /* Link Drive Rekap Absensi — cerminan link Daftar 1 di atas, tapi ke
+         aksi laporan_link_absensi / laporan_link_absensi_simpan (backend v31,
+         tab "LaporanLinkAbsensi"). Atribut data-* dibedakan (-absensi) supaya
+         tidak bentrok dengan sel Daftar 1 untuk bulan yang sama. */
+      var LAPORAN_LINK_ABSENSI = {};
+      function linkCellHtmlAbsensi(r){
+        if (!isAdmin()) return "–";
+        return "<button class=\"btn ghost\" type=\"button\" data-ubah-link-absensi=\"" + r.b + "\">Ubah Link</button>";
+      }
+      function muatLinkAbsensi(){
+        return api({ action: "laporan_link_absensi", session: session }).then(function(res){
+          LAPORAN_LINK_ABSENSI = {};
+          (res && res.links || []).forEach(function(l){ LAPORAN_LINK_ABSENSI[l.b] = { x: l.x || "", p: l.p || "" }; });
+          LAPORAN_ABSENSI_2026.forEach(function(r){
+            var o = LAPORAN_LINK_ABSENSI[r.b];
+            if (o) { r.x = o.x; r.p = o.p; }
+          });
+        }).catch(function(){ /* backend lama: pakai link bawaan */ });
+      }
+      function simpanLinkAbsensi(bulan, x, p){
+        var body = new URLSearchParams();
+        body.set("action", "laporan_link_absensi_simpan");
+        body.set("session", session);
+        body.set("bulan", bulan);
+        body.set("x", x);
+        body.set("p", p);
+        return fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+          .catch(function(){})
+          .then(function(){ return new Promise(function(r){ setTimeout(r, 3500); }); })
+          .then(function(){ return muatLinkAbsensi(); })
+          .then(function(){
+            var got = LAPORAN_LINK_ABSENSI[bulan] || {};
+            if ((got.x || "") !== x || (got.p || "") !== p) throw new Error("Link belum terverifikasi di server.");
+          });
+      }
+      function editLinkAbsensi(bulan){
+        var r = null;
+        LAPORAN_ABSENSI_2026.forEach(function(x){ if (x.b === bulan) r = x; });
+        if (!r || !isAdmin()) return;
+        var cells = document.querySelectorAll('[data-linkcell-absensi="' + bulan + '"]');
+        var cell = null;
+        for (var i = 0; i < cells.length; i++) { if (cells[i].offsetParent !== null) { cell = cells[i]; break; } }
+        if (!cell) cell = cells[0];
+        if (!cell) return;
+        var urlX = r.x ? "https://drive.google.com/file/d/" + r.x + "/view" : "";
+        var urlP = r.p ? "https://drive.google.com/file/d/" + r.p + "/view" : "";
+        cell.innerHTML =
+          "<div style=\"display:flex; flex-direction:column; gap:6px; min-width:220px\">" +
+          "<input type=\"url\" data-linkx-absensi placeholder=\"Tempel link Excel (Drive)\" value=\"" + urlX + "\" />" +
+          "<input type=\"url\" data-linkp-absensi placeholder=\"Tempel link PDF (Drive)\" value=\"" + urlP + "\" />" +
+          "<div style=\"display:flex; gap:6px\"><button class=\"btn gold\" type=\"button\" data-simpan-link-absensi>Simpan</button>" +
+          "<button class=\"btn ghost\" type=\"button\" data-batal-link-absensi>Batal</button></div>" +
+          "<span class=\"page-sub\" data-linkstatus-absensi style=\"margin:0\"></span></div>";
+        cell.querySelector("[data-batal-link-absensi]").addEventListener("click", function(){ renderLaporanDinas(); });
+        cell.querySelector("[data-simpan-link-absensi]").addEventListener("click", function(){
+          var nx = driveIdDariLink(cell.querySelector("[data-linkx-absensi]").value);
+          var np = driveIdDariLink(cell.querySelector("[data-linkp-absensi]").value);
+          var stEl = cell.querySelector("[data-linkstatus-absensi]");
+          if (nx === null || np === null) { stEl.textContent = "⚠️ Link tidak dikenali — tempel link file Google Drive atau ID-nya."; return; }
+          stEl.textContent = "Menyimpan…";
+          simpanLinkAbsensi(bulan, nx, np).then(function(){
+            toast("✅ Link Drive rekap absensi " + bulan + " 2026 tersimpan & terverifikasi di server.");
+            renderLaporanDinas();
+          }).catch(function(e){
+            stEl.textContent = "⚠️ " + (e && e.message ? e.message : "Gagal menyimpan link.");
+          });
+        });
+      }
       function renderLaporanDinas(){
         var penuh = 0, sebagian = 0;
         $("tblLaporanD1").innerHTML = LAPORAN_D1_2026.map(function(r){
@@ -2726,8 +2797,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         }).join("");
         var doneAb = 0;
         $("tblLaporanAbsensi").innerHTML = LAPORAN_ABSENSI_2026.map(function(r){
-          if (r.s) doneAb++;
-          return "<tr><td>" + r.b + " 2026</td><td>" + (r.s ? "✅ Sudah" : "✗ Belum") + "</td><td>" + (r.ket || "–") + "</td></tr>";
+          var st;
+          if (r.x && r.p) { st = "✅ Sudah"; doneAb++; }
+          else if (r.x || r.p) { st = "◐ " + (r.p ? "PDF saja" : "Excel saja"); }
+          else st = "✗ Belum";
+          function lk(id, label){ return id ? "<a href=\"https://drive.google.com/file/d/" + id + "/view\" target=\"_blank\" rel=\"noopener\">" + label + "</a>" : "–"; }
+          return "<tr><td>" + r.b + " 2026</td><td>" + lk(r.x, "Excel") + "</td><td>" + lk(r.p, "PDF") + "</td><td data-linkcell-absensi=\"" + r.b + "\">" + linkCellHtmlAbsensi(r) + "</td><td>" + st + "</td></tr>";
         }).join("");
         /* Kartu untuk layar HP (tabel disembunyikan di bawah 760px) */
         $("laporanD1Cards").innerHTML = LAPORAN_D1_2026.map(function(r){
@@ -2740,11 +2815,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">" + r.b + " 2026</span><span class=\"lc-status\">" + st + "</span></div>" + (links ? "<div class=\"lc-links\">" + links + "</div>" : "") + "<div data-linkcell=\"" + r.b + "\">" + linkCellHtml(r) + "</div></div>";
         }).join("");
         $("laporanAbsensiCards").innerHTML = LAPORAN_ABSENSI_2026.map(function(r){
-          return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">" + r.b + " 2026</span><span class=\"lc-status\">" + (r.s ? "✅ Sudah" : "✗ Belum") + "</span></div>" + (r.ket ? "<div class=\"lc-ket\">" + r.ket + "</div>" : "") + "</div>";
+          var st;
+          if (r.x && r.p) st = "✅ Sudah";
+          else if (r.x || r.p) st = "◐ " + (r.p ? "PDF saja" : "Excel saja");
+          else st = "✗ Belum";
+          function lk(id, label){ return id ? "<a href=\"https://drive.google.com/file/d/" + id + "/view\" target=\"_blank\" rel=\"noopener\">" + label + "</a>" : ""; }
+          var links = [lk(r.x, "Excel"), lk(r.p, "PDF")].filter(Boolean).join("");
+          return "<div class=\"laporan-card\"><div class=\"lc-head\"><span class=\"lc-month\">" + r.b + " 2026</span><span class=\"lc-status\">" + st + "</span></div>" + (links ? "<div class=\"lc-links\">" + links + "</div>" : "") + (r.ket ? "<div class=\"lc-ket\">" + r.ket + "</div>" : "") + "<div data-linkcell-absensi=\"" + r.b + "\">" + linkCellHtmlAbsensi(r) + "</div></div>";
         }).join("");
         $("laporanRingkasan").textContent = "Daftar 1: " + penuh + " dari 12 bulan 2026 lengkap" + (sebagian ? " · " + sebagian + " bulan sebagian" : "") + " · Rekapitulasi Absensi: " + doneAb + " dari 12 bulan 2026 sudah ✅.";
         document.querySelectorAll("[data-ubah-link]").forEach(function(b){
           b.addEventListener("click", function(){ editLinkD1(b.getAttribute("data-ubah-link")); });
+        });
+        document.querySelectorAll("[data-ubah-link-absensi]").forEach(function(b){
+          b.addEventListener("click", function(){ editLinkAbsensi(b.getAttribute("data-ubah-link-absensi")); });
         });
       }
 
