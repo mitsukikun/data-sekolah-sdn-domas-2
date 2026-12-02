@@ -699,6 +699,10 @@
         width:100%; padding:10px 12px; border-radius:10px; min-height:44px;
         border:1px solid var(--line); background:var(--surface); color:var(--ink);
       }
+      .edit-field textarea{
+        width:100%; padding:10px 12px; border-radius:10px; min-height:64px;
+        border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; resize:vertical;
+      }
       .edit-field input[readonly]{ opacity:.65; }
       .modal-card{
         background:var(--surface); color:var(--ink); width:min(94vw,560px); max-height:88vh; overflow:auto;
@@ -900,6 +904,7 @@
         </div>
         <div class="drawer-sec">Utama</div>
         <button class="tab-btn active" data-page="dashboard" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</button>
+        <button class="tab-btn" data-page="identitas" id="tabIdentitas" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-6 7 6v12"/><path d="M9 21v-5h6v5"/><path d="M12 10v1"/></svg>Identitas Sekolah</button>
         <button class="tab-btn" data-page="absensi" id="tabAbsensi" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="tabAbsensiLabel">Absensi</span></button>
         <button class="tab-btn" data-page="absensi-siswa" id="tabAbsensiSiswa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Absensi Siswa</button>
         <button class="tab-btn" data-page="qr-absensi" id="tabQrAbsensi" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>QR Absensi</button>
@@ -913,6 +918,7 @@
         <button class="tab-btn" id="tabERapor" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>e-Rapor&nbsp;<span aria-hidden="true">↗</span></button>
         <div class="drawer-sec" id="secLainnya">Lainnya</div>
         <button class="tab-btn" data-page="upload" id="tabUpload" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Upload Data</button>
+        <button class="tab-btn" data-page="tools" id="tabTools" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Tools</button>
         <div class="drawer-foot">
           <div class="drawer-user">
             <b id="drawerUserName">&mdash;</b>
@@ -932,12 +938,12 @@
           <div class="panel" id="panelIdentitas">
             <h3>Identitas Sekolah</h3>
             <ul class="info-list">
-              <li><span class="k">Nama Sekolah</span><span>SD Negeri Domas 2</span></li>
-              <li><span class="k">NPSN / NSS</span><span>20606102 / 101280422005</span></li>
-              <li><span class="k">Alamat</span><span>Pasar Ikan Domas, Desa Domas, Kec. Pontang, Kab. Serang, Banten 42192</span></li>
-              <li><span class="k">Telepon</span><span>081511770083</span></li>
-              <li><span class="k">Email</span><span>sdnegeridomas2@gmail.com</span></li>
-              <li><span class="k">Kepala Sekolah</span><span>Bahtiar Rifa'i, S.Pd.</span></li>
+              <li><span class="k">Nama Sekolah</span><span id="idvNama">SD Negeri Domas 2</span></li>
+              <li><span class="k">NPSN / NSS</span><span id="idvNpsn">20606102 / 101280422005</span></li>
+              <li><span class="k">Alamat</span><span id="idvAlamat">Pasar Ikan Domas, Desa Domas, Kec. Pontang, Kab. Serang, Banten 42192</span></li>
+              <li><span class="k">Telepon</span><span id="idvTelepon">081511770083</span></li>
+              <li><span class="k">Email</span><span id="idvEmail">sdnegeridomas2@gmail.com</span></li>
+              <li><span class="k">Kepala Sekolah</span><span id="idvKepsek">Bahtiar Rifa'i, S.Pd.</span></li>
             </ul>
           </div>
           <div class="stat-grid">
@@ -958,6 +964,61 @@
           <div class="panel" id="panelUploadInfo" hidden>
             <h3>Upload Terakhir (sesi ini)</h3>
             <ul class="history-list" id="dashHistory"></ul>
+          </div>
+        </section>
+
+        <!-- IDENTITAS SEKOLAH -->
+        <section class="page" id="page-identitas">
+          <h2>Identitas Sekolah</h2>
+          <p class="page-sub">Data identitas sekolah yang tampil di Dashboard dan dipakai di laporan. Hanya admin &amp; kepala sekolah yang bisa mengubahnya; perubahan tersimpan di server dan berlaku untuk semua akun.</p>
+          <div class="panel">
+            <h3>Data Sekolah</h3>
+            <div class="edit-field"><label for="idf-nama">Nama Sekolah</label><input id="idf-nama" type="text" /></div>
+            <div class="edit-field"><label for="idf-npsn">NPSN</label><input id="idf-npsn" type="text" inputmode="numeric" /></div>
+            <div class="edit-field"><label for="idf-nss">NSS</label><input id="idf-nss" type="text" inputmode="numeric" /></div>
+            <div class="edit-field"><label for="idf-alamat">Alamat</label><textarea id="idf-alamat" rows="2"></textarea></div>
+            <div class="edit-field"><label for="idf-telepon">Telepon</label><input id="idf-telepon" type="text" /></div>
+            <div class="edit-field"><label for="idf-email">Email</label><input id="idf-email" type="email" /></div>
+            <div class="edit-field"><label for="idf-kepsek">Kepala Sekolah</label><input id="idf-kepsek" type="text" /></div>
+            <div class="edit-field"><label for="idf-tahun">Tahun Ajaran</label><input id="idf-tahun" type="text" placeholder="2026/2027" /></div>
+            <p class="page-sub" id="identitasStatus"></p>
+            <button class="btn gold" id="btnSimpanIdentitas" type="button">Simpan Identitas Sekolah</button>
+          </div>
+        </section>
+
+        <!-- TOOLS (ADMIN/OPS) -->
+        <section class="page" id="page-tools">
+          <h2>Tools</h2>
+          <p class="page-sub">Perkakas admin/operator — semua akses pengelolaan website dalam satu tempat.</p>
+          <div class="panel">
+            <h3>Pintasan Admin</h3>
+            <div style="display:flex; gap:10px; flex-wrap:wrap">
+              <button class="btn" type="button" data-goto="upload">Upload Data</button>
+              <button class="btn" type="button" data-goto="qr-absensi">QR Absensi</button>
+              <button class="btn" type="button" data-goto="daftar1">Daftar 1</button>
+              <button class="btn" type="button" data-goto="laporan-dinas">Laporan Dinas</button>
+              <button class="btn" type="button" data-goto="identitas">Identitas Sekolah</button>
+              <button class="btn" type="button" data-goto="guru">Data Guru</button>
+              <button class="btn" type="button" data-goto="tendik">Data Tendik</button>
+              <button class="btn" type="button" id="btnToolsERapor">e-Rapor ↗</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Cadangan Data</h3>
+            <p class="page-sub" style="margin:0 0 12px">Unduh seluruh data website (siswa, guru, tendik, identitas sekolah) sebagai satu file JSON untuk cadangan.</p>
+            <button class="btn gold" id="btnToolsBackup" type="button">Unduh Backup JSON</button>
+            <p class="page-sub" id="toolsBackupStatus" style="margin:10px 0 0"></p>
+          </div>
+          <div class="panel">
+            <h3>Sesi &amp; Server</h3>
+            <ul class="info-list">
+              <li><span class="k">Masuk sebagai</span><span id="toolsUser">—</span></li>
+              <li><span class="k">Peran</span><span id="toolsRole">—</span></li>
+              <li><span class="k">Sekolah</span><span id="toolsSekolah">—</span></li>
+            </ul>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px">
+              <button class="btn" type="button" id="btnToolsSheet">Buka Spreadsheet Backend</button>
+            </div>
           </div>
         </section>
 
@@ -1118,7 +1179,7 @@
           <h2 id="absensiTitle">Absensi</h2>
           <p class="page-sub">Catat waktu datang dan pulang. Waktu dicatat otomatis dari server (WIB) dan tidak bisa diubah. Datang setelah pukul 07:30 dicatat Terlambat.</p>
           <div class="toolbar">
-            <label class="page-sub" style="margin:0">Bulan <input type="month" id="absensiBulan" value="2026-11"></label>
+            <label class="page-sub" style="margin:0">Bulan <input type="month" id="absensiBulan"></label>
             <button class="btn ghost" id="btnMuatAbsensi" type="button">Muat Ulang</button>
           </div>
           <div id="absensiSaya">
@@ -1689,6 +1750,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           currentUser = res;
           return loadAllData();
         }).then(function(){
+          return muatIdentitas();
+        }).then(function(){
           enterApp();
         }).catch(function(e){
           err.textContent = e.message || "Login gagal. Coba lagi.";
@@ -1750,6 +1813,93 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           DATA.tendik = r[2] && r[2].rows ? r[2].rows.map(normPtk) : [];
         });
       }
+
+      /* ---------- IDENTITAS SEKOLAH (menu Utama, admin/kepsek) ----------
+         Nilai tampil di panel Dashboard + sub-judul Dashboard. Nilai awal =
+         data Dapodik yang selama ini tertulis di halaman; begitu backend
+         v23 menyimpan perubahan, nilai server yang dipakai. */
+      var IDENTITAS_DEFAULT = {
+        nama: "SD Negeri Domas 2", npsn: "20606102", nss: "101280422005",
+        alamat: "Pasar Ikan Domas, Desa Domas, Kec. Pontang, Kab. Serang, Banten 42192",
+        telepon: "081511770083", email: "sdnegeridomas2@gmail.com",
+        kepsek: "Bahtiar Rifa'i, S.Pd.", tahun: "2026/2027"
+      };
+      var IDENTITAS = {};
+      Object.keys(IDENTITAS_DEFAULT).forEach(function(k){ IDENTITAS[k] = IDENTITAS_DEFAULT[k]; });
+      function renderIdentitas(){
+        var v = IDENTITAS;
+        $("idvNama").textContent = v.nama || "—";
+        $("idvNpsn").textContent = (v.npsn || "—") + " / " + (v.nss || "—");
+        $("idvAlamat").textContent = v.alamat || "—";
+        $("idvTelepon").textContent = v.telepon || "—";
+        $("idvEmail").textContent = v.email || "—";
+        $("idvKepsek").textContent = v.kepsek || "—";
+        ["nama", "npsn", "nss", "alamat", "telepon", "email", "kepsek", "tahun"].forEach(function(k){
+          var el = $("idf-" + k); if (el) el.value = v[k] || "";
+        });
+      }
+      function muatIdentitas(){
+        return api({ action: "identitas", session: session }).then(function(res){
+          if (res && res.ok && res.identitas) {
+            Object.keys(IDENTITAS_DEFAULT).forEach(function(k){
+              if (res.identitas[k] != null && String(res.identitas[k]) !== "") IDENTITAS[k] = String(res.identitas[k]);
+            });
+          }
+          renderIdentitas();
+        }).catch(function(){ renderIdentitas(); });
+      }
+      renderIdentitas();
+      $("btnSimpanIdentitas").addEventListener("click", function(){
+        var data = {};
+        ["nama", "npsn", "nss", "alamat", "telepon", "email", "kepsek", "tahun"].forEach(function(k){
+          data[k] = ($("idf-" + k).value || "").trim();
+        });
+        if (!data.nama) { $("identitasStatus").textContent = "⚠️ Nama sekolah tidak boleh kosong."; return; }
+        var btn = $("btnSimpanIdentitas"); btn.disabled = true;
+        $("identitasStatus").innerHTML = '<span class="spinner" style="border-color:rgba(2,132,199,.3);border-top-color:var(--brand)"></span> Menyimpan ke server…';
+        var body = new URLSearchParams();
+        body.set("action", "identitas_simpan"); body.set("session", session);
+        Object.keys(data).forEach(function(k){ body.set(k, data[k]); });
+        fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+          .catch(function(){ /* respons no-cors tidak bisa dibaca; verifikasi lewat muat ulang */ })
+          .then(function(){ return new Promise(function(r){ setTimeout(r, 3500); }); })
+          .then(function(){ return api({ action: "identitas", session: session }); })
+          .then(function(check){
+            if (!check || !check.ok || !check.identitas) throw new Error("Simpan belum terverifikasi di server.");
+            var cocok = ["nama", "npsn", "nss", "alamat", "telepon", "email", "kepsek", "tahun"].every(function(k){
+              return String(check.identitas[k] || "") === data[k];
+            });
+            if (!cocok) throw new Error("Simpan belum terverifikasi di server (data yang terbaca belum cocok).");
+            Object.keys(data).forEach(function(k){ IDENTITAS[k] = data[k]; });
+            renderIdentitas(); renderDashboard();
+            $("identitasStatus").textContent = "✅ Identitas sekolah tersimpan & terverifikasi di server.";
+            toast("✅ Identitas sekolah tersimpan.");
+          })
+          .catch(function(e){
+            $("identitasStatus").textContent = "⚠️ " + e.message + " Perubahan belum diterapkan — periksa koneksi lalu coba lagi.";
+            toast("Simpan identitas belum terverifikasi. Coba lagi ya, bos.", true);
+          })
+          .then(function(){ btn.disabled = false; });
+      });
+
+      /* ---------- TOOLS (menu admin/ops) ---------- */
+      function renderTools(){
+        if (!$("toolsUser") || !currentUser) return;
+        $("toolsUser").textContent = titleCase(currentUser.nama || currentUser.username || "—");
+        $("toolsRole").textContent = roleLabel(currentUser);
+        $("toolsSekolah").textContent = IDENTITAS.nama + " (NPSN " + IDENTITAS.npsn + ")";
+      }
+      document.querySelectorAll("#page-tools [data-goto]").forEach(function(b){
+        b.addEventListener("click", function(){ goPage(b.getAttribute("data-goto")); window.scrollTo(0, 0); });
+      });
+      $("btnToolsERapor").addEventListener("click", function(){ window.open("https://mitsukikun.github.io/e-rapor-sd-2026-2027/", "_blank", "noopener"); });
+      $("btnToolsSheet").addEventListener("click", function(){ window.open("https://docs.google.com/spreadsheets/d/1r2f6MUYadxssxRqhnCgnp3He8_7THVKxjSLhZPKK1e0/edit", "_blank", "noopener"); });
+      $("btnToolsBackup").addEventListener("click", function(){
+        var stamp = new Date().toISOString().slice(0, 10);
+        var data = { aplikasi: "Data Sekolah SDN Domas 2", tanggal: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB", identitas: IDENTITAS, siswa: DATA.siswa, guru: DATA.guru, tendik: DATA.tendik };
+        saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }), "backup-data-sekolah-" + stamp + ".json");
+        $("toolsBackupStatus").textContent = "✅ Backup diunduh: " + DATA.siswa.length + " siswa, " + DATA.guru.length + " guru, " + DATA.tendik.length + " tendik.";
+      });
 
       /* ---------- ATURAN AKSES PER KELAS ----------
          Admin & kepsek: semua menu, semua kelas, Data Guru, Data Tendik, Upload.
@@ -1821,6 +1971,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("secLainnya").hidden = !isAdmin();
         /* Menu lengkap hanya untuk admin */
         $("tabUpload").hidden = !isAdmin();
+        $("tabIdentitas").hidden = !isAdmin();
+        $("tabTools").hidden = !isAdmin();
         $("tabGuru").hidden = !isAdmin();
         $("tabTendik").hidden = !isAdmin();
         $("tabDaftar1").hidden = !isAdmin();
@@ -1848,7 +2000,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("btnProfil").hidden = !findOwnRecord();
         scene.style.display = "none";
         $("app").hidden = false;
-        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); renderLaporanDinas(); renderAbsensi();
+        renderDashboard(); renderSiswa(); renderPeople(); renderDaftar1(); renderLaporanDinas(); renderAbsensi(); renderTools();
         window.scrollTo(0, 0);
         toast("Selamat datang, " + titleCase(currentUser.nama || "") + " 👋");
       }
@@ -1993,10 +2145,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var kAktif = scopeKelasAktif();
         $("lblTotalSiswa").textContent = (admin || isTendik()) ? "Total Siswa" : "Total Siswa Kelas " + kAktif;
         $("dashSub").textContent = (admin || isTendik())
-          ? "Ringkasan data SD Negeri Domas 2 tahun ajaran 2026/2027."
+          ? "Ringkasan data " + IDENTITAS.nama + " tahun ajaran " + IDENTITAS.tahun + "."
           : (isWali()
-              ? "Ringkasan data Kelas " + kAktif + " — kelas Anda — tahun ajaran 2026/2027."
-              : "Ringkasan data per kelas — sedang menampilkan Kelas " + kAktif + ", tahun ajaran 2026/2027.");
+              ? "Ringkasan data Kelas " + kAktif + " — kelas Anda — tahun ajaran " + IDENTITAS.tahun + "."
+              : "Ringkasan data per kelas — sedang menampilkan Kelas " + kAktif + ", tahun ajaran " + IDENTITAS.tahun + ".");
         /* Pemilih kelas di dashboard hanya untuk kepsek & guru mapel */
         var showChips = !admin && !isWali() && !isTendik();
         $("dashChips").hidden = !showChips;
@@ -2587,15 +2739,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         body.set("tipe", tipe);
         toast("Mencatat absen " + tipe + "…");
         fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
-          .then(function(){ return api({ action: "absensi", session: session, bulan: absensiBulan() }); })
+          .then(function(){ return api({ action: "absensi", session: session, bulan: absensiBulanIni() }); })
           .then(function(res){
             if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Gagal menyimpan absensi.");
-            absensiRows = res.rows || [];
-            renderAbsensiSaya();
-            if (isAdmin()) renderAbsensiRekap();
-            var sesudah = absensiBarisHariIni();
+            var t = absensiHariIni();
+            var sesudah = null;
+            (res.rows || []).forEach(function(r){ if (!sesudah && r.tanggal === t && absensiMilikSaya(r)) sesudah = r; });
             var jam = sesudah && (tipe === "datang" ? sesudah.datang : sesudah.pulang);
-            if (jam) toast("✅ Absen " + tipe + " tercatat pukul " + jam + ".");
+            if (jam) { toast("✅ Absen " + tipe + " tercatat pukul " + jam + "."); renderAbsensi(); }
             else toast("Absen belum tercatat, coba lagi.");
           })
           .catch(function(e){ toast(e && e.message ? e.message : "Gagal menyimpan absensi.", true); });
@@ -2961,7 +3112,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
          Satu-satunya jalan edit bagi guru: (1) identitas dirinya sendiri
          lewat tombol Profil Saya, (2) data siswa kelasnya lewat tombol
          Edit di detail siswa. Tidak ada editor untuk data guru lain,
-         tendik, data sekolah, atau akun. */
+         tendik, atau akun. (Data sekolah diedit admin/kepsek lewat
+         menu Utama → Identitas Sekolah.) */
       var editCtx = null; // {jenis, index, fields:[{key,...}], kunci:fn(record)->string}
       function editFieldHtml(f){
         var id = "ef-" + f.key;
@@ -3448,7 +3600,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           .sort(function(a, b){ return String(a.nama || "").localeCompare(String(b.nama || "")); });
         var terisi = 0;
         list.forEach(function(x){ if (statusSiswaHariIni(x.nisn)) terisi++; });
-        $("absSiswaInfo").textContent = "Kelas " + k + ": " + terisi + " dari " + list.length + " siswa sudah ditandai hari ini.";
+        $("absSiswaInfo").textContent = "Kelas " + k + ": " + terisi + " dari " + list.length + " siswa sudah ditandai hari ini." + (isMapel() ? " · Rekap dari wali kelas (lihat saja)." : "");
         $("tblAbsSiswaHariIni").innerHTML = list.length ? list.map(function(x, i){
           var r = statusSiswaHariIni(x.nisn);
           var st = r ? r.status : "—";
@@ -3460,7 +3612,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           function btn(label, status, cls){
             return '<button class="btn' + (r && r.status === status ? " " + cls : "") + '" type="button" data-nisn="' + esc(x.nisn || "") + '" data-status="' + status + '">' + label + '</button>';
           }
-          return "<tr><td>" + (i + 1) + "</td><td>" + esc(x.nama || "") + "</td><td>" + (padNum(x.nisn, 10) || "-") + "</td><td>" + esc(st) + esc(jam) + esc(src) + "</td><td><div class=\"abs-btns\">" + btn("H", "Hadir", "on-h") + btn("S", "Sakit", "on-s") + btn("I", "Izin", "on-i") + btn("A", "Alpa", "on-a") + "</div></td></tr>";
+          return "<tr><td>" + (i + 1) + "</td><td>" + esc(x.nama || "") + "</td><td>" + (padNum(x.nisn, 10) || "-") + "</td><td>" + esc(st) + esc(jam) + esc(src) + "</td><td>" + (isMapel() ? "<span class=\"page-sub\">Rekap wali kelas</span>" : "<div class=\"abs-btns\">" + btn("H", "Hadir", "on-h") + btn("S", "Sakit", "on-s") + btn("I", "Izin", "on-i") + btn("A", "Alpa", "on-a") + "</div>") + "</td></tr>";
         }).join("") : "<tr><td colspan=\"5\">Tidak ada siswa di Kelas " + k + ".</td></tr>";
         $("tblAbsSiswaHariIni").querySelectorAll("button[data-status]").forEach(function(b){
           b.addEventListener("click", function(){ simpanAbsensiSiswa(b.getAttribute("data-nisn"), b.getAttribute("data-status")); });
