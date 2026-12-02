@@ -1461,6 +1461,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var WA_LINK = "https://wa.me/6285814339100";
 
       var session = null;
+      /* HOTFIX 2 Des 2026 ~09:25 — simpan data siswa DIMATIKAN sementara:
+         uji tambah siswa admin membuktikan backend datasekolah_save
+         mengganti SELURUH tab Siswa dengan baris yang dikirim (bukan
+         hanya kelasnya), sehingga 138 siswa Kelas 2-6 terhapus dari
+         server. Jangan ubah flag ini sebelum backend v26 + restore 157
+         siswa selesai dan terverifikasi. */
+      var SISWA_MAINTENANCE = true;
       var currentUser = null;
       var DATA = { siswa: [], guru: [], tendik: [] };
       var uploadHistory = [];
@@ -3250,6 +3257,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         ev.preventDefault();
         if (!editCtx) return;
         var ctx = editCtx;
+        if (ctx.jenis === "siswa" && SISWA_MAINTENANCE) { $("editStatus").textContent = "⚠️ Simpan data siswa dimatikan sementara — server sedang diperbaiki."; $("btnEditSave").disabled = false; return; }
         var updated = {};
         Object.keys(ctx.record).forEach(function(k){ updated[k] = ctx.record[k]; });
         ctx.fields.forEach(function(f){
@@ -3369,6 +3377,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
          Simpan selalu mengirim SELURUH daftar kelas yang bersangkutan
          lewat persistSiswaKelas — tidak pernah kelas lain. */
       function openTambahSiswa(){
+        if (SISWA_MAINTENANCE) { toast("Tambah siswa dimatikan sementara — server sedang diperbaiki.", true); return; }
         if (!isWali() && !isAdmin()) return;
         var k = isWali() ? myKelas() : 1;
         var kosong = {
@@ -3410,6 +3419,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var pendingDeleteIdx = null;
       var pendingDeletePerson = null;
       function askDeleteSiswa(idx){
+        if (SISWA_MAINTENANCE) { toast("Hapus siswa dimatikan sementara — server sedang diperbaiki.", true); return; }
         if (!isWali() && !isAdmin()) return;
         var x = DATA.siswa[idx];
         if (!x) return;
@@ -3445,6 +3455,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             });
           return;
         }
+        if (SISWA_MAINTENANCE) { $("confirmStatus").textContent = "⚠️ Hapus siswa dimatikan sementara — server sedang diperbaiki."; return; }
         if (pendingDeleteIdx === null || (!isWali() && !isAdmin())) return;
         var x = DATA.siswa[pendingDeleteIdx];
         if (!x || (isWali() && Number(x.kelas) !== myKelas())) { closeConfirm(); return; }
