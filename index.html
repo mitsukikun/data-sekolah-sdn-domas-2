@@ -1394,12 +1394,12 @@
 
         <section class="page" id="page-upload">
           <h2>Upload Data Dapodik</h2>
-          <p class="page-sub">Kirim file Excel/CSV dari Dapodik — sistem otomatis mengenali jenis data, memisahkan siswa per kelas, lalu menggabungkan dengan data yang sudah ada (berdasarkan NISN/NUPTK).</p>
+          <p class="page-sub">Pilih file apa saja — Excel/CSV Dapodik, JSON, PDF, Word, gambar, dan lainnya. Sistem membaca isi file lalu otomatis mengerjakan maksudnya: data siswa/guru/tendik digabung ke website, absensi dicatat, file lain disimpan sebagai arsip. Tidak perlu memilih jenis — cukup pilih file.</p>
           <div class="dropzone" id="dropzone">
             <div class="dz-icon" aria-hidden="true">📥</div>
-            <p><b>Seret &amp; letakkan file di sini</b><br />atau pilih dari perangkat Anda (.xlsx / .xls / .csv)</p>
+            <p><b>Seret &amp; letakkan file di sini</b><br />atau pilih dari perangkat Anda (semua file: Excel, CSV, JSON, PDF, Word, gambar, dll)</p>
             <button class="btn gold" id="btnPickFile" type="button">Pilih File</button>
-            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
+            <input type="file" id="fileInput" accept="*/*" hidden />
           </div>
 
           <div class="preview-box panel" id="previewBox">
@@ -2391,7 +2391,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var has = uploadHistory.length > 0;
         $("panelUploadInfo").hidden = !has;
         var html = uploadHistory.map(function(h){
-          return '<li><span>📄 <b>' + esc(h.file) + '</b></span><span>' + esc(h.ringkasan) + '</span><span class="h-when">' + esc(h.kapan) + '</span></li>';
+          return '<li><span>📄 <b>' + esc(h.file) + '</b></span><span>' + esc(h.ringkasan) + '</span>' + (h.unduh ? '<span><a href="' + h.unduh + '" download="' + esc(h.file) + '">⬇ Unduh</a></span>' : '') + (h.drive ? '<span><a href="' + esc(h.drive) + '" target="_blank" rel="noopener">Buka di Drive</a></span>' : '') + '<span class="h-when">' + esc(h.kapan) + '</span></li>';
         }).join("");
         $("dashHistory").innerHTML = html;
         $("uploadHistory").innerHTML = has ? html : '<li><span class="h-when">Belum ada upload pada sesi ini.</span></li>';
@@ -3784,7 +3784,47 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       fi.addEventListener("change", function(){ if (fi.files && fi.files[0]) handleFile(fi.files[0]); fi.value = ""; });
 
       function normHead(s){ return String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+      /* ---------- UPLOAD: deteksi maksud otomatis dari ISI file ----------
+         Satu kali pilih file → sistem yang bekerja. Bos tidak memilih jenis.
+         - Excel/CSV/JSON berisi tabel NISN/nama/rombel → data siswa (alur lama);
+           NUPTK/nama → guru/tendik (alur lama).
+         - Tabel tanggal + nama + status → absensi siswa (absensi_siswa_simpan).
+         - PDF → teks diekstrak (pdf.js); bila seperti tabel data → alur di atas,
+           bila tidak → arsip.
+         - File lain / isi tak dikenali → arsip sesi ini (bukan error).
+         Arsip permanen di Drive butuh ApiUpload-v41.gs di backend (belum ada
+         action upload umum di backend live — dicek 3 Des 2026: upload_file,
+         upload_arsip, arsip semua "aksi tidak dikenal"; upload_foto hanya
+         untuk foto profil JPEG ≤45.000 karakter). */
+      var pendingAbsensi = null; // {rows, fileName, tidakDikenali, tanggal}
+      var pendingArsip = null; // {file, name, size, jenis, url}
+      function formatUkuran(b){
+        b = Number(b) || 0;
+        if (b < 1024) return b + " B";
+        if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+        return (b / (1024 * 1024)).toFixed(2) + " MB";
+      }
+      function jenisArsipDariNama(nama){
+        var m = String(nama || "").toLowerCase().match(/\.([a-z0-9]+)$/);
+        var ext = m ? m[1] : "";
+        if (ext === "pdf") return "PDF";
+        if (ext === "doc" || ext === "docx") return "Word";
+        if (ext === "xlsx" || ext === "xls" || ext === "csv") return "Excel/CSV";
+        if (ext === "json") return "JSON";
+        if (["jpg", "jpeg", "png", "gif", "webp", "bmp"].indexOf(ext) >= 0) return "Gambar";
+        if (["zip", "rar", "7z"].indexOf(ext) >= 0) return "ZIP";
+        if (ext === "txt") return "Teks";
+        return ext ? ext.toUpperCase() : "File";
+      }
       function handleFile(file){
+        if (!file) return;
+        var nama = String(file.name || "");
+        if (/\.(xlsx|xls|csv)$/i.test(nama)) { handleFileExcel(file); return; }
+        if (/\.json$/i.test(nama)) { handleFileJson(file); return; }
+        if (/\.pdf$/i.test(nama) || file.type === "application/pdf") { handleFilePdf(file); return; }
+        tampilkanArsip(file, "");
+      }
+      function handleFileExcel(file){
         if (!window.XLSX) { toast("Library pembaca Excel belum termuat. Periksa koneksi internet lalu coba lagi.", true); return; }
         toast("Membaca file " + file.name + " …");
         var reader = new FileReader();
@@ -3793,13 +3833,257 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             var wb = XLSX.read(new Uint8Array(reader.result), { type: "array", cellDates: true });
             var ws = wb.Sheets[wb.SheetNames[0]];
             var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true });
-            processAoa(aoa, file.name);
+            routeAoa(aoa, file.name, file);
           } catch (e) {
             toast("File tidak bisa dibaca: " + e.message, true);
           }
         };
         reader.onerror = function(){ toast("Gagal membaca file dari perangkat.", true); };
         reader.readAsArrayBuffer(file);
+      }
+      /* Arahkan tabel (array-of-arrays) menurut ISI header-nya — absensi dicek
+         dulu supaya tabel absensi yang ikut membawa kolom NISN tidak salah
+         dibaca sebagai data guru/tendik. */
+      function routeAoa(aoa, fileName, file){
+        var ah = -1, aMap = {};
+        for (var r2 = 0; r2 < Math.min(aoa.length, 20); r2++) {
+          var row2 = aoa[r2] || [];
+          var n2 = row2.map(normHead);
+          var adaTgl = n2.indexOf("tanggal") >= 0, adaNama = n2.indexOf("nama") >= 0;
+          var adaStatus = n2.indexOf("status") >= 0 || n2.indexOf("kehadiran") >= 0 || n2.indexOf("keterangan") >= 0;
+          if (adaTgl && adaNama && adaStatus) {
+            ah = r2;
+            n2.forEach(function(n, i){ if (n && aMap[n] === undefined) aMap[n] = i; });
+            break;
+          }
+        }
+        if (ah >= 0) { processAbsensiAoa(aoa, ah, aMap, fileName, file); return; }
+        var hi = -1, headMap = {};
+        for (var r = 0; r < Math.min(aoa.length, 20); r++) {
+          var row = aoa[r] || [];
+          var norms = row.map(normHead);
+          if ((norms.indexOf("nisn") >= 0 || norms.indexOf("nuptk") >= 0) && norms.indexOf("nama") >= 0) {
+            hi = r;
+            norms.forEach(function(n, i){ if (n && headMap[n] === undefined) headMap[n] = i; });
+            break;
+          }
+        }
+        if (hi >= 0) { processAoa(aoa, fileName); return; }
+        tampilkanArsip(file, "Isi tabel tidak dikenali sebagai data siswa/guru/tendik maupun absensi.");
+      }
+      function handleFileJson(file){
+        toast("Membaca file " + file.name + " …");
+        var reader = new FileReader();
+        reader.onload = function(){
+          try {
+            var data = JSON.parse(String(reader.result || ""));
+            var rows = Array.isArray(data) ? data : (data && Array.isArray(data.rows) ? data.rows : (data && Array.isArray(data.data) ? data.data : null));
+            if (!rows || !rows.length || typeof rows[0] !== "object") { tampilkanArsip(file, "Isi JSON bukan daftar baris data."); return; }
+            var keys = [];
+            rows.forEach(function(o){ Object.keys(o).forEach(function(k){ if (keys.indexOf(k) < 0) keys.push(k); }); });
+            var aoa = [keys];
+            rows.forEach(function(o){ aoa.push(keys.map(function(k){ var v = o[k]; return v == null ? null : v; })); });
+            routeAoa(aoa, file.name, file);
+          } catch (e) { tampilkanArsip(file, "JSON tidak bisa dibaca: " + e.message); }
+        };
+        reader.onerror = function(){ toast("Gagal membaca file dari perangkat.", true); };
+        reader.readAsText(file);
+      }
+      function handleFilePdf(file){
+        toast("Membaca file " + file.name + " …");
+        sppdMuatPdfJs().then(function(){ return file.arrayBuffer(); }).then(function(buf){
+          return window.pdfjsLib.getDocument({ data: buf }).promise;
+        }).then(function(pdf){
+          var jobs = [];
+          for (var p = 1; p <= pdf.numPages; p++) {
+            jobs.push(pdf.getPage(p).then(function(page){
+              return page.getTextContent().then(function(tc){
+                return tc.items.map(function(it){ return it.str + (it.hasEOL ? "\n" : " "); }).join("");
+              });
+            }));
+          }
+          return Promise.all(jobs).then(function(pages){ return { teks: pages.join("\n"), halaman: pdf.numPages }; });
+        }).then(function(hasil){
+          var teks = hasil.teks || "";
+          if (teks.replace(/\s+/g, "").length < 20) { tampilkanArsip(file, "Teks tidak terbaca — PDF ini kemungkinan hasil pindaian (gambar)."); return; }
+          var aoa = teksPdfKeAoa(teks);
+          if (aoa) { routeAoa(aoa, file.name, file); return; }
+          tampilkanArsip(file, "Ringkasan: " + teks.replace(/\s+/g, " ").slice(0, 500));
+        }).catch(function(e){ tampilkanArsip(file, "PDF tidak bisa dibaca: " + (e && e.message ? e.message : "gagal")); });
+      }
+      /* Tebak tabel dari teks PDF (kolom dipisah tab / 2+ spasi). Konservatif:
+         hanya dipakai bila header + minimal 2 baris data terbaca jelas. */
+      function teksPdfKeAoa(teks){
+        var baris = teks.split(/\n+/).map(function(l){ return l.trim(); }).filter(function(l){ return l; });
+        function pecah(l){ return l.split(/\t+|\s{2,}/).map(function(c){ return c.trim(); }).filter(function(c){ return c !== ""; }); }
+        var hi = -1, peta = {};
+        for (var i = 0; i < Math.min(baris.length, 20); i++) {
+          var sel = pecah(baris[i]).map(normHead);
+          var adaNama = sel.indexOf("nama") >= 0;
+          var adaNisn = sel.indexOf("nisn") >= 0 || sel.indexOf("nuptk") >= 0;
+          var adaTgl = sel.indexOf("tanggal") >= 0;
+          var adaStatus = sel.indexOf("status") >= 0 || sel.indexOf("kehadiran") >= 0;
+          if (adaNama && (adaNisn || (adaTgl && adaStatus))) {
+            hi = i;
+            sel.forEach(function(n, j){ if (n && peta[n] === undefined) peta[n] = j; });
+            break;
+          }
+        }
+        if (hi < 0) return null;
+        var aoa = [pecah(baris[hi])];
+        var valid = 0;
+        for (var k = hi + 1; k < baris.length; k++) {
+          var sel2 = pecah(baris[k]);
+          if (sel2.length >= 2) { aoa.push(sel2); valid++; }
+        }
+        return valid >= 2 ? aoa : null;
+      }
+      function normStatusAbsensi(v){
+        var s = String(v == null ? "" : v).toLowerCase().trim();
+        if (s === "hadir" || s === "h" || s === "hadir.") return "Hadir";
+        if (s === "sakit" || s === "s") return "Sakit";
+        if (s === "izin" || s === "i" || s === "ijin") return "Izin";
+        if (s === "alpa" || s === "a" || s === "tanpa keterangan" || s === "tk") return "Alpa";
+        return "";
+      }
+      function processAbsensiAoa(aoa, hi, headMap, fileName, file){
+        function cell(row, key){ var i = headMap[key]; return i === undefined ? null : row[i]; }
+        function txt(v){ return v === null || v === undefined ? "" : String(v).trim(); }
+        var iTgl = headMap["tanggal"], iNama = headMap["nama"];
+        var iNisn = headMap["nisn"];
+        var iStatus = headMap["status"] !== undefined ? headMap["status"] : (headMap["kehadiran"] !== undefined ? headMap["kehadiran"] : headMap["keterangan"]);
+        var iKelas = headMap["kelas"] !== undefined ? headMap["kelas"] : (headMap["rombel"] !== undefined ? headMap["rombel"] : headMap["rombelsaatini"]);
+        var idxNisn = {}, idxNama = {};
+        DATA.siswa.forEach(function(x){ if (x.nisn) idxNisn[padNum(x.nisn, 10)] = x; idxNama[normName(x.nama)] = x; });
+        var rows = [], tidakDikenali = [], tglSet = {};
+        for (var r = hi + 1; r < aoa.length; r++) {
+          var row = aoa[r] || [];
+          var nama = txt(iNama !== undefined ? row[iNama] : null);
+          if (!nama && (iNisn === undefined || !txt(row[iNisn]))) continue;
+          var tgl = isoTanggal(iTgl !== undefined ? row[iTgl] : null);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) { tidakDikenali.push(nama || "(tanpa nama)"); continue; }
+          var status = normStatusAbsensi(iStatus !== undefined ? row[iStatus] : null);
+          if (!status) { tidakDikenali.push(nama); continue; }
+          var siswa = null;
+          if (iNisn !== undefined && txt(row[iNisn])) siswa = idxNisn[padNum(row[iNisn], 10)];
+          if (!siswa) siswa = idxNama[normName(nama)];
+          if (!siswa) { tidakDikenali.push(nama); continue; }
+          var kelas = iKelas !== undefined ? Number(String(txt(row[iKelas])).replace(/\D/g, "")) : 0;
+          if (!kelas) kelas = Number(siswa.kelas) || 0;
+          rows.push({ tanggal: tgl, nisn: padNum(siswa.nisn, 10), nama: siswa.nama, kelas: kelas, status: status });
+          tglSet[tgl] = true;
+        }
+        if (!rows.length) { tampilkanArsip(file, "Tabel absensi dikenali, tapi tidak ada baris yang cocok dengan data siswa."); return; }
+        var tgls = Object.keys(tglSet).sort();
+        pendingAbsensi = { rows: rows, fileName: fileName, tidakDikenali: tidakDikenali.slice(0, 5), jmlTidakDikenali: tidakDikenali.length, tanggal: tgls };
+        pendingUpload = null; pendingArsip = null;
+        $("previewBox").className = "preview-box panel show";
+        $("previewInfo").innerHTML = "File <b>" + esc(fileName) + "</b> dikenali sebagai <b>Data Absensi Siswa</b> — " + rows.length + " baris absensi (" + esc(tgls[0]) + (tgls.length > 1 ? " s.d. " + esc(tgls[tgls.length - 1]) : "") + ").";
+        var contoh = rows.slice(0, 8).map(function(x){
+          return "<tr><td>" + esc(x.tanggal) + "</td><td>" + esc(x.nama) + "</td><td>Kelas " + x.kelas + "</td><td>" + esc(x.status) + "</td></tr>";
+        }).join("");
+        $("mergeStats").innerHTML =
+          '<div class="ms"><b>' + rows.length + '</b>baris absensi</div>' +
+          '<div class="ms"><b>' + tgls.length + '</b>tanggal</div>' +
+          '<div class="ms"><b>' + tidakDikenali.length + '</b>tidak dikenali</div>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:10px"><tr><th style="text-align:left;border-bottom:1px solid #ccc;padding:4px">Tanggal</th><th style="text-align:left;border-bottom:1px solid #ccc;padding:4px">Nama</th><th style="text-align:left;border-bottom:1px solid #ccc;padding:4px">Kelas</th><th style="text-align:left;border-bottom:1px solid #ccc;padding:4px">Status</th></tr>' + contoh + '</table>' +
+          (tidakDikenali.length ? '<p style="margin:8px 0 0;color:var(--muted)">Tidak dikenali (tidak disimpan): ' + esc(tidakDikenali.slice(0, 5).join(", ")) + (tidakDikenali.length > 5 ? " dan " + (tidakDikenali.length - 5) + " lagi" : "") + '.</p>' : '');
+        $("previewChart").style.display = "none";
+        $("saveStatus").textContent = "";
+        $("btnSaveUpload").textContent = "Simpan Absensi";
+        $("btnSaveUpload").disabled = false;
+        $("previewBox").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      /* Simpan absensi baris demi baris lewat jalur yang sama dengan panel
+         Absensi Siswa (absensi_siswa_simpan), lalu verifikasi dengan muat
+         ulang bulan terkait — pola yang sama dengan persistJenis. */
+      function simpanAbsensiUpload(){
+        var pa = pendingAbsensi;
+        if (!pa) return;
+        $("btnSaveUpload").disabled = true;
+        var i = 0, ok = 0, gagal = 0;
+        function spin(teks){ $("saveStatus").innerHTML = '<span class="spinner" style="border-color:rgba(2,132,199,.3);border-top-color:var(--brand)"></span> ' + teks; }
+        spin("Menyimpan absensi 0/" + pa.rows.length + "…");
+        function next(){
+          if (i >= pa.rows.length) return selesai();
+          var r = pa.rows[i];
+          spin("Menyimpan absensi " + (i + 1) + "/" + pa.rows.length + "…");
+          i++;
+          api({ action: "absensi_siswa_simpan", session: session, tanggal: r.tanggal, nisn: r.nisn, status: r.status, kelas: r.kelas })
+            .then(function(res){ if (res && res.ok) ok++; else gagal++; next(); })
+            .catch(function(){ gagal++; next(); });
+        }
+        function selesai(){
+          var bulanSet = {};
+          pa.rows.forEach(function(r){ bulanSet[r.tanggal.slice(0, 7)] = true; });
+          var bulans = Object.keys(bulanSet);
+          var cek = 0;
+          function cekBulan(){
+            if (cek >= bulans.length) return tutup();
+            api({ action: "absensi_siswa", session: session, bulan: bulans[cek] }).then(function(res){
+              cek++;
+              if (res && res.ok) {
+                var ada = {};
+                (res.rows || []).forEach(function(x){ ada[x.tanggal + "|" + padNum(x.nisn, 10)] = x.status; });
+                pa.rows.forEach(function(r){
+                  if (bulans[cek - 1] === r.tanggal.slice(0, 7) && ada[r.tanggal + "|" + r.nisn] === r.status) r._ok = true;
+                });
+              }
+              cekBulan();
+            }).catch(function(){ cek++; cekBulan(); });
+          }
+          function tutup(){
+            var terverifikasi = pa.rows.filter(function(r){ return r._ok; }).length;
+            var ringkasan = ok + " tercatat" + (gagal ? ", " + gagal + " gagal" : "") + " · " + terverifikasi + " terverifikasi di server";
+            uploadHistory.unshift({ file: pa.fileName, ringkasan: "Absensi · " + ringkasan, kapan: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB" });
+            renderHistory();
+            pendingAbsensi = null;
+            $("previewBox").className = "preview-box panel";
+            $("btnSaveUpload").textContent = "Simpan ke Website";
+            if (gagal || terverifikasi < ok) {
+              toast("Absensi tersimpan sebagian: " + ringkasan + ". Periksa panel Absensi Siswa.", true);
+            } else {
+              toast("✅ Absensi tersimpan & terverifikasi di server: " + ringkasan + ".");
+            }
+          }
+          cekBulan();
+        }
+        next();
+      }
+      function tampilkanArsip(file, catatan){
+        var nama = file && file.name ? file.name : String(file || "file");
+        var ukuran = file && file.size != null ? file.size : 0;
+        var jenis = jenisArsipDariNama(nama);
+        if (ukuran > 10 * 1024 * 1024) {
+          pendingUpload = null; pendingAbsensi = null; pendingArsip = null;
+          $("previewBox").className = "preview-box panel";
+          $("btnSaveUpload").textContent = "Simpan ke Website";
+          toast("File " + nama + " terlalu besar (" + formatUkuran(ukuran) + "). Arsip maksimal 10 MB.", true);
+          return;
+        }
+        pendingArsip = { file: file, name: nama, size: ukuran, jenis: jenis, url: (file instanceof Blob) ? URL.createObjectURL(file) : "" };
+        pendingUpload = null; pendingAbsensi = null;
+        $("previewBox").className = "preview-box panel show";
+        $("previewInfo").innerHTML = "File <b>" + esc(nama) + "</b> dikenali sebagai <b>arsip (" + esc(jenis) + ")</b> — " + formatUkuran(ukuran) + ".";
+        $("mergeStats").innerHTML =
+          '<div class="ms"><b>' + esc(jenis) + '</b>jenis file</div>' +
+          '<div class="ms"><b>' + formatUkuran(ukuran) + '</b>ukuran</div>' +
+          (catatan ? '<p style="margin:10px 0 0">' + esc(catatan) + '</p>' : '');
+        $("previewChart").style.display = "none";
+        $("saveStatus").textContent = "Arsip ini tersimpan di sesi ini saja — unduh lagi dari Riwayat Upload di bawah sebelum menutup halaman.";
+        $("btnSaveUpload").textContent = "Simpan Arsip";
+        $("btnSaveUpload").disabled = false;
+        $("previewBox").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      function simpanArsip(){
+        var pa = pendingArsip;
+        if (!pa) return;
+        uploadHistory.unshift({ file: pa.name, ringkasan: "Arsip · " + pa.jenis + " · " + formatUkuran(pa.size), kapan: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB", unduh: pa.url });
+        renderHistory();
+        pendingArsip = null;
+        $("previewBox").className = "preview-box panel";
+        $("btnSaveUpload").textContent = "Simpan ke Website";
+        toast("✅ Arsip tersimpan di sesi ini: " + pa.name + ".");
       }
       function processAoa(aoa, fileName){
         var hi = -1, headMap = {};
@@ -3903,11 +4187,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           renderBarChart($("previewChart"), perKelasCounts(existing), false);
         } else $("previewChart").style.display = "none";
         $("saveStatus").textContent = "";
+        $("btnSaveUpload").textContent = "Simpan ke Website";
         $("btnSaveUpload").disabled = false;
         $("previewBox").scrollIntoView({ behavior: "smooth", block: "center" });
       }
       $("btnCancelUpload").addEventListener("click", function(){
-        pendingUpload = null; $("previewBox").className = "preview-box panel";
+        pendingUpload = null; pendingAbsensi = null; pendingArsip = null;
+        $("btnSaveUpload").textContent = "Simpan ke Website";
+        $("previewBox").className = "preview-box panel";
       });
       /* Simpan satu jenis data ke server lalu verifikasi dengan muat ulang:
          berhasil hanya bila jumlah data di server cocok dengan yang dikirim. */
@@ -3963,7 +4250,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           });
       }
       $("btnSaveUpload").addEventListener("click", function(){
-        if (!pendingUpload || !isAdmin()) return;
+        if (!isAdmin()) return;
+        if (pendingArsip) { simpanArsip(); return; }
+        if (pendingAbsensi) { simpanAbsensiUpload(); return; }
+        if (!pendingUpload) return;
         var pu = pendingUpload;
         $("btnSaveUpload").disabled = true;
         $("saveStatus").innerHTML = '<span class="spinner" style="border-color:rgba(2,132,199,.3);border-top-color:var(--brand)"></span> Menyimpan ke server…';
