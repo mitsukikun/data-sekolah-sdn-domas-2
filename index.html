@@ -2390,12 +2390,56 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       function renderHistory(){
         var has = uploadHistory.length > 0;
         $("panelUploadInfo").hidden = !has;
-        var html = uploadHistory.map(function(h){
-          return '<li><span>📄 <b>' + esc(h.file) + '</b></span><span>' + esc(h.ringkasan) + '</span>' + (h.unduh ? '<span><a href="' + h.unduh + '" download="' + esc(h.file) + '">⬇ Unduh</a></span>' : '') + (h.drive ? '<span><a href="' + esc(h.drive) + '" target="_blank" rel="noopener">Buka di Drive</a></span>' : '') + '<span class="h-when">' + esc(h.kapan) + '</span></li>';
+        var html = uploadHistory.map(function(h, i){
+          /* Hapus HANYA untuk item arsip (punya tautan Unduh / Drive).
+             Baris data (siswa/guru/tendik) & absensi hanya catatan simpan —
+             tidak ada tombol Hapus, datanya tetap aman di server. */
+          var hapus = (h.unduh || h.drive) ? '<span><button class="btn ghost" type="button" data-hapus="' + i + '" style="color:#b91c1c" title="Hapus berkas ini">\u{1F5D1} Hapus</button></span>' : '';
+          return '<li><span>📄 <b>' + esc(h.file) + '</b></span><span>' + esc(h.ringkasan) + '</span>' + (h.unduh ? '<span><a href="' + h.unduh + '" download="' + esc(h.file) + '">⬇ Unduh</a></span>' : '') + (h.drive ? '<span><a href="' + esc(h.drive) + '" target="_blank" rel="noopener">Buka di Drive</a></span>' : '') + hapus + '<span class="h-when">' + esc(h.kapan) + '</span></li>';
         }).join("");
         $("dashHistory").innerHTML = html;
         $("uploadHistory").innerHTML = has ? html : '<li><span class="h-when">Belum ada upload pada sesi ini.</span></li>';
       }
+
+      /* ---------- HAPUS ARSIP (Riwayat Upload) ----------
+         Satu ketuk langsung hapus, tanpa konfirmasi berlapis.
+         - Arsip sesi (tanpa fileId): hapus dari daftar + buang blob URL-nya
+           (revokeObjectURL) supaya data file tidak lagi bisa dibuka/diunduh
+           dari memori browser — tidak ada salinan yang tersisa di sesi.
+         - Arsip Drive (punya fileId): hapus dulu di server (hapus_arsip,
+           file masuk Sampah Drive), baru hapus dari daftar. Bila server
+           gagal, item TETAP ada di daftar + pesan error.
+         - Website ini TIDAK pernah menulis salinan berkas ke VM/komputer
+           (tidak ada unduhan/cache di sisi server); aturan berdiri: file
+           yang bos hapus = terhapus di semua tempat (sesi + Drive + VM),
+           tanpa sisa. Salinan yang dibuat agen saat pemrosesan/verifikasi
+           wajib ikut dihapus dalam alur yang sama. */
+      function hapusArsipRiwayat(idx){
+        var h = uploadHistory[idx];
+        if (!h || (!h.unduh && !h.drive)) return; // hanya arsip yang bisa dihapus
+        function buangDariDaftar(){
+          var u = uploadHistory[idx];
+          if (u && u.unduh) { try { URL.revokeObjectURL(u.unduh); } catch(e){} }
+          uploadHistory.splice(idx, 1);
+          renderHistory();
+        }
+        if (h.fileId) {
+          toast("Menghapus " + h.file + " dari Drive\u2026");
+          api({ action: "hapus_arsip", session: session, fileId: h.fileId }).then(function(res){
+            if (res && res.ok) { buangDariDaftar(); toast("\u2705 Berkas dihapus (Drive + riwayat): " + h.file + "."); }
+            else { var er = (res && res.error) || "tidak ada respons server"; toast("Gagal menghapus dari Drive: " + er + (er.slice(-1) === "." ? "" : ".") + " Berkas masih ada di daftar.", true); }
+          }).catch(function(e){ var em = e.message || "gagal"; toast("Gagal menghapus dari Drive: " + em + (em.slice(-1) === "." ? "" : ".") + " Berkas masih ada di daftar.", true); });
+        } else {
+          buangDariDaftar();
+          toast("Berkas dihapus dari riwayat: " + h.file + ".");
+        }
+      }
+      document.addEventListener("click", function(e){
+        var b = e.target && e.target.closest ? e.target.closest("[data-hapus]") : null;
+        if (!b) return;
+        var idx = Number(b.getAttribute("data-hapus"));
+        if (!isNaN(idx)) hapusArsipRiwayat(idx);
+      });
 
       /* ---------- SISWA ---------- */
       function siswaFiltered(){
@@ -4070,20 +4114,65 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           '<div class="ms"><b>' + formatUkuran(ukuran) + '</b>ukuran</div>' +
           (catatan ? '<p style="margin:10px 0 0">' + esc(catatan) + '</p>' : '');
         $("previewChart").style.display = "none";
-        $("saveStatus").textContent = "Arsip ini tersimpan di sesi ini saja — unduh lagi dari Riwayat Upload di bawah sebelum menutup halaman.";
+        $("saveStatus").textContent = "Menekan \"Simpan Arsip\" akan mengunggah file ke Drive (folder Arsip SDN Domas 2). Bila gagal, arsip tetap tersimpan di sesi ini.";
         $("btnSaveUpload").textContent = "Simpan Arsip";
         $("btnSaveUpload").disabled = false;
         $("previewBox").scrollIntoView({ behavior: "smooth", block: "center" });
       }
+      /* Simpan arsip ke Drive lewat backend (upload_arsip, v41) — pola
+         yang sama dengan uploadFoto: POST form-urlencoded ke API. Bedanya,
+         respons dibaca sebagai JSON (bukan no-cors): server mengirim
+         Access-Control-Allow-Origin: * sehingga fetch mode cors bisa
+         membaca jawabannya (terverifikasi 3 Des 2026 via curl: header
+         ACAO:* ada di respons 302 maupun 200). Bila server menjawab ok +
+         fileId + url, entri riwayat menyimpan keduanya (tombol "Buka di
+         Drive" + Hapus memanggil hapus_arsip). Bila gagal / tanpa respons /
+         action tidak dikenal -> JATUH ke arsip sesi seperti dulu +
+         keterangan jujur "Belum tersimpan di Drive" — tidak pernah
+         mengklaim Drive. */
       function simpanArsip(){
         var pa = pendingArsip;
         if (!pa) return;
-        uploadHistory.unshift({ file: pa.name, ringkasan: "Arsip · " + pa.jenis + " · " + formatUkuran(pa.size), kapan: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB", unduh: pa.url });
-        renderHistory();
-        pendingArsip = null;
-        $("previewBox").className = "preview-box panel";
-        $("btnSaveUpload").textContent = "Simpan ke Website";
-        toast("✅ Arsip tersimpan di sesi ini: " + pa.name + ".");
+        $("btnSaveUpload").disabled = true;
+        $("saveStatus").innerHTML = '<span class="spinner" style="border-color:rgba(2,132,199,.3);border-top-color:var(--brand)"></span> Mengunggah ke Drive\u2026';
+        function tutupSesi(alasan){
+          uploadHistory.unshift({ file: pa.name, ringkasan: "Arsip \u00b7 " + pa.jenis + " \u00b7 " + formatUkuran(pa.size) + " \u00b7 Belum tersimpan di Drive" + (alasan ? " (" + alasan + ")" : ""), kapan: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB", unduh: pa.url });
+          renderHistory();
+          pendingArsip = null;
+          $("previewBox").className = "preview-box panel";
+          $("btnSaveUpload").textContent = "Simpan ke Website";
+          $("btnSaveUpload").disabled = false;
+          toast("Arsip tersimpan di sesi ini (belum di Drive): " + pa.name + ".", true);
+        }
+        function tutupDrive(res){
+          uploadHistory.unshift({ file: pa.name, ringkasan: "Arsip \u00b7 " + pa.jenis + " \u00b7 " + formatUkuran(pa.size) + " \u00b7 Tersimpan di Drive", kapan: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB", unduh: pa.url, drive: res.url, fileId: res.fileId });
+          renderHistory();
+          pendingArsip = null;
+          $("previewBox").className = "preview-box panel";
+          $("btnSaveUpload").textContent = "Simpan ke Website";
+          $("btnSaveUpload").disabled = false;
+          toast("\u2705 Arsip tersimpan di Drive: " + pa.name + ".");
+        }
+        if (!pa.file || !(pa.file instanceof Blob)) { tutupSesi("file tidak tersedia"); return; }
+        var rd = new FileReader();
+        rd.onerror = function(){ tutupSesi("file tidak bisa dibaca"); };
+        rd.onload = function(){
+          var dataUrl = String(rd.result || "");
+          var body = new URLSearchParams();
+          body.set("action", "upload_arsip");
+          body.set("session", session);
+          body.set("nama", pa.name);
+          body.set("mime", (pa.file && pa.file.type) ? pa.file.type : "application/octet-stream");
+          body.set("data", dataUrl);
+          fetch(API, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+            .then(function(res){ if (!res || !res.ok) throw new Error("Server menjawab " + (res ? res.status : "tanpa status") + "."); return res.json().catch(function(){ throw new Error("Respons server tidak bisa dibaca."); }); })
+            .then(function(res){
+              if (res && res.ok && res.fileId && res.url) tutupDrive(res);
+              else tutupSesi(res && res.error ? String(res.error) : "server menolak");
+            })
+            .catch(function(e){ tutupSesi(e && e.message ? e.message : "gagal terhubung ke server"); });
+        };
+        rd.readAsDataURL(pa.file);
       }
       function processAoa(aoa, fileName){
         var hi = -1, headMap = {};
