@@ -3412,12 +3412,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             var jl = murid.filter(function(s){ return s.jk === "L"; }).length;
             h += '<div class="hal">' + kop;
             h += '<h3 class="judul" style="font-size:13pt">LAMPIRAN</h3><div class="nomor" style="font-size:12pt">Daftar Peserta Outing Kelas ' + outingInfo.kelas + ' &mdash; SPPD Nomor : ' + esc(d.nomor) + '</div>';
-            h += '<p>Hari / Tanggal : ' + esc(sppdHariIndo(d.tglBerangkat)) + ', ' + esc(sppdTglIndo(d.tglBerangkat)) + '<br>Tujuan : ' + esc(d.tujuan) + '<br>Wali Kelas : ' + esc(d.nama) + '</p>';
+            var namaJudul = d.nama.toLowerCase().replace(/(^|\s)\S/g, function(m){ return m.toUpperCase(); });
+            h += '<p>Hari / Tanggal&nbsp;&nbsp;: ' + esc(sppdHariIndo(d.tglBerangkat)) + ', ' + esc(sppdTglIndo(d.tglBerangkat)) + '<br>Tujuan&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ' + esc(d.tujuan) + '<br>Wali Kelas&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ' + esc(namaJudul) + '</p>';
             h += '<table class="isi"><tr><td class="no"><b>NO</b></td><td><b>NAMA LENGKAP</b></td><td><b>NISN</b></td><td><b>L/P</b></td><td style="width:150px"><b>TANDA TANGAN</b></td></tr>'
               + murid.map(function(s, i){ return '<tr><td class="no">' + (i + 1) + '</td><td>' + esc(s.nama) + '</td><td>' + esc(s.nisn || "-") + '</td><td style="text-align:center">' + esc(s.jk) + '</td><td></td></tr>'; }).join("")
               + '</table>';
             h += '<p>Total: ' + murid.length + ' siswa &mdash; Laki-laki: ' + jl + ', Perempuan: ' + (murid.length - jl) + '</p>';
-            h += '<table style="width:100%;border-collapse:collapse;margin-top:18px"><tr><td style="text-align:center;vertical-align:top">Wali Kelas ' + outingInfo.kelas + ',<div style="height:56px"></div><b><u>' + esc(d.nama) + '</u></b></td><td style="text-align:center;vertical-align:top">Domas, ' + esc(sppdTglIndo(d.tglBerangkat)) + '<br>Kepala SDN Domas 2,<div style="height:56px"></div><b><u>BAHTIAR RIFA&rsquo;I, S.Pd.</u></b><br>NIP. 198202272008011002</td></tr></table>';
+
             h += '</div>';
           }
         }
