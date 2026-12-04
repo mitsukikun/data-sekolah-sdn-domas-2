@@ -3320,6 +3320,16 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           return { nama: (parts[0] || "").trim(), lahir: (parts[1] || "").trim() };
         }).filter(Boolean);
       }
+      function sppdOutingKelas(d){
+        if (!/outing/i.test(d.maksud || "")) return null;
+        var teks = (d.maksud || "") + " " + (d.tujuan || "");
+        var m = teks.match(/kelas\s*(\d)/i) || teks.match(/class\s*(\d)/i) || teks.match(/kls\.?\s*(\d)/i);
+        if (m) return { kelas: +m[1] };
+        var j = sppdJabatanDari(d.nama || "");
+        var m2 = String(j).match(/Kelas\s*(\d)/i);
+        if (m2) return { kelas: +m2[1] };
+        return null;
+      }
       function sppdRenderDoc(d){
         var x = d.data || {};
         var nip = (x.nip || "").trim();
@@ -3337,8 +3347,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var instansi = (x.instansi || "").trim() || "SD Negeri Domas 2";
         var anggaran = (x.anggaran || "").trim() || "BOSP Tahun " + new Date().getFullYear();
         var pk = sppdPengikutList(x.pengikut);
-        var pkHtml = pk.length ? pk.map(function(p, i){ return (i + 1) + ". " + esc(p.nama) + (p.lahir ? "<br>Tanggal Lahir " + esc(p.lahir) : ""); }).join("<br>") : "-";
-        var kop = '<div class="kop"><b>DINAS PENDIDIKAN DAN KEBUDAYAAN</b><br><b>SD NEGERI DOMAS 2</b><br><b>KECAMATAN PONTANG KABUPATEN SERANG</b><br><span class="alamat">Alamat : Jl. Pasar Ikan Desa Domas Kec. Pontang Kab. Serang &ndash; Banten</span></div><hr class="ganda">';
+        var outingInfo = sppdOutingKelas(d);
+        var pkHtml;
+        if (outingInfo){
+          var jmlOut = (typeof DATA !== "undefined" && DATA.siswa ? DATA.siswa : []).filter(function(s){ return String(s.kelas) === String(outingInfo.kelas); }).length;
+          pkHtml = "Terlampir &mdash; Daftar Peserta Outing Kelas " + outingInfo.kelas + (jmlOut ? " (" + jmlOut + " siswa, lihat Lampiran)" : " (lihat Lampiran)");
+        } else {
+          pkHtml = pk.length ? pk.map(function(p, i){ return (i + 1) + ". " + esc(p.nama) + (p.lahir ? "<br>Tanggal Lahir " + esc(p.lahir) : ""); }).join("<br>") : "-";
+        }
+        var kop = '<table style="width:100%;border-collapse:collapse"><tr><td style="width:84px;text-align:center;vertical-align:middle"><img src="' + LOGO_BESAR + '" style="width:72px;height:72px;object-fit:contain"></td><td style="text-align:center;vertical-align:middle;line-height:1.3"><b>DINAS PENDIDIKAN DAN KEBUDAYAAN</b><br><b>SD NEGERI DOMAS 2</b><br><b>KECAMATAN PONTANG KABUPATEN SERANG</b><br><span class="alamat">Alamat : Jl. Pasar Ikan Desa Domas Kec. Pontang Kab. Serang &ndash; Banten</span></td></tr></table><hr class="ganda">';
         var ttdK = '<div class="ttd"><table class="meta" style="margin-left:auto;width:auto"><tr><td class="k">Dikeluarkan di</td><td>: Pontang</td></tr><tr><td class="k">Tanggal</td><td>: ' + esc(tglB) + '</td></tr></table><div style="margin-top:6px">Kepala SDN Domas 2</div><div class="nama">BAHTIAR RIFA&rsquo;I, S.Pd.</div><div>NIP : 198202272008011002</div></div>';
         var ttdK2 = '<div class="ttd"><div>Kepala SDN Domas 2</div><div class="nama">BAHTIAR RIFA&rsquo;I, S.Pd.</div><div>NIP : 198202272008011002</div></div>';
         var garis = "............................................................................";
@@ -3362,11 +3379,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           + '<tr><td class="no">9</td><td>Pembebanan Anggaran<br>Instansi<br>Mata Anggaran</td><td>' + esc(instansi) + '<br>' + esc(anggaran) + '</td></tr>'
           + '<tr><td class="no">10</td><td>Keterangan lain-lain</td><td>*) Coret yang tidak perlu</td></tr></table>';
         h += ttdK;
-        h += stamp("I", "SDN Domas 2 (Tempat Kedudukan)", tujuan, tglB, ttdK2);
-        h += '<div class="cap"><b>II.</b> Tiba di : ' + esc(tujuan) + '<br>Pada Tanggal : ' + esc(tglB) + '<br>' + isiKosong + '</div>';
-        h += stamp("III", tujuan, "SDN Domas 2", tglK, isiKosong);
-        h += '<div class="cap"><b>IV.</b> Tiba di : SDN Domas 2<br>Pada Tanggal : ' + esc(tglK) + '<br>' + isiKosong + '</div>';
-        h += stamp("V", "SDN Domas 2 (Tempat Kedudukan)", tujuan, tglB, ttdK2);
+        h += '<h3 class="judul" style="margin-top:16px">Catatan Perjalanan</h3>';
+        h += '<table class="isi"><tr><td class="no"><b>NO</b></td><td><b>PERJALANAN</b></td><td style="width:190px"><b>TANDA TANGAN</b></td></tr>'
+          + '<tr><td class="no">I</td><td>Berangkat dari : SDN Domas 2 (Tempat Kedudukan)<br>Ke : ' + esc(tujuan) + '<br>Pada Tanggal : ' + esc(tglB) + '</td><td><div style="height:34px"></div><div style="font-size:12px">Kepala SDN Domas 2</div><div>NIP. ........................</div></td></tr>'
+          + '<tr><td class="no">II</td><td>Tiba di : ' + esc(tujuan) + '<br>Pada Tanggal : ' + esc(tglB) + '</td><td><div style="height:34px"></div><div>NIP. ........................</div></td></tr>'
+          + '<tr><td class="no">III</td><td>Berangkat dari : ' + esc(tujuan) + '<br>Ke : SDN Domas 2<br>Pada Tanggal : ' + esc(tglK) + '</td><td><div style="height:34px"></div><div>NIP. ........................</div></td></tr>'
+          + '<tr><td class="no">IV</td><td>Tiba di : SDN Domas 2<br>Pada Tanggal : ' + esc(tglK) + '</td><td><div style="height:34px"></div><div>NIP. ........................</div></td></tr>'
+          + '<tr><td class="no">V</td><td>Berangkat dari : SDN Domas 2 (Tempat Kedudukan)<br>Ke : ' + esc(tujuan) + '<br>Pada Tanggal : ' + esc(tglB) + '</td><td><div style="height:34px"></div><div style="font-size:12px">Kepala SDN Domas 2</div><div>NIP. ........................</div></td></tr></table>';
         h += '<div class="cap">Telah diperiksa dengan keterangan bahwa perjalanan tersebut atas perintah dan semata-mata untuk kepentingan jabatan dalam waktu yang sesingkat-singkatnya.</div>' + ttdK2;
         h += '<div class="cap"><b>VI.</b> Catatan lain-lain<br>' + garis + '<br>' + garis + '</div>';
         h += '<div class="cap"><b>VII.</b> PERHATIAN<br><span class="perhatian">Pejabat yang berwenang menerbitkan SPPD, pegawai yang melakukan perjalanan dinas, para pejabat yang mengesahkan tanggal berangkat/tiba, serta bendaharawan bertanggung jawab berdasarkan peraturan-peraturan Keuangan Negara apabila Negara menderita rugi akibat kesalahan, kelalaian dan kealpaannya.</span></div>';
@@ -3380,7 +3399,23 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         h += '<table class="meta"><tr><td class="k">Hari</td><td>: ' + esc(hari) + '</td></tr><tr><td class="k">Tanggal</td><td>: ' + esc(tglB) + '</td></tr><tr><td class="k">Tempat</td><td>: ' + esc(tempat) + '</td></tr><tr><td class="k">Waktu</td><td>: ' + esc(jam) + '</td></tr><tr><td class="k">Dasar</td><td>: ' + esc(dasar) + '</td></tr></table>';
         h += '<p>Demikian Surat Tugas ini dibuat, untuk dilaksanakan dengan penuh tanggung jawab.</p>';
         h += '<div class="ttd"><div>Pontang, ' + esc(tglB) + '</div><div style="margin-top:6px">Kepala SD Negeri Domas 2,</div><div class="nama">BAHTIAR RIFA&rsquo;I, S.Pd.</div><div>NIP. 198202272008011002</div></div>';
-        h += '</div></div>';
+        h += '</div>';
+        if (outingInfo){
+          var murid = (typeof DATA !== "undefined" && DATA.siswa ? DATA.siswa : []).filter(function(s){ return String(s.kelas) === String(outingInfo.kelas); });
+          if (murid.length){
+            var jl = murid.filter(function(s){ return s.jk === "L"; }).length;
+            h += '<div class="hal">' + kop;
+            h += '<h3 class="judul">LAMPIRAN</h3><div class="nomor">Daftar Peserta Outing Kelas ' + outingInfo.kelas + ' &mdash; SPPD Nomor : ' + esc(d.nomor) + '</div>';
+            h += '<p>Hari / Tanggal : ' + esc(sppdHariIndo(d.tglBerangkat)) + ', ' + esc(sppdTglIndo(d.tglBerangkat)) + '<br>Tujuan : ' + esc(d.tujuan) + '<br>Wali Kelas : ' + esc(d.nama) + '</p>';
+            h += '<table class="isi"><tr><td class="no"><b>NO</b></td><td><b>NAMA LENGKAP</b></td><td><b>NISN</b></td><td><b>L/P</b></td><td style="width:150px"><b>TANDA TANGAN</b></td></tr>'
+              + murid.map(function(s, i){ return '<tr><td class="no">' + (i + 1) + '</td><td>' + esc(s.nama) + '</td><td>' + esc(s.nisn || "-") + '</td><td style="text-align:center">' + esc(s.jk) + '</td><td></td></tr>'; }).join("")
+              + '</table>';
+            h += '<p>Total: ' + murid.length + ' siswa &mdash; Laki-laki: ' + jl + ', Perempuan: ' + (murid.length - jl) + '</p>';
+            h += '<table style="width:100%;border-collapse:collapse;margin-top:18px"><tr><td style="text-align:center;vertical-align:top">Wali Kelas ' + outingInfo.kelas + ',<div style="height:56px"></div><b><u>' + esc(d.nama) + '</u></b></td><td style="text-align:center;vertical-align:top">Domas, ' + esc(sppdTglIndo(d.tglBerangkat)) + '<br>Kepala SDN Domas 2,<div style="height:56px"></div><b><u>BAHTIAR RIFA&rsquo;I, S.Pd.</u></b><br>NIP. 198202272008011002</td></tr></table>';
+            h += '</div>';
+          }
+        }
+        h += '</div>';
         return h;
       }
       function sppdCetak(d){
@@ -3515,7 +3550,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
             return;
           }
           $("sppdUndanganStatus").textContent = "Undangan terbaca (" + (hasil.terisi.join(", ") || "\u2014") + "). Membuat SPPD otomatis\u2026";
-          sppdSimpan();
+          sppdSimpan().then(function(ok){
+            if (ok) $("sppdUndanganStatus").textContent = "SPPD berhasil dibuat otomatis \u2014 lihat daftar SPPD Tersimpan di bawah (tombol Cetak untuk mencetak).";
+          });
         }).catch(function(err){
           $("sppdUndanganStatus").textContent = "Gagal membaca undangan: " + err.message;
         });
