@@ -3325,6 +3325,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var teks = (d.maksud || "") + " " + (d.tujuan || "");
         var m = teks.match(/kelas\s*(\d)/i) || teks.match(/class\s*(\d)/i) || teks.match(/kls\.?\s*(\d)/i);
         if (m) return { kelas: +m[1] };
+        var jb = (d.data && d.data.jabatan) || "";
+        var mJ = String(jb).match(/Kelas\s*(\d)/i) || String(jb).match(/Kls\.?\s*(\d)/i);
+        if (mJ) return { kelas: +mJ[1] };
         var j = sppdJabatanDari(d.nama || "");
         var m2 = String(j).match(/Kelas\s*(\d)/i);
         if (m2) return { kelas: +m2[1] };
@@ -3343,60 +3346,65 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var hari = (x.hari || "").trim() || sppdHariIndo(d.tglBerangkat);
         var tempat = (x.tempat || "").trim() || tujuan;
         var jam = (x.jam || "").trim() || "08.30 s/d Selesai WIB";
-        var dasar = (x.dasar || "").trim() || "-";
         var instansi = (x.instansi || "").trim() || "SD Negeri Domas 2";
         var anggaran = (x.anggaran || "").trim() || "BOSP Tahun " + new Date().getFullYear();
         var pk = sppdPengikutList(x.pengikut);
         var outingInfo = sppdOutingKelas(d);
-        var pkHtml;
-        if (outingInfo){
-          var jmlOut = (typeof DATA !== "undefined" && DATA.siswa ? DATA.siswa : []).filter(function(s){ return String(s.kelas) === String(outingInfo.kelas); }).length;
-          pkHtml = "Terlampir &mdash; Daftar Peserta Outing Kelas " + outingInfo.kelas + (jmlOut ? " (" + jmlOut + " siswa, lihat Lampiran)" : " (lihat Lampiran)");
-        } else {
-          pkHtml = pk.length ? pk.map(function(p, i){ return (i + 1) + ". " + esc(p.nama) + (p.lahir ? "<br>Tanggal Lahir " + esc(p.lahir) : ""); }).join("<br>") : "-";
-        }
         var kop = '<table style="width:100%;border-collapse:collapse"><tr><td style="width:84px;text-align:center;vertical-align:middle"><img src="' + LOGO_BESAR + '" style="width:72px;height:72px;object-fit:contain"></td><td style="text-align:center;vertical-align:middle;line-height:1.3"><b>DINAS PENDIDIKAN DAN KEBUDAYAAN</b><br><b>SD NEGERI DOMAS 2</b><br><b>KECAMATAN PONTANG KABUPATEN SERANG</b><br><span class="alamat">Alamat : Jl. Pasar Ikan Desa Domas Kec. Pontang Kab. Serang &ndash; Banten</span></td></tr></table><hr class="ganda">';
         var ttdK = '<div class="ttd"><table class="meta" style="margin-left:auto;width:auto"><tr><td class="k">Dikeluarkan di</td><td>: Pontang</td></tr><tr><td class="k">Tanggal</td><td>: ' + esc(tglB) + '</td></tr></table><div style="margin-top:6px">Kepala SDN Domas 2</div><div class="nama">BAHTIAR RIFA&rsquo;I, S.Pd.</div><div>NIP : 198202272008011002</div></div>';
-        var ttdK2 = '<div class="ttd"><div>Kepala SDN Domas 2</div><div class="nama">BAHTIAR RIFA&rsquo;I, S.Pd.</div><div>NIP : 198202272008011002</div></div>';
         var garis = "............................................................................";
-        function stamp(romawi, dari, ke, tgl, isi){
-          return '<div class="cap"><b>' + romawi + '.</b> Berangkat dari : ' + esc(dari) + '<br>Ke : ' + esc(ke) + '<br>Pada Tanggal : ' + esc(tgl) + '<br>' + isi + '</div>';
-        }
-        var isiKosong = '( ' + garis + ' )<br>NIP. ' + garis;
+        function namaKepsek(){ return '<div style="height:44px"></div><div>Kepala SDN Domas 2</div><div style="font-weight:700;text-decoration:underline">BAHTIAR RIFA&rsquo;I, S.Pd.</div><div>NIP: 198202272008011002</div>'; }
         var h = '<div class="sppd-doc">';
         h += '<div class="hal">' + kop;
-        h += '<div style="display:flex;justify-content:space-between"><span>Lembar Ke :</span><span>Kode No&nbsp;&nbsp;&nbsp;&nbsp;:</span></div>';
-        h += '<h3 class="judul">Surat Perintah Perjalanan Dinas</h3><div class="nomor">Nomor : ' + esc(d.nomor) + '</div>';
+        h += '<div style="display:flex;justify-content:space-between"><span>Lembar Ke :</span><span>Kode No :</span><span>Nomor : ' + esc(d.nomor) + '</span></div>';
+        h += '<h3 class="judul">Surat Perintah Perjalanan Dinas</h3>';
+        var pkRows;
+        if (outingInfo){
+          var jmlOut = (typeof DATA !== "undefined" && DATA.siswa ? DATA.siswa : []).filter(function(s){ return String(s.kelas) === String(outingInfo.kelas); }).length;
+          pkRows = '<tr><td>Terlampir &mdash; Daftar Peserta Outing Kelas ' + outingInfo.kelas + (jmlOut ? ' (' + jmlOut + ' siswa, lihat Lampiran)' : ' (lihat Lampiran)') + '</td><td style="text-align:center">-</td><td></td></tr>';
+        } else if (pk.length){
+          pkRows = pk.map(function(p, i){ return '<tr><td>' + (i + 1) + '. ' + esc(p.nama) + '</td><td>' + esc(p.lahir || "-") + '</td><td></td></tr>'; }).join("");
+        } else {
+          pkRows = '<tr><td>-</td><td>-</td><td></td></tr>';
+        }
+        var pkTabel = '<table class="isi" style="margin:0"><tr><td><b>Pengikut: Nama</b></td><td style="text-align:center"><b>Tanggal Lahir</b></td><td><b>Keterangan</b></td></tr>' + pkRows + '</table>';
         h += '<table class="isi">'
-          + '<tr><td class="no">1</td><td>Pejabat berwenang yang memberi perintah</td><td>Kepala Sekolah Dasar Negeri Domas 2 Kec. Pontang</td></tr>'
-          + '<tr><td class="no">2</td><td>Nama/NIP Pegawai yang diperintah</td><td>' + esc(d.nama) + '<br>NIP ' + esc(nip || "-") + '</td></tr>'
+          + '<tr><td class="no">1</td><td>Pejabat berwenang yang memberi perintah</td><td>Kepala Sekolah Dasar Negeri Domas 2 Kec.Pontang</td></tr>'
+          + '<tr><td class="no">2</td><td>Nama/NIP.Pegawai yang diperintah</td><td>' + esc(d.nama) + '<br>NIP ' + esc(nip || "-") + '</td></tr>'
           + '<tr><td class="no">3</td><td>a. Pangkat dan golongan ruang gaji menurut PP No. 11 Tahun 2011<br>b. Jabatan / Instansi<br>c. Tingkat Biaya Perjalanan Dinas</td><td>a. ' + esc(pangkat) + '<br>b. ' + esc(jabatan) + '<br>c. -</td></tr>'
           + '<tr><td class="no">4</td><td>Maksud Perjalanan Dinas</td><td>' + esc(d.maksud) + '</td></tr>'
-          + '<tr><td class="no">5</td><td>Alat angkut yang dipergunakan</td><td>' + esc(angkut) + '</td></tr>'
+          + '<tr><td class="no">5</td><td>Alat angkut angkutan yang dipergunakan</td><td>' + esc(angkut) + '</td></tr>'
           + '<tr><td class="no">6</td><td>a. Tempat berangkat<br>b. Tempat tujuan</td><td>a. ' + esc(berangkat) + '<br>b. ' + esc(tujuan) + '</td></tr>'
-          + '<tr><td class="no">7</td><td>a. Tempat berangkat<br>b. Tanggal berangkat<br>c. Tanggal harus kembali/tiba di tempat baru</td><td>a. ' + esc(berangkat) + '<br>b. ' + esc(tglB) + '<br>c. ' + esc(tglK) + '</td></tr>'
-          + '<tr><td class="no">8</td><td>Pengikut : Nama</td><td>' + pkHtml + '</td></tr>'
-          + '<tr><td class="no">9</td><td>Pembebanan Anggaran<br>Instansi<br>Mata Anggaran</td><td>' + esc(instansi) + '<br>' + esc(anggaran) + '</td></tr>'
-          + '<tr><td class="no">10</td><td>Keterangan lain-lain</td><td>*) Coret yang tidak perlu</td></tr></table>';
+          + '<tr><td class="no">7</td><td>a. Tempat berangkat<br>b. Tanggal berangkat<br>c. Tanggal harus kembali/ tiba di tempat baru</td><td>a. ' + esc(berangkat) + '<br>b. ' + esc(tglB) + '<br>c. ' + esc(tglK) + '</td></tr>'
+          + '<tr><td class="no">8</td><td>Pengikut</td><td>' + pkTabel + '</td></tr>'
+          + '<tr><td class="no">9</td><td>Pebeban Anggaran<br>Instansi<br>Mata Anggaran</td><td>' + esc(instansi) + '<br>' + esc(anggaran) + '</td></tr>'
+          + '<tr><td class="no">10</td><td>Keterangan lain &ndash; lain</td><td></td></tr></table>';
+        h += '<p>*) Coret yang tidak perlu</p>';
         h += ttdK;
-        h += '<h3 class="judul" style="margin-top:16px">Catatan Perjalanan</h3>';
-        h += '<table class="isi"><tr><td class="no"><b>NO</b></td><td><b>PERJALANAN</b></td><td style="width:190px"><b>TANDA TANGAN</b></td></tr>'
-          + '<tr><td class="no">I</td><td>Berangkat dari : SDN Domas 2 (Tempat Kedudukan)<br>Ke : ' + esc(tujuan) + '<br>Pada Tanggal : ' + esc(tglB) + '</td><td><div style="height:34px"></div><div style="font-size:12px">Kepala SDN Domas 2</div><div>NIP. ........................</div></td></tr>'
-          + '<tr><td class="no">II</td><td>Tiba di : ' + esc(tujuan) + '<br>Pada Tanggal : ' + esc(tglB) + '</td><td><div style="height:34px"></div><div>NIP. ........................</div></td></tr>'
-          + '<tr><td class="no">III</td><td>Berangkat dari : ' + esc(tujuan) + '<br>Ke : SDN Domas 2<br>Pada Tanggal : ' + esc(tglK) + '</td><td><div style="height:34px"></div><div>NIP. ........................</div></td></tr>'
-          + '<tr><td class="no">IV</td><td>Tiba di : SDN Domas 2<br>Pada Tanggal : ' + esc(tglK) + '</td><td><div style="height:34px"></div><div>NIP. ........................</div></td></tr>'
-          + '<tr><td class="no">V</td><td>Berangkat dari : SDN Domas 2 (Tempat Kedudukan)<br>Ke : ' + esc(tujuan) + '<br>Pada Tanggal : ' + esc(tglB) + '</td><td><div style="height:34px"></div><div style="font-size:12px">Kepala SDN Domas 2</div><div>NIP. ........................</div></td></tr></table>';
-        h += '<div class="cap">Telah diperiksa dengan keterangan bahwa perjalanan tersebut atas perintah dan semata-mata untuk kepentingan jabatan dalam waktu yang sesingkat-singkatnya.</div>' + ttdK2;
-        h += '<div class="cap"><b>VI.</b> Catatan lain-lain<br>' + garis + '<br>' + garis + '</div>';
-        h += '<div class="cap"><b>VII.</b> PERHATIAN<br><span class="perhatian">Pejabat yang berwenang menerbitkan SPPD, pegawai yang melakukan perjalanan dinas, para pejabat yang mengesahkan tanggal berangkat/tiba, serta bendaharawan bertanggung jawab berdasarkan peraturan-peraturan Keuangan Negara apabila Negara menderita rugi akibat kesalahan, kelalaian dan kealpaannya.</span></div>';
+        var cap1 = 'I. Berangkat dari: SDN Domas 2 ( Tempat Kedudukan)<br>Ke: ' + esc(tujuan) + '<br>Pada Tanggal: ' + esc(tglB) + '<br>' + namaKepsek();
+        var cap2a = 'II. Tiba di: ' + esc(tujuan) + '<br>Pada Tanggal: ' + esc(tglB) + '<br>( ' + garis + ' )<br>NIP. ' + garis;
+        var cap2b = 'Berangkat dari: ' + esc(tujuan) + ' ( Tempat Kedudukan)<br>Ke: SDN Domas 2<br>Pada Tanggal: ' + esc(tglB) + '<br>( ' + garis + ' )<br>NIP.' + garis;
+        var cap3a = 'III. Tiba di: SDN Domas 2<br>Pada Tanggal: ' + esc(tglK) + '<br>( ' + garis + ' )<br>NIP. ' + garis;
+        var capKosong = 'Berangkat dari: ' + garis + ' ( Tempat Kedudukan)<br>Ke: ' + garis + '<br>Pada Tanggal: ' + garis + '<br>( ' + garis + ' )<br>NIP.' + garis;
+        var cap4a = 'IV. Tiba di: ' + garis + '<br>Pada Tanggal: ' + garis + '<br>( ' + garis + ' )<br>NIP. ' + garis;
+        var cap5 = 'V. Tiba di: SDN Domas 2<br>Pada Tanggal: ' + esc(tglK) + '<br>' + namaKepsek();
+        var capPeriksa = 'Telah diperiksa dengan keterangan bahwa<br>Perjalanan tersebut atas perintah dan semata<br>Mata untuk kepentingan jabatan dalam waktu<br>Yang sesingkat-singkatnya.<br>' + namaKepsek();
+        var cap7 = '<b>VII. PERHATIAN</b><br>Pejabat yang berwenang menerbitkan SPPD Pegawai yang melakukan perjalanan dinas,para Pejabat yang mengesahkan tanggal berangkat/tiba, serta bendaharawan bertanggungjawab Berdasarkan peraturan-peraturan Keuangan Negara apabila Negara menderita rugi akibat Kesalahan, kelalaian dan kealpaanya';
+        h += '<table class="isi"><tr><td></td><td>' + cap1 + '</td></tr>'
+          + '<tr><td>' + cap2a + '</td><td>' + cap2b + '</td></tr>'
+          + '<tr><td>' + cap3a + '</td><td>' + capKosong + '</td></tr>'
+          + '<tr><td>' + cap4a + '</td><td>' + capKosong + '</td></tr>'
+          + '<tr><td>' + cap5 + '</td><td>' + capPeriksa + '</td></tr>'
+          + '<tr><td><b>VI.</b> Catatan lain-lain</td><td><b>VI.</b> Catatan lain-lain</td></tr>'
+          + '<tr><td>' + cap7 + '</td><td>' + cap7 + '</td></tr></table>';
         h += '</div>';
         h += '<div class="hal">' + kop;
         h += '<h3 class="judul">SURAT TUGAS</h3><div class="nomor">Nomor : ' + esc(d.nomor) + '</div>';
-        h += '<p>Yang bertandatangan dibawah ini, Kepala Sekolah Dasar Negeri Domas 2 Kecamatan Pontang Kabupaten Serang, menugaskan kepada :</p>';
+        h += '<p>Yang bertandatangan dibawah ini, Kepala Sekolah Dasar Negeri Domas 2 Kecamatan Pontang Kabupaten Serang, Menugaskan kepada :</p>';
         h += '<table class="isi"><tr><td class="no"><b>NO</b></td><td><b>NAMA</b></td><td><b>JABATAN</b></td><td><b>INSTANSI</b></td></tr>'
           + '<tr><td class="no">1</td><td>' + esc(d.nama) + '</td><td>' + esc(jabatan) + '</td><td>SDN DOMAS 2</td></tr></table>';
-        h += '<p>Untuk mengikuti kegiatan ' + esc(d.maksud) + ' pada :</p>';
-        h += '<table class="meta"><tr><td class="k">Hari</td><td>: ' + esc(hari) + '</td></tr><tr><td class="k">Tanggal</td><td>: ' + esc(tglB) + '</td></tr><tr><td class="k">Tempat</td><td>: ' + esc(tempat) + '</td></tr><tr><td class="k">Waktu</td><td>: ' + esc(jam) + '</td></tr><tr><td class="k">Dasar</td><td>: ' + esc(dasar) + '</td></tr></table>';
+        h += '<p>Untuk Mengikuti Kegiatan ' + esc(d.maksud) + ' pada : </p>';
+        h += '<table class="meta"><tr><td class="k">Hari</td><td>: ' + esc(hari) + '</td></tr><tr><td class="k">Tanggal</td><td>: ' + esc(tglB) + '</td></tr><tr><td class="k">Tempat</td><td>: ' + esc(tempat) + '</td></tr><tr><td class="k">Waktu</td><td>: ' + esc(jam) + '</td></tr></table>';
         h += '<p>Demikian Surat Tugas ini dibuat, untuk dilaksanakan dengan penuh tanggung jawab.</p>';
         h += '<div class="ttd"><div>Pontang, ' + esc(tglB) + '</div><div style="margin-top:6px">Kepala SD Negeri Domas 2,</div><div class="nama">BAHTIAR RIFA&rsquo;I, S.Pd.</div><div>NIP. 198202272008011002</div></div>';
         h += '</div>';
