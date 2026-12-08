@@ -540,7 +540,7 @@
       .kartu-qr .qr-box{ background:#fff; border:1px solid #e3e8f0; border-radius:8px; padding:4px; }
       .kartu-qr svg{ width:88px; height:88px; display:block; }
       .kartu-qr .qr-cap{ font-size:.58rem; letter-spacing:.18em; color:#718096; font-weight:700; margin-top:4px; }
-      .kartu-foot{ display:flex; justify-content:space-between; gap:8px; border-top:1px solid #edf0f4; padding:7px 14px 9px; color:#8a94a6; font-size:.6rem; letter-spacing:.14em; font-weight:700; }
+      .kartu-foot{ display:flex; justify-content:center; gap:8px; border-top:1px solid #edf0f4; padding:7px 14px 9px; color:#8a94a6; font-size:.6rem; letter-spacing:.14em; font-weight:700; }
       .qr-saya{ text-align:center; padding:14px; border:1px dashed var(--line); border-radius:12px; margin-bottom:14px; }
       .qr-saya svg{ width:180px; height:180px; }
       .qr-saya .qr-link{ word-break:break-all; font-size:.8rem; color:var(--muted); margin-top:8px; }
@@ -4920,7 +4920,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           + '<div class="kartu-body"><div class="kartu-awal">' + esc(awal) + '</div>'
           + '<div class="kartu-info"><div class="kartu-nama">' + esc(o.nama || "") + '</div><div class="kartu-meta">' + o.meta + '</div>' + o.chip + '</div>'
           + '<div class="kartu-qr"><div class="qr-box">' + o.qr + '</div><div class="qr-cap">SCAN UNTUK ABSEN</div></div></div>'
-          + '<div class="kartu-foot"><span>DOMAS SMART ATTENDANCE</span><span>UPT SD NEGERI DOMAS 2</span></div></div>';
+          + '<div class="kartu-foot"><span>UPT SD NEGERI DOMAS 2</span></div></div>';
       }
       function renderQrSiswa(){
         var grid = $("qrGridSiswa");
