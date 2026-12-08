@@ -540,6 +540,35 @@
       .kartu-qr svg{ width:88px; height:88px; display:block; }
       .kartu-qr .qr-cap{ font-size:.58rem; letter-spacing:.18em; color:#718096; font-weight:700; margin-top:4px; }
       .kartu-foot{ display:flex; justify-content:center; gap:8px; border-top:1px solid #edf0f4; padding:7px 14px 9px; color:#8a94a6; font-size:.6rem; letter-spacing:.14em; font-weight:700; }
+      /* ---------- AKUN REVIEW (hanya lihat) ----------
+         Lapis tampilan: sembunyikan semua tombol/form ubah data untuk
+         peran review. Penolakan sebenarnya ada di api()/fetch (tolak
+         semua aksi tulis sebelum terkirim) dan di server. */
+      body.mode-review #btnGantiFoto,
+      body.mode-review #btnUploadFotoSekolah,
+      body.mode-review #btnHapusFotoSekolah,
+      body.mode-review #btnSimpanIdentitas,
+      body.mode-review #btnTambahSiswa,
+      body.mode-review #btnTambahGuru,
+      body.mode-review #btnTambahTendik,
+      body.mode-review #btnUnggahEIjazah,
+      body.mode-review #btnAbsenDatang,
+      body.mode-review #btnAbsenPulang,
+      body.mode-review #btnBacaUndangan,
+      body.mode-review #btnSimpanSppd,
+      body.mode-review #btnBaruSppd,
+      body.mode-review #btnPickFile,
+      body.mode-review #btnSaveUpload,
+      body.mode-review #btnCancelUpload,
+      body.mode-review #modalFotoBtn,
+      body.mode-review #modalEditBtn,
+      body.mode-review #modalDeleteBtn,
+      body.mode-review #btnEditSave,
+      body.mode-review .abs-btns,
+      body.mode-review [data-sppd-ubah],
+      body.mode-review [data-sppd-hapus],
+      body.mode-review [data-hapus],
+      body.mode-review #tblAbsensiRekap button { display:none !important; }
       .qr-saya{ text-align:center; padding:14px; border:1px dashed var(--line); border-radius:12px; margin-bottom:14px; }
       .qr-saya svg{ width:180px; height:180px; }
       .qr-saya .qr-link{ word-break:break-all; font-size:.8rem; color:var(--muted); margin-top:8px; }
@@ -1703,6 +1732,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (!u) return "-";
         if (u.role === "admin") return "Admin · Operator Sekolah";
         if (u.role === "kepsek") return "Kepala Sekolah";
+        if (u.role === "review") return "Review · Lihat Saja";
         if (u.role === "tendik") return "Tenaga Kependidikan";
         if (u.kelas && u.kelas > 0) return "Wali Kelas " + u.kelas;
         var un = String(u.username || "").toLowerCase();
@@ -1712,8 +1742,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       }
 
       /* ---------- API JSONP ---------- */
+      /* Akun review hanya boleh MEMBACA. Semua aksi tulis di bawah ini
+         ditolak di api() (JSONP) dan di fetch() (POST) sebelum terkirim —
+         lapis pertama; server juga harus menolaknya (backend v43). */
+      var AKSI_TULIS = { "absensi_simpan":1, "absensi_ubah":1, "absensi_siswa_simpan":1, "datasekolah_save":1, "eijazah_simpan":1, "eijazah_hapus":1, "identitas_simpan":1, "laporan_link_simpan":1, "laporan_link_absensi_simpan":1, "sppd_simpan":1, "sppd_hapus":1, "upload_arsip":1, "upload_foto":1, "upload_foto_siswa":1, "hapus_arsip":1, "changePassword":1, "save":1 };
+      function tolakTulisReview(aksi){
+        if (isReview() && AKSI_TULIS[aksi]) { toast("Akun review hanya bisa melihat, tidak bisa mengubah data.", true); return true; }
+        return false;
+      }
       function api(params){
         return new Promise(function(resolve, reject){
+          if (tolakTulisReview(params && params.action)) { reject(new Error("Akun review hanya bisa melihat.")); return; }
           var cb = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
           var qs = Object.keys(params).map(function(k){
             return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
@@ -1727,6 +1766,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           document.head.appendChild(sc);
         });
       }
+      /* Semua kiriman POST ke backend adalah aksi tulis (semua baca memakai
+         api() JSONP di atas). Untuk akun review, tolak sebelum terkirim. */
+      (function(){
+        var fetchAsli = window.fetch.bind(window);
+        window.fetch = function(url, opt){
+          if (isReview() && String(url || "") === API && opt && String(opt.method || "").toUpperCase() === "POST") {
+            toast("Akun review hanya bisa melihat, tidak bisa mengubah data.", true);
+            return Promise.reject(new Error("Akun review hanya bisa melihat."));
+          }
+          return fetchAsli(url, opt);
+        };
+      })();
 
       /* ---------- LAMPU: ketuk untuk nyala/mati (tanpa cahaya menyebar) ---------- */
       var scene = $("loginScene"), lampBtn = $("lampBtn");
@@ -2130,6 +2181,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
          (guru) dan data siswa kelasnya. */
       function isAdmin(){ return !!currentUser && (currentUser.role === "admin" || currentUser.role === "kepsek"); }
       function isKepsek(){ return !!currentUser && currentUser.role === "kepsek"; }
+      function isReview(){ return !!currentUser && currentUser.role === "review"; }
       function isTendik(){ return !!currentUser && currentUser.role === "tendik"; }
       function myKelas(){
         if (!currentUser) return 0;
@@ -2144,7 +2196,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       /* Siswa yang sedang boleh dilihat pengguna (sebelum filter chip/pencarian halaman siswa) */
       function scopeSiswa(){
         if (isTendik()) return [];
-        if (isAdmin()) return DATA.siswa;
+        if (isAdmin() || isReview()) return DATA.siswa;
         if (isWali()) { var k = myKelas(); return DATA.siswa.filter(function(x){ return Number(x.kelas) === k; }); }
         /* kepsek & mapel: satu kelas per tampilan */
         return DATA.siswa.filter(function(x){ return Number(x.kelas) === (activeKelas || 1); });
@@ -2185,33 +2237,40 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("drawerUserRole").textContent = roleLabel(currentUser);
         /* Laporan: tampil bila ada isinya — admin/kepsek (Daftar 1, Laporan Dinas) atau semua akun kecuali tendik (e-Rapor) */
         $("secLaporan").hidden = isTendik();
-        $("secLainnya").hidden = !isAdmin();
-        /* Menu lengkap hanya untuk admin */
-        $("tabUpload").hidden = !isAdmin();
-        $("tabIdentitas").hidden = !isAdmin();
-        $("tabGuru").hidden = !isAdmin();
-        $("tabTendik").hidden = !isAdmin();
-        $("tabDaftar1").hidden = !isAdmin();
-        $("tabLaporanDinas").hidden = !isAdmin();
+        /* Menu lengkap untuk admin + akun review (review hanya melihat). */
+        var lihatSemua = isAdmin() || isReview();
+        $("secLainnya").hidden = !lihatSemua;
+        $("tabUpload").hidden = !lihatSemua;
+        $("tabIdentitas").hidden = !lihatSemua;
+        $("tabGuru").hidden = !lihatSemua;
+        $("tabTendik").hidden = !lihatSemua;
+        $("tabDaftar1").hidden = !lihatSemua;
+        $("tabLaporanDinas").hidden = !lihatSemua;
         /* Tendik: hanya Dashboard + Profil Saya (tanpa Data Siswa) */
         $("tabSiswa").hidden = isTendik();
         /* e-Rapor: semua akun kecuali tendik (tendik tidak punya akun e-Rapor) */
         $("tabERapor").hidden = isTendik();
-        /* E-Ijazah: admin/kepsek + guru kelas 6 */
-        $("tabEIjazah").hidden = !(isAdmin() || myKelas() === 6);
+        /* E-Ijazah: admin/kepsek + guru kelas 6 (+ review) */
+        $("tabEIjazah").hidden = !(lihatSemua || myKelas() === 6);
         /* Absensi: semua akun absen sendiri; admin/kepsek juga lihat rekap */
         $("tabAbsensiLabel").textContent = "Absensi";
         $("absensiTitle").textContent = "Absensi";
         $("absensiSaya").hidden = false;
-        $("absensiRekap").hidden = !isAdmin();
+        $("absensiRekap").hidden = !lihatSemua;
         /* Format absensi siswa: semua akun guru (+ admin/kepsek); tendik tidak */
         $("panelFormatAbsensiSiswa").hidden = isTendik();
         /* Absensi Siswa: semua akun guru (+ admin/kepsek); tendik tidak */
         $("tabAbsensiSiswa").hidden = isTendik();
-        /* QR Absensi: admin/kepsek (semua) + wali kelas (QR siswa kelasnya saja) */
-        $("tabQrAbsensi").hidden = !(isAdmin() || isWali());
+        /* QR Absensi: admin/kepsek (semua) + wali kelas (QR siswa kelasnya saja) + review (semua, lihat saja) */
+        $("tabQrAbsensi").hidden = !(lihatSemua || isWali());
         /* Kelas awal sesuai lingkup akun */
-        if (isAdmin()) activeKelas = 0;
+        if (lihatSemua) activeKelas = 0;
+        /* Akun review: tandai body agar CSS menyembunyikan tombol ubah,
+           dan kunci semua isian form Identitas + SPPD. */
+        document.body.classList.toggle("mode-review", isReview());
+        if (isReview()) {
+          document.querySelectorAll("#page-identitas input, #page-identitas select, #page-identitas textarea, #page-sppd input, #page-sppd select, #page-sppd textarea").forEach(function(el){ el.disabled = true; });
+        }
         else if (isWali()) activeKelas = myKelas();
         else activeKelas = 1;
         /* Tombol Profil Saya: pintu edit identitas diri untuk guru/kepsek */
@@ -2334,7 +2393,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         /* Grafik hanya untuk akun guru/admin/kepsek; tendik tidak melihat data siswa */
         $("panelEkonomi").hidden = isTendik();
         if (isTendik()) return;
-        var admin = isAdmin();
+        var admin = isAdmin() || isReview();
         var s = admin ? DATA.siswa : scopeSiswa();
         var kAktif = scopeKelasAktif();
         var c = { mampu:0, sedang:0, tdk:0, belum:0 };
@@ -2354,7 +2413,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("ekoNote").textContent = "Data dari Dapodik (penghasilan orang tua). Perbaiki per siswa lewat Edit Data Siswa.";
       }
       function renderDashboard(){
-        var admin = isAdmin();
+        var admin = isAdmin() || isReview();
         /* Statistik mengikuti lingkup akun: admin = seluruh sekolah,
            non-admin = kelas yang sedang ditampilkan saja.
            Tendik tidak punya kelas — dashboard memakai seluruh siswa. */
@@ -2468,7 +2527,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         /* Basis selalu scopeSiswa(): non-admin tidak pernah menerima
            siswa di luar kelas yang boleh dilihatnya. */
         return scopeSiswa().filter(function(x){
-          if (isAdmin() && activeKelas > 0 && Number(x.kelas) !== activeKelas) return false;
+          if ((isAdmin() || isReview()) && activeKelas > 0 && Number(x.kelas) !== activeKelas) return false;
           if (siswaQuery) {
             var q = siswaQuery.toLowerCase();
             var hay = (String(x.nama || "") + " " + padNum(x.nisn, 10) + " " + (x.nis || "")).toLowerCase();
@@ -2482,7 +2541,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
            admin = Semua Kelas + 1–6 · wali = terkunci kelasnya ·
            kepsek/mapel = 1–6 tanpa gabungan semua kelas. */
         var chips;
-        if (isAdmin()) chips = [[0, "Semua Kelas"], [1, "Kelas 1"], [2, "Kelas 2"], [3, "Kelas 3"], [4, "Kelas 4"], [5, "Kelas 5"], [6, "Kelas 6"]];
+        if (isAdmin() || isReview()) chips = [[0, "Semua Kelas"], [1, "Kelas 1"], [2, "Kelas 2"], [3, "Kelas 3"], [4, "Kelas 4"], [5, "Kelas 5"], [6, "Kelas 6"]];
         else if (isWali()) chips = [[myKelas(), "Kelas " + myKelas() + " (kelas Anda)"]];
         else chips = [[1, "Kelas 1"], [2, "Kelas 2"], [3, "Kelas 3"], [4, "Kelas 4"], [5, "Kelas 5"], [6, "Kelas 6"]];
         var kAktif = scopeKelasAktif();
@@ -3638,7 +3697,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           if (!res || !res.ok) throw new Error(res && res.error ? res.error : "Gagal memuat absensi.");
           absensiRows = res.rows || [];
           renderAbsensiSaya();
-          if (isAdmin()) renderAbsensiRekap();
+          if (isAdmin() || isReview()) renderAbsensiRekap();
         }).catch(function(e){
           var m = e && e.message ? e.message : "Gagal memuat absensi.";
           if ($("tblAbsensiSaya")) $("tblAbsensiSaya").innerHTML = "<tr><td colspan=\"4\">" + m + "</td></tr>";
@@ -4934,19 +4993,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           return kartuAbsensi({ nama: s.nama, jenis: "KARTU SISWA", meta: meta, chip: '<span class="kartu-kelas">KELAS ' + k + '</span>', qr: qrSvg(qrUrlSiswa(s.token), 3) });
         }).join("") || "<p class=\"page-sub\">Tidak ada siswa di Kelas " + k + ".</p>";
       }
-      /* --- Halaman QR Absensi (admin/kepsek + wali kelas) --- */
+      /* --- Halaman QR Absensi (admin/kepsek + wali kelas + review) --- */
       function renderQrAbsensi(){
-        if (!session || !(isAdmin() || isWali())) return;
+        if (!session || !(isAdmin() || isReview() || isWali())) return;
         isiPilihKelasQr();
         /* Wali hanya melihat QR siswa kelasnya — panel staf disembunyikan. */
-        $("panelQrStaf").hidden = !isAdmin();
+        $("panelQrStaf").hidden = !(isAdmin() || isReview());
         var gs = $("qrGridStaf");
-        if (isAdmin()) gs.innerHTML = "<p class=\"page-sub\">Memuat QR…</p>";
+        if (isAdmin() || isReview()) gs.innerHTML = "<p class=\"page-sub\">Memuat QR…</p>";
         /* Kosongkan grid siswa selama memuat — kartu akun sebelumnya tidak
            boleh tertinggal terlihat sampai token baru tiba. */
         $("qrGridSiswa").innerHTML = "<p class=\"page-sub\">Memuat QR…</p>";
         muatQrTokens().then(function(res){
-          if (isAdmin()) {
+          if (isAdmin() || isReview()) {
             var staf = (res.staff || []).slice().sort(function(a, b){ return String(a.nama || "").localeCompare(String(b.nama || "")); });
             gs.innerHTML = staf.map(function(s){
               return kartuAbsensi({ nama: s.nama, jenis: "KARTU STAF", meta: esc(peranQrLabel(s.peran)), chip: '<span class="kartu-kelas">' + esc(String(s.username || "").toUpperCase()) + '</span>', qr: qrSvg(qrUrlStaf(s.token), 3) });
@@ -4955,7 +5014,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           renderQrSiswa();
         }).catch(function(e){
           var msg = "<p class=\"page-sub\">⚠️ " + esc(e && e.message ? e.message : "Gagal memuat QR.") + "</p>";
-          if (isAdmin()) gs.innerHTML = msg; else $("qrGridSiswa").innerHTML = msg;
+          if (isAdmin() || isReview()) gs.innerHTML = msg; else $("qrGridSiswa").innerHTML = msg;
         });
       }
 
