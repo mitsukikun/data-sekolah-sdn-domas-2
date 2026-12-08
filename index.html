@@ -535,7 +535,6 @@
       .kartu-meta{ color:#4a5568; font-size:.8rem; margin-top:3px; line-height:1.5; }
       .kartu-meta b{ color:#0b3d91; }
       .kartu-kelas{ display:inline-block; margin-top:7px; background:linear-gradient(90deg,#f59e0b,#ffb627); color:#0b3d91; font-weight:800; font-size:.72rem; letter-spacing:.08em; padding:3px 10px; border-radius:999px; }
-      .kartu-tp{ display:inline-block; margin-top:7px; margin-left:6px; color:#718096; font-size:.72rem; font-weight:700; letter-spacing:.06em; }
       .kartu-qr{ flex:0 0 auto; text-align:center; }
       .kartu-qr .qr-box{ background:#fff; border:1px solid #e3e8f0; border-radius:8px; padding:4px; }
       .kartu-qr svg{ width:88px; height:88px; display:block; }
@@ -4932,7 +4931,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           var nisn = s.nisn ? padNum(s.nisn, 10) : "-";
           var nis = s.nis ? String(s.nis) : "";
           var meta = nis ? 'NIS <b>' + esc(nis) + '</b> &nbsp;·&nbsp; NISN <b>' + esc(nisn) + '</b>' : 'NISN <b>' + esc(nisn) + '</b>';
-          return kartuAbsensi({ nama: s.nama, jenis: "KARTU SISWA", meta: meta, chip: '<span class="kartu-kelas">KELAS ' + k + '</span><span class="kartu-tp">T.P. 2026/2027</span>', qr: qrSvg(qrUrlSiswa(s.token), 3) });
+          return kartuAbsensi({ nama: s.nama, jenis: "KARTU SISWA", meta: meta, chip: '<span class="kartu-kelas">KELAS ' + k + '</span>', qr: qrSvg(qrUrlSiswa(s.token), 3) });
         }).join("") || "<p class=\"page-sub\">Tidak ada siswa di Kelas " + k + ".</p>";
       }
       /* --- Halaman QR Absensi (admin/kepsek + wali kelas) --- */
