@@ -809,6 +809,26 @@
       .sppd-doc .hal{ page-break-after:always; }
       .sppd-doc .hal:last-child{ page-break-after:auto; }
       .sppd-doc .perhatian{ text-align:justify; }
+      /* ---------- SKKBM (9 Des 2026: format SKKBM otomatis dari data web) ---------- */
+      .skkbm-doc{ background:#fff; color:#111; font-family:"Times New Roman", Times, serif; font-size:12pt; line-height:1.45; max-width:780px; margin:18px auto 0; padding:0 6px; }
+      .skkbm-doc .kop{ text-align:center; line-height:1.3; }
+      .skkbm-doc .kop b{ font-size:15px; }
+      .skkbm-doc .kop .alamat{ font-size:12.5px; }
+      .skkbm-doc hr.ganda{ border:0; border-top:3px double #111; margin:8px 0 14px; }
+      .skkbm-doc h3.judul{ text-align:center; text-decoration:underline; margin:12px 0 2px; font-size:15px; letter-spacing:.5px; }
+      .skkbm-doc .nomor{ text-align:center; margin:0 0 12px; }
+      .skkbm-doc table.isi{ width:100%; border-collapse:collapse; margin:8px 0; }
+      .skkbm-doc table.isi td, .skkbm-doc table.isi th{ border:1px solid #111; vertical-align:top; padding:4px 6px; }
+      .skkbm-doc table.isi tr{ break-inside:avoid; }
+      .skkbm-doc table.isi td.no{ width:26px; text-align:center; }
+      .skkbm-doc .hal{ page-break-after:always; }
+      .skkbm-doc .hal:last-child{ page-break-after:auto; }
+      .skkbm-doc .ttd{ margin-top:24px; break-inside:avoid; }
+      .skkbm-doc .ttd .nama{ margin-top:64px; font-weight:700; text-decoration:underline; }
+      .skkbm-doc ol.pertimbangan{ margin:6px 0; padding-left:22px; text-align:justify; }
+      .skkbm-doc p.isi{ text-align:justify; }
+      #page-skkbm .table-wrap input{ width:100%; box-sizing:border-box; padding:4px 6px; }
+      #page-skkbm .table-wrap input[type="number"]{ min-width:52px; }
       @media print{
         .app-header, .tabs, .toolbar, .app-footer, .btn-logout, .no-print{ display:none !important; }
         body{ background:#fff; }
@@ -820,6 +840,8 @@
         body.print-qr .kartu{ box-shadow:none; }
         body.print-sppd .page:not(#page-sppd){ display:none !important; }
         body.print-sppd #page-sppd{ display:block !important; }
+        body.print-skkbm .page:not(#page-skkbm){ display:none !important; }
+        body.print-skkbm #page-skkbm{ display:block !important; }
         body.print-riwayat .page:not(#page-riwayat){ display:none !important; }
         body.print-riwayat #page-riwayat{ display:block !important; }
         main{ padding:0; }
@@ -961,6 +983,7 @@
         <div class="drawer-sec" id="secLaporan">Laporan</div>
         <button class="tab-btn" data-page="daftar1" id="tabDaftar1" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>Daftar 1</button>
         <button class="tab-btn" data-page="laporan-dinas" id="tabLaporanDinas" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Laporan Dinas</button>
+        <button class="tab-btn" data-page="skkbm" id="tabSkkbm" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>SKKBM</button>
         <button class="tab-btn" id="tabERapor" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>e-Rapor&nbsp;<span aria-hidden="true">↗</span></button>
         <button class="tab-btn" data-page="eijazah" id="tabEIjazah" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13l1.5 8-5-3-5 3 1.5-8"/></svg>E-Ijazah</button>
         <div class="drawer-sec" id="secLainnya">Lainnya</div>
@@ -1399,6 +1422,47 @@
         </section>
 
 
+
+        <!-- SKKBM (9 Des 2026: format SKKBM otomatis dari data web sekolah) -->
+        <section class="page" id="page-skkbm">
+          <h2 class="no-print">SKKBM</h2>
+          <p class="page-sub no-print">Surat Keputusan Kepala Sekolah tentang Pembagian Tugas Tenaga Pengajar dan Beban Kerja Guru. Nama, NIP, pangkat, dan jumlah siswa per kelas terisi otomatis dari data web sekolah — ubah seperlunya, lalu generate dan cetak/simpan PDF.</p>
+          <div class="panel no-print">
+            <h3>Data Surat Keputusan</h3>
+            <div class="edit-grid">
+              <div class="edit-field"><label for="skkbmNomor">Nomor SK</label><input id="skkbmNomor" type="text" /></div>
+              <div class="edit-field"><label for="skkbmTanggal">Tanggal Ditetapkan</label><input id="skkbmTanggal" type="date" /></div>
+              <div class="edit-field"><label for="skkbmTahun">Tahun Pelajaran</label><input id="skkbmTahun" type="text" /></div>
+              <div class="edit-field"><label for="skkbmUptdKec">Mengetahui — Kecamatan UPTD</label><input id="skkbmUptdKec" type="text" /></div>
+              <div class="edit-field"><label for="skkbmUptdNama">Mengetahui — Nama Kepala UPTD</label><input id="skkbmUptdNama" type="text" /></div>
+              <div class="edit-field"><label for="skkbmUptdNip">Mengetahui — NIP Kepala UPTD</label><input id="skkbmUptdNip" type="text" /></div>
+            </div>
+            <h3 style="margin-top:14px">Lampiran I — Pembagian Tugas (otomatis, bisa diubah)</h3>
+            <p class="page-sub">Penugasan dan jam terisi otomatis dari data guru &amp; kurikulum. Jumlah siswa dihitung langsung dari Data Siswa.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>No</th><th>Nama / NIP / Pangkat</th><th>Penugasan</th><th>Rombel</th><th>Siswa</th><th>Tugas Pokok (JP)</th><th>Tugas Tambahan (JP)</th><th>Ket</th></tr></thead>
+                <tbody id="tblSkkbm1"><tr><td colspan="8">Memuat…</td></tr></tbody>
+              </table>
+            </div>
+            <h3 style="margin-top:14px">Lampiran III — Bimbingan &amp; Ekstrakurikuler (otomatis, bisa diubah)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>No</th><th>Nama / NIP</th><th>Penugasan dalam Membimbing</th><th>Sasaran Bimbingan</th></tr></thead>
+                <tbody id="tblSkkbm3"><tr><td colspan="4">Memuat…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="toolbar" style="margin-top:12px">
+              <button class="btn gold" id="btnBuatSkkbm" type="button">Buat Dokumen SKKBM</button>
+              <button class="btn" id="btnCetakSkkbm" type="button" data-dl-progress>Unduh PDF (Cetak)</button>
+              <button class="btn" id="btnResetSkkbm" type="button">Isi Ulang Otomatis</button>
+            </div>
+            <p class="page-sub" id="skkbmStatus" style="margin:8px 0 0"></p>
+          </div>
+          <h3 class="no-print" style="margin-top:18px">Pratinjau Dokumen</h3>
+          <p class="page-sub no-print">Tekan “Buat Dokumen SKKBM” untuk menampilkan dokumen di sini, lalu cetak/simpan PDF.</p>
+          <div id="skkbmPrint"></div>
+        </section>
 
         <!-- RIWAYAT SEMESTER -->
         <section class="page" id="page-riwayat">
@@ -2193,6 +2257,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $("tabTendik").hidden = !isAdmin();
         $("tabDaftar1").hidden = !isAdmin();
         $("tabLaporanDinas").hidden = !isAdmin();
+        $("tabSkkbm").hidden = !isAdmin();
         /* Tendik: hanya Dashboard + Profil Saya (tanpa Data Siswa) */
         $("tabSiswa").hidden = isTendik();
         /* e-Rapor: semua akun kecuali tendik (tendik tidak punya akun e-Rapor) */
@@ -3473,6 +3538,261 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       });
       /* ----- SPPD: baca undangan (PDF) ----- */
       var SPPD_BULAN_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      /* ---------- SKKBM (9 Des 2026) ----------
+         Format SKKBM otomatis dari data web sekolah: nama/NIP/pangkat
+         guru + jumlah siswa per kelas diambil langsung dari DATA (live),
+         penugasan dari PERAN_BY_NAME. Jam tatap muka wali kelas dihitung
+         dari tabel kurikulum Lampiran II (intra/koku). Semua isian bisa
+         diubah di form sebelum dokumen dibuat. Menu hanya admin/kepsek. */
+      var SKKBM_ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+      /* Tabel kurikulum Lampiran II (SKKBM 1 Juli 2026): intra & koku per kelas 1-6 */
+      var SKKBM_MAPEL = [
+        { nama:"Pendidikan Agama dan Budi Pekerti", intra:[3,3,3,3,3,3], koku:[1,1,1,1,1,1] },
+        { nama:"Pendidikan Pancasila", intra:[4,4,4,4,4,4], koku:[1,1,1,1,1,1] },
+        { nama:"Bahasa Indonesia", intra:[7,7,7,6,6,6], koku:[1,1,1,1,1,1] },
+        { nama:"Matematika", intra:[4,5,5,5,5,5], koku:[1,1,1,1,1,1] },
+        { nama:"IPAS", intra:[0,0,0,5,5,5], koku:[0,0,0,1,1,1] },
+        { nama:"PJOK", intra:[3,3,3,3,3,3], koku:[1,1,1,1,1,1] },
+        { nama:"Seni dan Budaya", intra:[3,3,3,3,3,3], koku:[1,1,1,1,1,1] },
+        { nama:"Bahasa Inggris", intra:[0,0,2,2,2,2], koku:[0,0,0,0,0,0] },
+        { nama:"Koding dan Kecerdasan Artifisial (KKA)", intra:[0,0,0,0,2,2], koku:[0,0,0,0,0,0] },
+        { nama:"Muatan Lokal — Baca Tulis Al-Qur'an", intra:[1,1,1,1,1,1], koku:[0,0,0,0,0,0] },
+        { nama:"Muatan Lokal — Bahasa Jawa-Serang", intra:[1,1,1,1,1,1], koku:[0,0,0,0,0,0] }
+      ];
+      var SKKBM_URUTAN = [
+        { re:/bahtiar/, peran:"Kepala Sekolah" },
+        { re:/nurjanah/, peran:"Wali Kelas 1" },
+        { re:/neliya/, peran:"Wali Kelas 2" },
+        { re:/hajijah/, peran:"Wali Kelas 3" },
+        { re:/monica/, peran:"Wali Kelas 4" },
+        { re:/darya/, peran:"Wali Kelas 5" },
+        { re:/bambang/, peran:"Wali Kelas 6" },
+        { re:/syafe/, peran:"Guru PAI" },
+        { re:/susi/, peran:"Guru PJOK" },
+        { re:/anis fauzi/, peran:"Operator Sekolah" },
+        { re:/juendi/, peran:"Penjaga Sekolah" }
+      ];
+      var SKKBM_L3_DEFAULT = [
+        { re:/bahtiar/, tugas:"Membimbing Guru dalam Proses Belajar Mengajar", sasaran:"Guru I–VI dan Guru PABP" },
+        { re:/syafe/, tugas:"Membimbing Siswa", sasaran:"Kerohanian" },
+        { re:/neliya/, tugas:"Koordinator Pembelajaran Pendidikan Inklusi", sasaran:"Guru" },
+        { re:/nurjanah/, tugas:"Koordinator Pengembangan Kompetensi", sasaran:"Guru" },
+        { re:/susi/, tugas:"Membimbing Siswa dalam Kegiatan Extra Kurikuler", sasaran:"Anggota Pramuka" },
+        { re:/hajijah/, tugas:"Pengurus Organisasi Kemasyarakatan", sasaran:"Masyarakat" },
+        { re:/bambang/, tugas:"Bendahara BOSP", sasaran:"Sekolah" }
+      ];
+      function skkbmJmlSiswa(k){
+        return (DATA.siswa || []).filter(function(x){ return Number(x.kelas) === k; }).length;
+      }
+      function skkbmTotalSiswa(){ return (DATA.siswa || []).length; }
+      function skkbmIntra(k){ var t = 0; SKKBM_MAPEL.forEach(function(m){ t += m.intra[k - 1] || 0; }); return t; }
+      function skkbmKoku(k){ var t = 0; SKKBM_MAPEL.forEach(function(m){ t += m.koku[k - 1] || 0; }); return t; }
+      function skkbmCariOrang(re){
+        var semua = (DATA.guru || []).concat(DATA.tendik || []);
+        for (var i = 0; i < semua.length; i++) if (re.test(normName(semua[i].nama))) return semua[i];
+        return null;
+      }
+      function skkbmDefaultBaris(p, peran){
+        var m = peran.match(/Wali Kelas (\d)/);
+        if (peran === "Kepala Sekolah") return { penugasan:"Kepala Sekolah", rombel:"-", siswa:"-", pokok:24, tambahan:"", ket:"Kepala Sekolah" };
+        if (m){
+          var k = Number(m[1]);
+          return { penugasan:"Guru Kelas " + SKKBM_ROMAN[k - 1], rombel:1, siswa:skkbmJmlSiswa(k), pokok:skkbmIntra(k), tambahan:skkbmKoku(k), ket:"KURMER" };
+        }
+        if (peran === "Guru PAI") return { penugasan:"Guru PABP Kelas I–VI", rombel:6, siswa:skkbmTotalSiswa(), pokok:24, tambahan:"", ket:"KURMER & PABP" };
+        if (peran === "Guru PJOK") return { penugasan:"Guru PJOK Kelas I–VI", rombel:6, siswa:skkbmTotalSiswa(), pokok:24, tambahan:"", ket:"KURMER" };
+        if (peran === "Operator Sekolah") return { penugasan:"OPS", rombel:"-", siswa:"-", pokok:"", tambahan:"", ket:"" };
+        return { penugasan:"Penjaga Sekolah", rombel:"-", siswa:"-", pokok:"", tambahan:"", ket:"" };
+      }
+      function skkbmPrefill(){
+        $("skkbmNomor").value = "400.3.5.08/001/SK-KBM/SD-026/2026";
+        $("skkbmTanggal").value = "2026-07-01";
+        $("skkbmTahun").value = (typeof IDENTITAS !== "undefined" && IDENTITAS.tahun) ? IDENTITAS.tahun : "2026/2027";
+        $("skkbmUptdKec").value = "Pontang";
+        $("skkbmUptdNama").value = "BUHARI, S.Pd";
+        $("skkbmUptdNip").value = "196209041984101005";
+        var rows = [];
+        SKKBM_URUTAN.forEach(function(u){
+          var p = skkbmCariOrang(u.re);
+          if (!p) return;
+          rows.push({ p:p, peran:u.peran, d:skkbmDefaultBaris(p, u.peran) });
+        });
+        if (!rows.length){
+          $("tblSkkbm1").innerHTML = '<tr><td colspan="8">Data guru belum tersedia — periksa koneksi lalu buka lagi menu ini.</td></tr>';
+          $("tblSkkbm3").innerHTML = '<tr><td colspan="4">Data guru belum tersedia.</td></tr>';
+          return;
+        }
+        $("tblSkkbm1").innerHTML = rows.map(function(r, i){
+          var p = r.p, d = r.d;
+          var nama = String(p.nama || "").toUpperCase();
+          var nip = (p.nip || p.nuptk || "-");
+          var pangkat = (p.pangkat || "-");
+          return '<tr data-nama="' + esc(nama) + '" data-nip="' + esc(nip) + '" data-pangkat="' + esc(pangkat) + '" data-peran="' + esc(r.peran) + '">' +
+            '<td>' + (i + 1) + '</td>' +
+            '<td><b>' + esc(nama) + '</b><br>NIP. ' + esc(nip) + '<br>' + esc(pangkat) + '</td>' +
+            '<td><input type="text" class="sk1-penugasan" value="' + esc(d.penugasan) + '"></td>' +
+            '<td><input type="text" class="sk1-rombel" value="' + esc(d.rombel) + '" style="min-width:36px"></td>' +
+            '<td style="text-align:center">' + esc(d.siswa) + '</td>' +
+            '<td><input type="number" min="0" class="sk1-pokok" value="' + esc(d.pokok) + '"></td>' +
+            '<td><input type="number" min="0" class="sk1-tambahan" value="' + esc(d.tambahan) + '"></td>' +
+            '<td><input type="text" class="sk1-ket" value="' + esc(d.ket) + '"></td></tr>';
+        }).join("");
+        $("tblSkkbm3").innerHTML = SKKBM_L3_DEFAULT.map(function(l, i){
+          var p = skkbmCariOrang(l.re);
+          if (!p) return "";
+          var nama = String(p.nama || "").toUpperCase();
+          var nip = (p.nip || p.nuptk || "-");
+          var peran = "";
+          SKKBM_URUTAN.forEach(function(u){ if (u.re.test(normName(p.nama))) peran = u.peran; });
+          return '<tr data-nama="' + esc(nama) + '" data-nip="' + esc(nip) + '" data-peran="' + esc(peran) + '">' +
+            '<td>' + (i + 1) + '</td>' +
+            '<td><b>' + esc(nama) + '</b><br>NIP. ' + esc(nip) + '<br>' + esc(peran) + '</td>' +
+            '<td><input type="text" class="sk3-tugas" value="' + esc(l.tugas) + '"></td>' +
+            '<td><input type="text" class="sk3-sasaran" value="' + esc(l.sasaran) + '"></td></tr>';
+        }).join("");
+      }
+      function skkbmBacaForm(){
+        var d = {
+          nomor: $("skkbmNomor").value.trim(),
+          tanggal: $("skkbmTanggal").value,
+          tahun: $("skkbmTahun").value.trim() || "2026/2027",
+          uptdKec: $("skkbmUptdKec").value.trim() || "Pontang",
+          uptdNama: $("skkbmUptdNama").value.trim(),
+          uptdNip: $("skkbmUptdNip").value.trim(),
+          lamp1: [], lamp3: []
+        };
+        document.querySelectorAll("#tblSkkbm1 tr[data-nama]").forEach(function(tr){
+          var q = function(c){ var el = tr.querySelector(c); return el ? el.value : ""; };
+          var pokok = q(".sk1-pokok").trim() === "" ? null : Number(q(".sk1-pokok"));
+          var tambahan = q(".sk1-tambahan").trim() === "" ? null : Number(q(".sk1-tambahan"));
+          d.lamp1.push({
+            nama: tr.getAttribute("data-nama"), nip: tr.getAttribute("data-nip"),
+            pangkat: tr.getAttribute("data-pangkat"), peran: tr.getAttribute("data-peran"),
+            penugasan: q(".sk1-penugasan"), rombel: q(".sk1-rombel"),
+            siswa: tr.children[4] ? tr.children[4].textContent.trim() : "-",
+            pokok: pokok, tambahan: tambahan, ket: q(".sk1-ket")
+          });
+        });
+        document.querySelectorAll("#tblSkkbm3 tr[data-nama]").forEach(function(tr){
+          var q = function(c){ var el = tr.querySelector(c); return el ? el.value : ""; };
+          d.lamp3.push({
+            nama: tr.getAttribute("data-nama"), nip: tr.getAttribute("data-nip"),
+            peran: tr.getAttribute("data-peran"),
+            tugas: q(".sk3-tugas"), sasaran: q(".sk3-sasaran")
+          });
+        });
+        return d;
+      }
+      function skkbmJp(v){ return (v == null || v === "" || isNaN(v)) ? "-" : v; }
+      function skkbmRenderDoc(d){
+        var kep = skkbmCariOrang(/bahtiar/) || {};
+        var kepNama = String(kep.nama || ((typeof IDENTITAS !== "undefined" && IDENTITAS.kepsek) ? IDENTITAS.kepsek : "BAHTIAR RIFA'I, S.Pd")).toUpperCase();
+        var kepNip = kep.nip || "198202272008011002";
+        var tgl = sppdTglIndo(d.tanggal);
+        var kop = '<div class="kop"><b>PEMERINTAH KABUPATEN SERANG</b><br><b>DINAS PENDIDIKAN DAN KEBUDAYAAN</b><br><b>SD NEGERI DOMAS 2</b><br>AKREDITASI : B<br><span class="alamat">e-mail : sdnegeridomas2@gmail.com</span><br><span class="alamat">Jl. Pasar Ikan Domas Ds. Domas Kec. Pontang Kab. Serang 42192 - NPSN : 20606102</span></div><hr class="ganda">';
+        var lampHead = function(no, judul){
+          return '<p style="margin:0"><b>Lampiran ' + no + ' :</b> Keputusan Kepala SD Negeri Domas 2<br>' +
+            'Nomor : ' + esc(d.nomor) + '<br>Tanggal : ' + esc(tgl) + '<br>Tentang : Pembagian Tugas Tenaga Pengajar dan Beban Kerja Guru Tahun Pelajaran ' + esc(d.tahun) + '</p>' +
+            '<h3 class="judul">' + judul + '</h3>';
+        };
+        var h = '<div class="skkbm-doc">';
+        /* --- Halaman 1: Keputusan --- */
+        h += '<div class="hal">' + kop;
+        h += '<h3 class="judul">KEPUTUSAN KEPALA SEKOLAH DASAR NEGERI DOMAS 2 KECAMATAN PONTANG</h3><div class="nomor">Nomor : ' + esc(d.nomor) + '</div>';
+        h += '<p style="text-align:center;margin:4px 0"><b>Tentang</b></p>';
+        h += '<h3 class="judul" style="margin-top:0">PEMBAGIAN TUGAS TENAGA PENGAJAR DAN BEBAN KERJA GURU TAHUN PELAJARAN ' + esc(d.tahun) + '</h3>';
+        h += '<p class="isi"><b>Menimbang :</b></p><ol class="pertimbangan" type="a">' +
+          '<li>bahwa untuk menjamin kelancaran penyelenggaraan pendidikan, meningkatkan mutu pembelajaran, serta efektivitas pelaksanaan tugas guru pada Tahun Pelajaran ' + esc(d.tahun) + ', perlu menetapkan pembagian tugas tenaga pendidik dan beban kerja guru;</li>' +
+          '<li>bahwa pembagian tugas tenaga pendidik dan beban kerja guru merupakan bagian dari pengelolaan sumber daya manusia di satuan pendidikan yang harus dilaksanakan secara profesional, proporsional, akuntabel, dan sesuai dengan ketentuan peraturan perundang-undangan;</li>' +
+          '<li>bahwa berdasarkan pertimbangan sebagaimana dimaksud pada huruf a dan huruf b, perlu menetapkan Keputusan Kepala Sekolah tentang Pembagian Tugas Tenaga Pendidik dan Beban Kerja Guru Tahun Pelajaran ' + esc(d.tahun) + '.</li></ol>';
+        h += '<p class="isi"><b>Mengingat :</b></p><ol class="pertimbangan">' +
+          '<li>Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;</li>' +
+          '<li>Undang-Undang Nomor 14 Tahun 2005 tentang Guru dan Dosen;</li>' +
+          '<li>Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah sebagaimana telah beberapa kali diubah terakhir dengan Undang-Undang Nomor 6 Tahun 2023;</li>' +
+          '<li>Peraturan Pemerintah Nomor 19 Tahun 2005 tentang Standar Nasional Pendidikan sebagaimana telah beberapa kali diubah terakhir dengan Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022;</li>' +
+          '<li>Peraturan Pemerintah Nomor 74 Tahun 2008 tentang Guru sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 19 Tahun 2017;</li>' +
+          '<li>Peraturan Pemerintah Nomor 17 Tahun 2010 tentang Pengelolaan dan Penyelenggaraan Pendidikan sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 66 Tahun 2010;</li>' +
+          '<li>Peraturan Presiden Nomor 188 Tahun 2024 tentang Kementerian Pendidikan Dasar dan Menengah;</li>' +
+          '<li>Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 11 Tahun 2025 tentang Pemenuhan Beban Kerja Guru;</li>' +
+          '<li>Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 13 Tahun 2025 tentang Perubahan atas Struktur Kurikulum pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;</li>' +
+          '<li>Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 47 Tahun 2023 tentang Standar Pengelolaan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;</li>' +
+          '<li>Peraturan Bupati Kabupaten Serang Nomor 19 Tahun 2008 tentang Tugas Pokok dan Fungsi Dinas Pendidikan Kabupaten Serang.</li>' +
+          '<li>Keputusan Kepala Dinas Pendidikan dan Kebudayaan Kabupaten Serang nomor 420/951.1-Disdikbud.2026 Tentang Kalender Pendidikan Pada Satuan Pendidikan di Kabupaten Serang Tahun Ajaran 2026/2027;</li>' +
+          '<li>Hasil Rapat Dewan Guru SDN Domas 2 tanggal 28 Juni 2026 tentang Pembagian Tugas Guru Tahun Pelajaran ' + esc(d.tahun) + '.</li></ol>';
+        h += '<p style="text-align:center;margin:10px 0 4px"><b>M E M U T U S K A N</b></p>';
+        h += '<p class="isi"><b>Menetapkan</b></p><ol class="pertimbangan">' +
+          '<li><b>Pertama :</b> Pembagian Tugas Tenaga Pengajar dan Beban Kerja Guru Tahun Pelajaran ' + esc(d.tahun) + ' sebagaimana terlampir dalam Keputusan ini;</li>' +
+          '<li><b>Kedua :</b> Pendistribusian jam tatap muka guru tahun pelajaran ' + esc(d.tahun) + ';</li>' +
+          '<li><b>Ketiga :</b> Beban Kerja Guru meliputi kewajiban tatap muka, dan tugas tambahan lainnya;</li>' +
+          '<li><b>Keempat :</b> Setiap Guru Kelas/ Guru Mata Pelajaran harus melaksanakan dan melaporkan tugas-tugasnya secara tertulis dan berkala kepada Kepala Sekolah;</li>' +
+          '<li><b>Kelima :</b> Segala biaya yang timbul akibat pelaksanaan tugas ini dibebankan pada Anggaran Sekolah;</li>' +
+          '<li><b>Keenam :</b> Keputusan ini mulai berlaku sejak tanggal ditetapkan, dan apabila terdapat kekeliruan dalam Keputusan ini akan dilakukan perbaikan sebagaimana perlunya.</li></ol>';
+        h += '<table style="width:100%;border-collapse:collapse;margin-top:18px"><tr><td style="vertical-align:top;width:50%">Mengetahui<br>Kepala UPTD Kec. ' + esc(d.uptdKec) + '<br><br><br><br><br><b><u>' + esc(d.uptdNama) + '</u></b><br>NIP. ' + esc(d.uptdNip) + '</td>' +
+          '<td style="vertical-align:top">Ditetapkan di : Pontang<br>Pada Tanggal : ' + esc(tgl) + '<br>Kepala Sekolah<br><br><br><br><br><b><u>' + esc(kepNama) + '</u></b><br>NIP. ' + esc(kepNip) + '</td></tr></table>';
+        h += '</div>';
+        /* --- Lampiran I --- */
+        var totPokok = 0, totTambah = 0, totBeban = 0;
+        d.lamp1.forEach(function(r){ if (r.pokok != null) totPokok += r.pokok; if (r.tambahan != null) totTambah += r.tambahan; if (r.pokok != null || r.tambahan != null) totBeban += (r.pokok || 0) + (r.tambahan || 0); });
+        h += '<div class="hal">' + kop + lampHead("I", "PEMBAGIAN TUGAS TENAGA PENGAJAR DAN BEBAN KERJA GURU") +
+          '<p style="text-align:center;margin:0"><b>TAHUN PELAJARAN ' + esc(d.tahun) + '</b></p>';
+        h += '<table class="isi"><tr><th class="no">No</th><th>Nama Guru<br>NIP<br>Pangkat/Gol. Ruang</th><th>Guru Kelas/ Guru Mata Pelajaran/<br>Tugas Tambahan</th><th>Rombel</th><th>Siswa</th><th>Tugas Pokok</th><th>Tugas Tambahan</th><th>Jml Beban Kerja</th><th>Ket</th></tr>';
+        d.lamp1.forEach(function(r, i){
+          var beban = (r.pokok == null && r.tambahan == null) ? "-" : ((r.pokok || 0) + (r.tambahan || 0));
+          h += '<tr><td class="no">' + (i + 1) + '</td><td><b>' + esc(r.nama) + '</b><br>NIP. ' + esc(r.nip) + '<br>' + esc(r.pangkat) + '</td><td>' + esc(r.penugasan) + '</td><td style="text-align:center">' + esc(r.rombel) + '</td><td style="text-align:center">' + esc(r.siswa) + '</td><td style="text-align:center">' + skkbmJp(r.pokok) + '</td><td style="text-align:center">' + skkbmJp(r.tambahan) + '</td><td style="text-align:center">' + beban + '</td><td>' + esc(r.ket) + '</td></tr>';
+        });
+        h += '<tr><td colspan="5" style="text-align:center"><b>JUMLAH JAM PERMINGGU</b></td><td style="text-align:center"><b>' + totPokok + '</b></td><td style="text-align:center"><b>' + totTambah + '</b></td><td style="text-align:center"><b>' + totBeban + '</b></td><td></td></tr></table>';
+        h += '<p>*) Wajib ' + totBeban + ' Jam Pel/Mgg</p>';
+        h += '</div>';
+        /* --- Lampiran II --- */
+        h += '<div class="hal">' + kop + lampHead("II", "REKAPITULASI PENDISTRIBUSIAN TATAP MUKA KURIKULUM MERDEKA");
+        h += '<table class="isi"><tr><th rowspan="2">Mata Pelajaran</th>' + [1,2,3,4,5,6].map(function(k){ return '<th colspan="2">Kelas ' + SKKBM_ROMAN[k - 1] + '</th>'; }).join("") + '</tr><tr>' + [1,2,3,4,5,6].map(function(){ return '<th>Intra</th><th>Koku</th>'; }).join("") + '</tr>';
+        SKKBM_MAPEL.forEach(function(m){
+          h += '<tr><td>' + esc(m.nama) + '</td>' + [1,2,3,4,5,6].map(function(k){
+            return '<td style="text-align:center">' + skkbmJp(m.intra[k - 1] || null) + '</td><td style="text-align:center">' + skkbmJp(m.koku[k - 1] || null) + '</td>';
+          }).join("") + '</tr>';
+        });
+        h += '<tr><td><b>Jumlah Intrakurikuler</b></td>' + [1,2,3,4,5,6].map(function(k){ return '<td style="text-align:center"><b>' + skkbmIntra(k) + '</b></td><td></td>'; }).join("") + '</tr>';
+        h += '<tr><td><b>Jumlah Kokurikuler</b></td>' + [1,2,3,4,5,6].map(function(k){ return '<td></td><td style="text-align:center"><b>' + skkbmKoku(k) + '</b></td>'; }).join("") + '</tr>';
+        h += '<tr><td><b>Total JP/Minggu</b></td>' + [1,2,3,4,5,6].map(function(k){ return '<td colspan="2" style="text-align:center"><b>' + (skkbmIntra(k) + skkbmKoku(k)) + '</b></td>'; }).join("") + '</tr></table>';
+        h += '<p>*Ket: 1 JP = 35 menit,</p>';
+        h += '<div class="ttd" style="text-align:right">Ditetapkan di : Pontang<br>Pada Tanggal : ' + esc(tgl) + '<br>Kepala Sekolah<br><div class="nama">' + esc(kepNama) + '</div><div>NIP. ' + esc(kepNip) + '</div></div>';
+        h += '</div>';
+        /* --- Lampiran III --- */
+        h += '<div class="hal">' + kop + lampHead("III", "PEMBAGIAN TUGAS GURU<br>DALAM KEGIATAN BIMBINGAN DAN EKSTRAKURIKULER") +
+          '<p style="text-align:center;margin:0"><b>TAHUN AJARAN ' + esc(d.tahun) + '</b></p>';
+        h += '<table class="isi"><tr><th class="no">NO</th><th>NAMA<br>NIP / NIGB<br>JABATAN GURU</th><th>PENUGASAN DALAM MEMBIMBING</th><th>SASARAN BIMBINGAN</th></tr>';
+        d.lamp3.forEach(function(r, i){
+          h += '<tr><td class="no">' + (i + 1) + '</td><td><b>' + esc(r.nama) + '</b><br>NIP. ' + esc(r.nip) + '<br>' + esc(r.peran) + '</td><td>' + esc(r.tugas) + '</td><td>' + esc(r.sasaran) + '</td></tr>';
+        });
+        h += '</table>';
+        h += '<div class="ttd" style="text-align:right">Ditetapkan di : Pontang<br>Pada Tanggal : ' + esc(tgl) + '<br>Kepala Sekolah<br><div class="nama">' + esc(kepNama) + '</div><div>NIP. ' + esc(kepNip) + '</div></div>';
+        h += '</div>';
+        h += '</div>';
+        return h;
+      }
+      function skkbmRenderPreview(){
+        if (!document.querySelectorAll("#tblSkkbm1 tr[data-nama]").length) skkbmPrefill();
+        $("skkbmPrint").innerHTML = skkbmRenderDoc(skkbmBacaForm());
+      }
+      function skkbmCetak(){
+        skkbmRenderPreview();
+        document.body.classList.add("print-skkbm");
+        /* Beri waktu animasi tombol Unduh selesai dulu, baru buka dialog cetak */
+        setTimeout(function(){ window.print(); }, 1600);
+      }
+      window.addEventListener("afterprint", function(){ document.body.classList.remove("print-skkbm"); });
+      $("btnBuatSkkbm").addEventListener("click", function(){
+        skkbmRenderPreview();
+        $("skkbmStatus").textContent = "Dokumen dibuat dari data terbaru — gulir ke bawah untuk pratinjau, lalu tekan Unduh PDF (Cetak).";
+      });
+      $("btnCetakSkkbm").addEventListener("click", function(){ skkbmCetak(); });
+      $("btnResetSkkbm").addEventListener("click", function(){
+        skkbmPrefill(); skkbmRenderPreview();
+        $("skkbmStatus").textContent = "Form diisi ulang otomatis dari data web sekolah.";
+      });
+      $("tabSkkbm").addEventListener("click", function(){
+        if (!$("skkbmPrint").innerHTML) { skkbmPrefill(); skkbmRenderPreview(); }
+      });
       function sppdMuatPdfJs(){
         if (window.pdfjsLib) return Promise.resolve();
         return new Promise(function(res, rej){
