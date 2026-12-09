@@ -3689,7 +3689,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         var kepNama = String(kep.nama || ((typeof IDENTITAS !== "undefined" && IDENTITAS.kepsek) ? IDENTITAS.kepsek : "BAHTIAR RIFA'I, S.Pd")).toUpperCase();
         var kepNip = kep.nip || "198202272008011002";
         var tgl = sppdTglIndo(d.tanggal);
-        var kop = '<div class="kop"><b>PEMERINTAH KABUPATEN SERANG</b><br><b>DINAS PENDIDIKAN DAN KEBUDAYAAN</b><br><b>SD NEGERI DOMAS 2</b><br>AKREDITASI : B<br><span class="alamat">e-mail : sdnegeridomas2@gmail.com</span><br><span class="alamat">Jl. Pasar Ikan Domas Ds. Domas Kec. Pontang Kab. Serang 42192 - NPSN : 20606102</span></div><hr class="ganda">';
+        var kop = '<table style="width:100%;border-collapse:collapse"><tr><td style="width:84px;text-align:center;vertical-align:middle"><img src="' + LOGO_SERANG + '" style="width:84px;height:104px;object-fit:contain"></td><td style="text-align:center;vertical-align:middle;line-height:1.3"><b style="font-size:15pt">PEMERINTAH KABUPATEN SERANG</b><br><b style="font-size:15pt">DINAS PENDIDIKAN DAN KEBUDAYAAN</b><br><b style="font-size:15pt">SD NEGERI DOMAS 2</b><br>AKREDITASI : B<br><span style="font-size:10pt">e-mail : sdnegeridomas2@gmail.com</span><br><span style="font-size:10pt">Jl. Pasar Ikan Domas Ds. Domas Kec. Pontang Kab. Serang 42192 - NPSN : 20606102</span></td></tr></table><hr class="ganda">';
         var lampHead = function(no, judul){
           return '<p style="margin:0"><b>Lampiran ' + no + ' :</b> Keputusan Kepala SD Negeri Domas 2<br>' +
             'Nomor : ' + esc(d.nomor) + '<br>Tanggal : ' + esc(tgl) + '<br>Tentang : Pembagian Tugas Tenaga Pengajar dan Beban Kerja Guru Tahun Pelajaran ' + esc(d.tahun) + '</p>' +
